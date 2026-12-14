@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// 조각 단계별 크기·색·점수를 한곳에 모아 둔 데이터.
+/// 조각 단계별 크기·색·점수·도형(변 수)을 한곳에 모아 둔 데이터.
 /// 단계 값을 바꿀 때는 이 에셋(Assets/03.Data/PieceTierTable.asset)만 수정한다.
 /// </summary>
 [CreateAssetMenu(fileName = "PieceTierTable", menuName = "MergeDrop/Piece Tier Table")]
@@ -14,6 +14,8 @@ public class PieceTierTable : ScriptableObject
         [Tooltip("월드 단위 반지름")] public float radius;
         public Color color;
         [Tooltip("이 단계가 머지로 만들어질 때 얻는 점수")] public int score;
+        [Tooltip("정다각형 변 수 (3 = 삼각형)")] public int sides;
+        [Tooltip("변 수에 맞는 흰색 도형 스프라이트 (MergeDrop/Build Scene이 채움)")] public Sprite sprite;
     }
 
     [SerializeField] private Tier[] tiers;
@@ -45,6 +47,7 @@ public class PieceTierTable : ScriptableObject
             new Tier { radius = 1.58f, color = Hex("#F2F2F2"), score = 55 },
             new Tier { radius = 1.78f, color = Hex("#FFD23F"), score = 66 },
         };
+        for (var i = 0; i < tiers.Length; i++) tiers[i].sides = i + 3; // 삼각형부터 한 단계마다 변 +1
         dropTierCount = 5;
     }
 

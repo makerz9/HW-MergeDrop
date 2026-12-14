@@ -1,12 +1,13 @@
 using UnityEngine;
 
 /// <summary>
-/// 하나의 원형 조각. 같은 단계 조각과 닿으면 MergeGame에 머지를 요청한다.
+/// 하나의 정다각형 조각. 같은 단계 조각과 닿으면 MergeGame에 머지를 요청한다.
 /// </summary>
-[RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D), typeof(SpriteRenderer))]
+[RequireComponent(typeof(Rigidbody2D), typeof(PolygonCollider2D), typeof(SpriteRenderer))]
 public class Piece : MonoBehaviour
 {
     public int Tier { get; private set; }
+    /// <summary>외접원 반지름(월드 단위).</summary>
     public float Radius { get; private set; }
     public bool IsDropped { get; private set; }
     public float DroppedTime { get; private set; }
@@ -24,7 +25,9 @@ public class Piece : MonoBehaviour
         Body = GetComponent<Rigidbody2D>();
     }
 
-    /// <summary>단계 데이터를 적용한다. 스프라이트·콜라이더는 지름 1 유닛 원 기준이고 스케일로 크기를 맞춘다.</summary>
+    /// <summary>
+    /// 단계 데이터를 적용한다. 스프라이트·콜라이더는 외접원 지름 1 유닛 기준이고 스케일로 크기를 맞춘다.
+    /// </summary>
     public void Setup(MergeGame owner, int tier, PieceTierTable table, int serial = 0)
     {
         game = owner;
@@ -33,9 +36,25 @@ public class Piece : MonoBehaviour
         var data = table.Get(tier);
         Radius = data.radius;
         transform.localScale = Vector3.one * (data.radius * 2f);
+
         var sr = GetComponent<SpriteRenderer>();
+        if (data.sprite != null) sr.sprite = data.sprite;
         sr.color = data.color;
         sr.sortingOrder = tier;
+
+        GetComponent<PolygonCollider2D>().SetPath(0, RegularPolygon(Mathf.Max(3, data.sides), 0.5f));
+    }
+
+    /// <summary>첫 꼭짓점이 위를 향하는 정다각형 꼭짓점(로컬 좌표).</summary>
+    public static Vector2[] RegularPolygon(int sides, float radius)
+    {
+        var points = new Vector2[sides];
+        for (var i = 0; i < sides; i++)
+        {
+            var angle = Mathf.PI * 0.5f + i * Mathf.PI * 2f / sides;
+            points[i] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
+        }
+        return points;
     }
 
     /// <summary>들고 있는 상태(물리 꺼짐)로 둔다.</summary>

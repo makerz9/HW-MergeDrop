@@ -16,34 +16,56 @@ MonoBehaviour:
   - radius: 0.3
     color: {r: 0.9490196, g: 0.36078432, b: 0.32941177, a: 1}
     score: 1
+    sides: 3
+    sprite: {fileID: 21300000, guid: c2378b8f52b010f409685816768e9fc3, type: 3}
   - radius: 0.42
     color: {r: 0.96862745, g: 0.627451, b: 0.44705883, a: 1}
     score: 3
+    sides: 4
+    sprite: {fileID: 21300000, guid: 1e0d12b9b23f0254f8e67a20b1d7bd89, type: 3}
   - radius: 0.55
     color: {r: 0.9647059, g: 0.8352941, b: 0.36078432, a: 1}
     score: 6
+    sides: 5
+    sprite: {fileID: 21300000, guid: d5c53bb220804e44e9cf54b1036b873d, type: 3}
   - radius: 0.68
     color: {r: 0.654902, g: 0.8392157, b: 0.4627451, a: 1}
     score: 10
+    sides: 6
+    sprite: {fileID: 21300000, guid: 24a2a337eff89f346af1897ca3726d82, type: 3}
   - radius: 0.82
     color: {r: 0.23529412, g: 0.68235296, b: 0.6392157, a: 1}
     score: 15
+    sides: 7
+    sprite: {fileID: 21300000, guid: 07e2dc32d5bc4674185544d51bbfc61e, type: 3}
   - radius: 0.96
     color: {r: 0.30980393, g: 0.6156863, b: 0.87058824, a: 1}
     score: 21
+    sides: 8
+    sprite: {fileID: 21300000, guid: 4d39ccf73b41c1e40a4c333f47247df5, type: 3}
   - radius: 1.1
     color: {r: 0.42352942, g: 0.3882353, b: 0.8509804, a: 1}
     score: 28
+    sides: 9
+    sprite: {fileID: 21300000, guid: 975080a8882252e4ca933614f2d97c32, type: 3}
   - radius: 1.25
     color: {r: 0.70980394, g: 0.39607844, b: 0.8509804, a: 1}
     score: 36
+    sides: 10
+    sprite: {fileID: 21300000, guid: fa5828db8361e1b498af9e7060130954, type: 3}
   - radius: 1.4
     color: {r: 0.9098039, g: 0.41568628, b: 0.6509804, a: 1}
     score: 45
+    sides: 11
+    sprite: {fileID: 21300000, guid: d7981180ee1ed45428d3f295305addc3, type: 3}
   - radius: 1.58
     color: {r: 0.9490196, g: 0.9490196, b: 0.9490196, a: 1}
     score: 55
+    sides: 12
+    sprite: {fileID: 21300000, guid: f5c44e9d32f42664a929a26897ca686d, type: 3}
   - radius: 1.78
     color: {r: 1, g: 0.8235294, b: 0.24705882, a: 1}
     score: 66
+    sides: 13
+    sprite: {fileID: 21300000, guid: 7b1033f056f0d8443949b300087bb370, type: 3}
   dropTierCount: 5

@@ -4,10 +4,12 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// 한 판의 상태(점수, 머지, 게임오버, 재시작)를 관리한다.
+/// 한 판의 상태(점수·최고 점수, 머지, 게임오버 연출, 재시작)를 관리한다.
 /// </summary>
 public class MergeGame : MonoBehaviour
 {
+    private const string BestScoreKey = "MergeDrop.BestScore";
+
     [Header("References")]
     [SerializeField] private PieceTierTable tierTable;
     [SerializeField] private Piece piecePrefab;
@@ -21,39 +23,62 @@ public class MergeGame : MonoBehaviour
     [SerializeField] private float dropGraceTime = 1f;
     [Tooltip("경계선 위에 이 시간 이상 머무르면 게임오버")]
     [SerializeField] private float overLineLimit = 2f;
+    [Tooltip("게임오버 직후 시간이 느려지는 연출 길이 (실제 시간)")]
+    [SerializeField] private float slowMotionDuration = 1f;
+    [Tooltip("슬로 모션 끝의 시간 배율")]
+    [SerializeField] private float slowMotionScale = 0.1f;
 
     [Header("Merge")]
     [SerializeField] private float mergePopDuration = 0.12f;
+    [SerializeField] private int burstSortingOrder = 40;
 
     private readonly List<Piece> pieces = new();
+    private int[] tierCounts;
     private Color dangerLineColor;
     private float overLineTimer;
     private int pieceSerial;
+    private float baseFixedDeltaTime;
 
     public int Score { get; private set; }
+    public int BestScore { get; private set; }
     public bool IsGameOver { get; private set; }
+    /// <summary>게임오버 팝업이 떠서 R 재시작을 받을 수 있는 상태.</summary>
+    public bool CanRestart { get; private set; }
     public PieceTierTable TierTable => tierTable;
     public Piece PiecePrefab => piecePrefab;
     public IReadOnlyList<Piece> Pieces => pieces;
+    public IReadOnlyList<int> TierCounts => tierCounts;
     public float DangerLineY => dangerLine.transform.position.y;
+
+    private void Awake()
+    {
+        baseFixedDeltaTime = Time.fixedDeltaTime;
+        tierCounts = new int[tierTable.Count];
+        BestScore = PlayerPrefs.GetInt(BestScoreKey, 0);
+    }
 
     private void Start()
     {
         dangerLineColor = dangerLine.color;
+        hud.BuildCountRows(tierTable);
         Restart();
     }
+
+    private void OnDisable() => ResetTime();
 
     private void Update()
     {
         if (IsGameOver)
         {
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.rKey.wasPressedThisFrame) Restart();
+            if (CanRestart && keyboard != null && keyboard.rKey.wasPressedThisFrame) Restart();
             return;
         }
 
         UpdateGameOverCheck();
     }
+
+    private void LateUpdate() => UpdateCounts();
 
     /// <summary>조각을 생성해 등록한다.</summary>
     public Piece SpawnPiece(int tier, Vector2 position)
@@ -87,26 +112,45 @@ public class MergeGame : MonoBehaviour
         merged.Drop();
         merged.Body.linearVelocity = velocity;
         StartCoroutine(Pop(merged));
+        MergeBurst.Spawn(mid, tierTable.Get(nextTier), burstSortingOrder);
 
-        Score += tierTable.Get(nextTier).score;
-        hud.SetScore(Score);
+        AddScore(tierTable.Get(nextTier).score);
     }
 
     public void Restart()
     {
         StopAllCoroutines();
+        ResetTime();
         foreach (var p in pieces)
             if (p != null) Destroy(p.gameObject);
         pieces.Clear();
 
         Score = 0;
         IsGameOver = false;
+        CanRestart = false;
         overLineTimer = 0f;
         dangerLine.color = dangerLineColor;
 
-        hud.SetScore(Score);
-        hud.SetGameOver(false, Score);
+        hud.SetScore(Score, BestScore);
+        hud.HideGameOver();
         dropController.ResetDrop();
+        UpdateCounts();
+    }
+
+    private void AddScore(int amount)
+    {
+        Score += amount;
+        if (Score > BestScore) BestScore = Score; // 화면에는 바로 반영, 저장은 게임오버 때
+        hud.SetScore(Score, BestScore);
+    }
+
+    /// <summary>통 안(떨어뜨린 조각)의 단계별 개수를 세어 HUD에 넘긴다.</summary>
+    private void UpdateCounts()
+    {
+        System.Array.Clear(tierCounts, 0, tierCounts.Length);
+        foreach (var p in pieces)
+            if (p != null && p.IsDropped && !p.IsMerging) tierCounts[p.Tier]++;
+        hud.SetCounts(tierCounts);
     }
 
     private void UpdateGameOverCheck()
@@ -127,16 +171,46 @@ public class MergeGame : MonoBehaviour
             ? Color.Lerp(dangerLineColor, Color.red, Mathf.PingPong(Time.time * 4f, 1f))
             : dangerLineColor;
 
-        if (overLineTimer >= overLineLimit) GameOver();
+        if (overLineTimer >= overLineLimit) StartCoroutine(GameOverSequence());
     }
 
-    private void GameOver()
+    /// <summary>시간을 서서히 늦춘 뒤 물리를 멈추고 게임오버 팝업을 띄운다.</summary>
+    private IEnumerator GameOverSequence()
     {
         IsGameOver = true;
+        CanRestart = false;
         dangerLine.color = Color.red;
+
+        var t = 0f;
+        while (t < slowMotionDuration)
+        {
+            t += Time.unscaledDeltaTime;
+            var k = Mathf.Clamp01(t / slowMotionDuration);
+            SetTimeScale(Mathf.Lerp(1f, slowMotionScale, k * (2f - k)));
+            yield return null;
+        }
+
         foreach (var p in pieces)
             if (p != null) p.Body.simulated = false;
-        hud.SetGameOver(true, Score);
+        ResetTime();
+
+        PlayerPrefs.SetInt(BestScoreKey, BestScore);
+        PlayerPrefs.Save();
+
+        CanRestart = true;
+        hud.PlayGameOver(Score, BestScore);
+    }
+
+    private void SetTimeScale(float scale)
+    {
+        Time.timeScale = scale;
+        Time.fixedDeltaTime = baseFixedDeltaTime * scale; // 느려져도 물리가 끊기지 않게
+    }
+
+    private void ResetTime()
+    {
+        Time.timeScale = 1f;
+        if (baseFixedDeltaTime > 0f) Time.fixedDeltaTime = baseFixedDeltaTime;
     }
 
     private void RemovePiece(Piece piece)

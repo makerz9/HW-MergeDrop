@@ -15,7 +15,8 @@ public static class MergeDropSceneBuilder
     private const string DataDir = "Assets/03.Data";
     private const string PrefabDir = "Assets/04.Prefab";
 
-    private const string CirclePath = ArtDir + "/Circle.png";
+    private const string CirclePath = ArtDir + "/Circle.png"; // 이전 버전 산출물, 정리용
+    private const int PolygonTextureSize = 256;
     private const string SquarePath = ArtDir + "/Square.png";
     private const string TierTablePath = DataDir + "/PieceTierTable.asset";
     private const string PhysicsMaterialPath = DataDir + "/Piece.physicsMaterial2D";
@@ -32,6 +33,7 @@ public static class MergeDropSceneBuilder
     private static readonly Color BackgroundColor = new(0.11f, 0.12f, 0.16f);
     private static readonly Color WallColor = new(0.36f, 0.38f, 0.46f);
     private static readonly Color DangerColor = new(1f, 0.45f, 0.45f, 0.6f);
+    private static readonly Color BestColor = new(1f, 0.824f, 0.247f); // #FFD23F
 
     [MenuItem("MergeDrop/Build Scene")]
     public static void Build()
@@ -40,11 +42,12 @@ public static class MergeDropSceneBuilder
         EnsureFolder(DataDir);
         EnsureFolder(PrefabDir);
 
-        var circle = CreateSprite(CirclePath, 128, true);
+        if (File.Exists(CirclePath)) AssetDatabase.DeleteAsset(CirclePath); // 원 → 다각형으로 교체됨
         var square = CreateSprite(SquarePath, 4, false);
         CreateTierTable();
+        var defaultShape = AssignTierShapes();
         var material = CreatePhysicsMaterial();
-        CreatePiecePrefab(circle, material);
+        CreatePiecePrefab(defaultShape, material);
         AssetDatabase.SaveAssets();
 
         BuildScene(square);
@@ -60,22 +63,35 @@ public static class MergeDropSceneBuilder
         AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
     }
 
-    /// <summary>흰색 원/사각형 PNG를 만들어 1 유닛 크기의 Sprite로 가져온다.</summary>
-    private static Sprite CreateSprite(string path, int size, bool circle)
+    /// <summary>
+    /// 흰색 도형 PNG를 만들어 1 유닛 크기의 Sprite로 가져온다.
+    /// sides = 0이면 꽉 찬 사각형, 3 이상이면 외접원이 텍스처에 꽉 차는 정다각형(첫 꼭짓점이 위).
+    /// </summary>
+    private static Sprite CreateSprite(string path, int size, bool polygon, int sides = 0)
     {
         if (!File.Exists(path))
         {
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
             var center = (size - 1) * 0.5f;
-            var r = size * 0.5f;
+            var circumradius = size * 0.5f - 1f;
+            var apothem = circumradius * Mathf.Cos(Mathf.PI / Mathf.Max(3, sides));
             for (var y = 0; y < size; y++)
             for (var x = 0; x < size; x++)
             {
                 var a = 1f;
-                if (circle)
+                if (polygon)
                 {
-                    var d = Mathf.Sqrt((x - center) * (x - center) + (y - center) * (y - center));
-                    a = Mathf.Clamp01(r - d); // 가장자리 1px 안티에일리어싱
+                    // 각 변의 바깥 법선 방향으로 잰 거리 중 최소값 = 가장 가까운 변까지의 거리
+                    var px = x - center;
+                    var py = y - center;
+                    var minDist = float.MaxValue;
+                    for (var i = 0; i < sides; i++)
+                    {
+                        var normal = Mathf.PI * 0.5f + (i + 0.5f) * Mathf.PI * 2f / sides;
+                        var d = apothem - (px * Mathf.Cos(normal) + py * Mathf.Sin(normal));
+                        if (d < minDist) minDist = d;
+                    }
+                    a = Mathf.Clamp01(minDist + 0.5f); // 가장자리 1px 안티에일리어싱
                 }
                 tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
             }
@@ -90,7 +106,7 @@ public static class MergeDropSceneBuilder
         importer.spriteImportMode = SpriteImportMode.Single;
         importer.spritePixelsPerUnit = size;
         importer.mipmapEnabled = false;
-        importer.filterMode = circle ? FilterMode.Bilinear : FilterMode.Point;
+        importer.filterMode = polygon ? FilterMode.Bilinear : FilterMode.Point;
         importer.alphaIsTransparency = true;
         importer.SaveAndReimport();
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
@@ -108,6 +124,31 @@ public static class MergeDropSceneBuilder
         EditorUtility.SetDirty(table);
     }
 
+    /// <summary>
+    /// 단계마다 변 수(비어 있으면 단계+3)에 맞는 다각형 스프라이트를 만들어 테이블에 연결한다.
+    /// 반환값은 프리팹 기본 스프라이트로 쓸 0단계 도형.
+    /// </summary>
+    private static Sprite AssignTierShapes()
+    {
+        var table = AssetDatabase.LoadAssetAtPath<PieceTierTable>(TierTablePath);
+        var so = new SerializedObject(table);
+        var tiers = so.FindProperty("tiers");
+        Sprite first = null;
+        for (var i = 0; i < tiers.arraySize; i++)
+        {
+            var tier = tiers.GetArrayElementAtIndex(i);
+            var sidesProp = tier.FindPropertyRelative("sides");
+            if (sidesProp.intValue < 3) sidesProp.intValue = i + 3;
+            var sides = sidesProp.intValue;
+            var sprite = CreateSprite($"{ArtDir}/Poly{sides}.png", PolygonTextureSize, true, sides);
+            tier.FindPropertyRelative("sprite").objectReferenceValue = sprite;
+            if (i == 0) first = sprite;
+        }
+        so.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(table);
+        return first;
+    }
+
     private static PhysicsMaterial2D CreatePhysicsMaterial()
     {
         var mat = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(PhysicsMaterialPath);
@@ -122,17 +163,17 @@ public static class MergeDropSceneBuilder
         return mat;
     }
 
-    private static void CreatePiecePrefab(Sprite circle, PhysicsMaterial2D material)
+    private static void CreatePiecePrefab(Sprite shape, PhysicsMaterial2D material)
     {
         var go = new GameObject("Piece");
         var sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = circle;
+        sr.sprite = shape;
         var rb = go.AddComponent<Rigidbody2D>();
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         rb.interpolation = RigidbodyInterpolation2D.Interpolate;
         rb.gravityScale = 1.5f;
-        var col = go.AddComponent<CircleCollider2D>();
-        col.radius = 0.5f;
+        var col = go.AddComponent<PolygonCollider2D>();
+        col.SetPath(0, Piece.RegularPolygon(3, 0.5f)); // 실제 꼭짓점은 Piece.Setup()이 단계별로 다시 설정
         col.sharedMaterial = material;
         go.AddComponent<Piece>();
 
@@ -277,27 +318,63 @@ public static class MergeDropSceneBuilder
         nextRt.sizeDelta = new Vector2(200f, 50f);
         next.text = "NEXT";
 
-        var panel = new GameObject("GameOverPanel", typeof(RectTransform), typeof(Image));
+        var best = CreateText("Best", canvasGo.transform, font, 44, TextAnchor.UpperLeft);
+        var bestRt = best.rectTransform;
+        bestRt.anchorMin = bestRt.anchorMax = bestRt.pivot = new Vector2(0f, 1f);
+        bestRt.anchoredPosition = new Vector2(48f, -110f);
+        bestRt.sizeDelta = new Vector2(600f, 60f);
+        best.color = BestColor;
+
+        // 단계별 개수 패널 (줄은 GameHud.BuildCountRows가 실행 중에 만든다)
+        var counts = new GameObject("TierCounts", typeof(RectTransform)).GetComponent<RectTransform>();
+        counts.SetParent(canvasGo.transform, false);
+        counts.anchorMin = counts.anchorMax = counts.pivot = new Vector2(0f, 1f);
+        counts.anchoredPosition = new Vector2(52f, -200f);
+        counts.sizeDelta = new Vector2(240f, 560f);
+
+        // 게임오버 팝업
+        var panel = new GameObject("GameOverPanel", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
         panel.transform.SetParent(canvasGo.transform, false);
         var panelRt = (RectTransform)panel.transform;
         panelRt.anchorMin = Vector2.zero;
         panelRt.anchorMax = Vector2.one;
         panelRt.offsetMin = panelRt.offsetMax = Vector2.zero;
         panel.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.65f);
+        panel.GetComponent<Image>().raycastTarget = false;
+        var group = panel.GetComponent<CanvasGroup>();
+        group.alpha = 0f;
+        group.blocksRaycasts = false;
 
-        var over = CreateText("GameOverText", panel.transform, font, 72, TextAnchor.MiddleCenter);
-        var overRt = over.rectTransform;
-        overRt.anchorMin = Vector2.zero;
-        overRt.anchorMax = Vector2.one;
-        overRt.offsetMin = overRt.offsetMax = Vector2.zero;
-        over.text = "GAME OVER";
+        var title = CreateCenteredText("Title", panel.transform, font, 96, 180f);
+        title.text = "GAME OVER";
+        var finalScore = CreateCenteredText("FinalScore", panel.transform, font, 64, 30f);
+        var finalBest = CreateCenteredText("FinalBest", panel.transform, font, 64, -60f);
+        finalBest.color = BestColor;
+        var hint = CreateCenteredText("RestartHint", panel.transform, font, 40, -200f);
+        hint.text = "Press R to restart";
         panel.SetActive(false);
 
         SetRefs(hud,
             ("scoreText", score),
-            ("gameOverPanel", panel),
-            ("gameOverText", over));
+            ("bestText", best),
+            ("countPanel", counts),
+            ("font", font),
+            ("gameOverGroup", group),
+            ("gameOverTitle", title),
+            ("finalScoreText", finalScore),
+            ("finalBestText", finalBest),
+            ("restartHint", hint));
         return hud;
+    }
+
+    private static Text CreateCenteredText(string name, Transform parent, Font font, int size, float y)
+    {
+        var text = CreateText(name, parent, font, size, TextAnchor.MiddleCenter);
+        var rt = text.rectTransform;
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = new Vector2(0f, y);
+        rt.sizeDelta = new Vector2(1200f, size * 1.4f);
+        return text;
     }
 
     private static Text CreateText(string name, Transform parent, Font font, int size, TextAnchor anchor)

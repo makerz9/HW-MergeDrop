@@ -42,7 +42,8 @@ public static class MergeDropSceneBuilder
         EnsureFolder(DataDir);
         EnsureFolder(PrefabDir);
 
-        if (File.Exists(CirclePath)) AssetDatabase.DeleteAsset(CirclePath); // 원 → 다각형으로 교체됨
+        // #3 원 스프라이트 삭제·다각형 연결 — 조각을 정다각형으로 바꾸면서 쓰지 않게 됨
+        if (File.Exists(CirclePath)) AssetDatabase.DeleteAsset(CirclePath);
         var square = CreateSprite(SquarePath, 4, false);
         CreateTierTable();
         var defaultShape = AssignTierShapes();
@@ -63,6 +64,7 @@ public static class MergeDropSceneBuilder
         AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
     }
 
+    // #3 정다각형 텍스처 생성 추가 — 단계별 다각형 스프라이트를 코드로 만들려고
     /// <summary>
     /// 흰색 도형 PNG를 만들어 1 유닛 크기의 Sprite로 가져온다.
     /// sides = 0이면 꽉 찬 사각형, 3 이상이면 외접원이 텍스처에 꽉 차는 정다각형(첫 꼭짓점이 위).
@@ -124,6 +126,7 @@ public static class MergeDropSceneBuilder
         EditorUtility.SetDirty(table);
     }
 
+    // #3 단계별 도형 스프라이트 생성·연결 — 테이블 한곳에서 도형을 관리하려고
     /// <summary>
     /// 단계마다 변 수(비어 있으면 단계+3)에 맞는 다각형 스프라이트를 만들어 테이블에 연결한다.
     /// 반환값은 프리팹 기본 스프라이트로 쓸 0단계 도형.
@@ -172,6 +175,7 @@ public static class MergeDropSceneBuilder
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         rb.interpolation = RigidbodyInterpolation2D.Interpolate;
         rb.gravityScale = 1.5f;
+        // #3 원 콜라이더 → 다각형 콜라이더 — 보이는 모양 그대로 부딪히게
         var col = go.AddComponent<PolygonCollider2D>();
         col.SetPath(0, Piece.RegularPolygon(3, 0.5f)); // 실제 꼭짓점은 Piece.Setup()이 단계별로 다시 설정
         col.sharedMaterial = material;
@@ -318,6 +322,7 @@ public static class MergeDropSceneBuilder
         nextRt.sizeDelta = new Vector2(200f, 50f);
         next.text = "NEXT";
 
+        // #3 BEST 텍스트·개수 패널·게임오버 팝업 구성 — 새 HUD 요소 배치
         var best = CreateText("Best", canvasGo.transform, font, 44, TextAnchor.UpperLeft);
         var bestRt = best.rectTransform;
         bestRt.anchorMin = bestRt.anchorMax = bestRt.pivot = new Vector2(0f, 1f);

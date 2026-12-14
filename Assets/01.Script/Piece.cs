@@ -3,6 +3,7 @@ using UnityEngine;
 /// <summary>
 /// 하나의 정다각형 조각. 같은 단계 조각과 닿으면 MergeGame에 머지를 요청한다.
 /// </summary>
+// #3 원 콜라이더 → 다각형 콜라이더 — 보이는 모양 그대로 부딪히게 하려고
 [RequireComponent(typeof(Rigidbody2D), typeof(PolygonCollider2D), typeof(SpriteRenderer))]
 public class Piece : MonoBehaviour
 {
@@ -37,6 +38,7 @@ public class Piece : MonoBehaviour
         Radius = data.radius;
         transform.localScale = Vector3.one * (data.radius * 2f);
 
+        // #3 단계 도형 스프라이트·콜라이더 적용 — 단계마다 모양이 바뀌게
         var sr = GetComponent<SpriteRenderer>();
         if (data.sprite != null) sr.sprite = data.sprite;
         sr.color = data.color;
@@ -45,6 +47,7 @@ public class Piece : MonoBehaviour
         GetComponent<PolygonCollider2D>().SetPath(0, RegularPolygon(Mathf.Max(3, data.sides), 0.5f));
     }
 
+    // #3 정다각형 꼭짓점 계산 — 콜라이더와 빌더의 스프라이트가 같은 모양을 쓰게
     /// <summary>첫 꼭짓점이 위를 향하는 정다각형 꼭짓점(로컬 좌표).</summary>
     public static Vector2[] RegularPolygon(int sides, float radius)
     {

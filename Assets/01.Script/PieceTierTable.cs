@@ -14,6 +14,7 @@ public class PieceTierTable : ScriptableObject
         [Tooltip("월드 단위 반지름")] public float radius;
         public Color color;
         [Tooltip("이 단계가 머지로 만들어질 때 얻는 점수")] public int score;
+        // #3 단계별 도형(변 수·스프라이트) — 합칠수록 변이 늘어나는 다각형 조각을 데이터 한곳에서 관리하려고
         [Tooltip("정다각형 변 수 (3 = 삼각형)")] public int sides;
         [Tooltip("변 수에 맞는 흰색 도형 스프라이트 (MergeDrop/Build Scene이 채움)")] public Sprite sprite;
     }
@@ -47,7 +48,8 @@ public class PieceTierTable : ScriptableObject
             new Tier { radius = 1.58f, color = Hex("#F2F2F2"), score = 55 },
             new Tier { radius = 1.78f, color = Hex("#FFD23F"), score = 66 },
         };
-        for (var i = 0; i < tiers.Length; i++) tiers[i].sides = i + 3; // 삼각형부터 한 단계마다 변 +1
+        // #3 기본 변 수 = 단계 + 3 — 삼각형에서 시작해 한 단계마다 변 +1
+        for (var i = 0; i < tiers.Length; i++) tiers[i].sides = i + 3;
         dropTierCount = 5;
     }
 

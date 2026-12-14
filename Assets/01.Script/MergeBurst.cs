@@ -1,5 +1,6 @@
 using UnityEngine;
 
+// #3 머지 파편 이펙트 — 합쳐지는 순간을 눈에 띄게 하려고
 /// <summary>
 /// 머지 순간 결과 도형과 같은 모양·색의 작은 파편을 사방으로 퍼뜨리는 표시용 이펙트.
 /// 물리를 쓰지 않으며 끝나면 스스로 사라진다.
@@ -31,6 +32,7 @@ public class MergeBurst : MonoBehaviour
 
     private void Init(PieceTierTable.Tier tier, int sortingOrder)
     {
+        // #3 밝은 색·가장자리 시작 — 같은 색 결과 도형에 파편이 묻혀 안 보이던 문제 해결
         // 결과 도형 위에서도 보이도록 같은 색을 흰색 쪽으로 밝힌 색을 쓴다
         color = Color.Lerp(tier.color, Color.white, 0.45f);
         startScale = tier.radius * 0.5f; // 결과 도형 지름의 약 1/4

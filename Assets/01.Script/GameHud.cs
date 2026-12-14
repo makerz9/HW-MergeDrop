@@ -10,6 +10,7 @@ public class GameHud : MonoBehaviour
 {
     [Header("Score")]
     [SerializeField] private Text scoreText;
+    // #3 최고 점수 표시(노란색) — 현재 점수와 비교할 목표를 보여 주려고
     [SerializeField] private Text bestText;
 
     [Header("Tier Counts")]
@@ -52,6 +53,7 @@ public class GameHud : MonoBehaviour
         bestText.text = $"BEST  {best}";
     }
 
+    // #3 단계별 개수 패널 생성 — 다음에 무엇을 합칠지 판단할 수 있게
     /// <summary>단계 수만큼 개수 줄(도형 아이콘 + ×N)을 만든다.</summary>
     public void BuildCountRows(PieceTierTable table)
     {
@@ -98,6 +100,7 @@ public class GameHud : MonoBehaviour
         }
     }
 
+    // #3 개수 갱신, 0개는 흐리게 — 있는 단계만 눈에 띄게
     /// <summary>단계별 개수를 표시한다. 0인 줄은 흐리게.</summary>
     public void SetCounts(int[] counts)
     {
@@ -125,6 +128,7 @@ public class GameHud : MonoBehaviour
         gameOverGroup.gameObject.SetActive(false);
     }
 
+    // #3 게임오버 팝업 연출(unscaled time) — 결과를 순서대로 보여 주고 슬로 모션 영향을 안 받게
     /// <summary>팝업 표시 → 점수가 위에서 내려옴 → 최고 점수가 위에서 내려옴 → 재시작 안내.</summary>
     public void PlayGameOver(int score, int best)
     {

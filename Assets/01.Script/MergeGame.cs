@@ -8,6 +8,7 @@ using UnityEngine.InputSystem;
 /// </summary>
 public class MergeGame : MonoBehaviour
 {
+    // #3 최고 점수 저장 키 — 게임을 꺼도 최고 점수를 유지하려고
     private const string BestScoreKey = "MergeDrop.BestScore";
 
     [Header("References")]
@@ -23,6 +24,7 @@ public class MergeGame : MonoBehaviour
     [SerializeField] private float dropGraceTime = 1f;
     [Tooltip("경계선 위에 이 시간 이상 머무르면 게임오버")]
     [SerializeField] private float overLineLimit = 2f;
+    // #3 슬로 모션 설정 — 게임오버 연출 길이·배율을 인스펙터에서 조정하려고
     [Tooltip("게임오버 직후 시간이 느려지는 연출 길이 (실제 시간)")]
     [SerializeField] private float slowMotionDuration = 1f;
     [Tooltip("슬로 모션 끝의 시간 배율")]
@@ -50,6 +52,7 @@ public class MergeGame : MonoBehaviour
     public IReadOnlyList<int> TierCounts => tierCounts;
     public float DangerLineY => dangerLine.transform.position.y;
 
+    // #3 최고 점수 불러오기·기본 물리 간격 저장 — 슬로 모션 후 원래 값으로 되돌리려고
     private void Awake()
     {
         baseFixedDeltaTime = Time.fixedDeltaTime;
@@ -71,6 +74,7 @@ public class MergeGame : MonoBehaviour
         if (IsGameOver)
         {
             var keyboard = Keyboard.current;
+            // #3 R은 팝업 이후에만 — 슬로 모션 도중 재시작으로 연출이 끊기지 않게
             if (CanRestart && keyboard != null && keyboard.rKey.wasPressedThisFrame) Restart();
             return;
         }
@@ -78,6 +82,7 @@ public class MergeGame : MonoBehaviour
         UpdateGameOverCheck();
     }
 
+    // #3 개수 패널 갱신 — 그 프레임의 생성·머지가 끝난 뒤 세려고 LateUpdate에서
     private void LateUpdate() => UpdateCounts();
 
     /// <summary>조각을 생성해 등록한다.</summary>
@@ -112,6 +117,7 @@ public class MergeGame : MonoBehaviour
         merged.Drop();
         merged.Body.linearVelocity = velocity;
         StartCoroutine(Pop(merged));
+        // #3 머지 파편 이펙트 — 합쳐지는 순간을 눈에 띄게
         MergeBurst.Spawn(mid, tierTable.Get(nextTier), burstSortingOrder);
 
         AddScore(tierTable.Get(nextTier).score);
@@ -137,6 +143,7 @@ public class MergeGame : MonoBehaviour
         UpdateCounts();
     }
 
+    // #3 점수 추가 시 최고 점수 실시간 갱신 — BEST가 넘는 순간 바로 보이게
     private void AddScore(int amount)
     {
         Score += amount;
@@ -144,6 +151,7 @@ public class MergeGame : MonoBehaviour
         hud.SetScore(Score, BestScore);
     }
 
+    // #3 단계별 개수 집계 — 왼쪽 패널에 현재 통 안 개수를 보여 주려고
     /// <summary>통 안(떨어뜨린 조각)의 단계별 개수를 세어 HUD에 넘긴다.</summary>
     private void UpdateCounts()
     {
@@ -174,6 +182,7 @@ public class MergeGame : MonoBehaviour
         if (overLineTimer >= overLineLimit) StartCoroutine(GameOverSequence());
     }
 
+    // #3 슬로 모션 후 게임오버 팝업 — 갑자기 끝나는 느낌을 줄이려고
     /// <summary>시간을 서서히 늦춘 뒤 물리를 멈추고 게임오버 팝업을 띄운다.</summary>
     private IEnumerator GameOverSequence()
     {
@@ -201,6 +210,7 @@ public class MergeGame : MonoBehaviour
         hud.PlayGameOver(Score, BestScore);
     }
 
+    // #3 시간 배율 조절·복구 — 느려져도 물리가 끊기지 않고, 재시작·종료 때 원래대로 돌리려고
     private void SetTimeScale(float scale)
     {
         Time.timeScale = scale;

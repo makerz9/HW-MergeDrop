@@ -1,0 +1,325 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// 머지 드롭 플레이 씬과 필요한 에셋(스프라이트, 단계 테이블, 물리 재질, 조각 프리팹)을 만든다.
+/// 메뉴: MergeDrop/Build Scene. 다시 실행하면 같은 구성으로 덮어쓴다(단계 테이블 값은 유지).
+/// </summary>
+public static class MergeDropSceneBuilder
+{
+    private const string ScenePath = "Assets/Scenes/SampleScene.unity";
+    private const string ArtDir = "Assets/02.Art";
+    private const string DataDir = "Assets/03.Data";
+    private const string PrefabDir = "Assets/04.Prefab";
+
+    private const string CirclePath = ArtDir + "/Circle.png";
+    private const string SquarePath = ArtDir + "/Square.png";
+    private const string TierTablePath = DataDir + "/PieceTierTable.asset";
+    private const string PhysicsMaterialPath = DataDir + "/Piece.physicsMaterial2D";
+    private const string PiecePrefabPath = PrefabDir + "/Piece.prefab";
+
+    // 통 레이아웃 (월드 단위)
+    private const float InnerHalfWidth = 3.2f;
+    private const float FloorTopY = -6f;
+    private const float WallTopY = 4.2f;
+    private const float WallThickness = 0.4f;
+    private const float DangerLineY = 3.4f;
+    private const float HoldY = 5.2f;
+
+    private static readonly Color BackgroundColor = new(0.11f, 0.12f, 0.16f);
+    private static readonly Color WallColor = new(0.36f, 0.38f, 0.46f);
+    private static readonly Color DangerColor = new(1f, 0.45f, 0.45f, 0.6f);
+
+    [MenuItem("MergeDrop/Build Scene")]
+    public static void Build()
+    {
+        EnsureFolder(ArtDir);
+        EnsureFolder(DataDir);
+        EnsureFolder(PrefabDir);
+
+        var circle = CreateSprite(CirclePath, 128, true);
+        var square = CreateSprite(SquarePath, 4, false);
+        CreateTierTable();
+        var material = CreatePhysicsMaterial();
+        CreatePiecePrefab(circle, material);
+        AssetDatabase.SaveAssets();
+
+        BuildScene(square);
+        Debug.Log("[MergeDrop] Scene built: " + ScenePath);
+    }
+
+    // ---------- Assets ----------
+
+    private static void EnsureFolder(string path)
+    {
+        if (AssetDatabase.IsValidFolder(path)) return;
+        var parent = Path.GetDirectoryName(path)!.Replace('\\', '/');
+        AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
+    }
+
+    /// <summary>흰색 원/사각형 PNG를 만들어 1 유닛 크기의 Sprite로 가져온다.</summary>
+    private static Sprite CreateSprite(string path, int size, bool circle)
+    {
+        if (!File.Exists(path))
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            var center = (size - 1) * 0.5f;
+            var r = size * 0.5f;
+            for (var y = 0; y < size; y++)
+            for (var x = 0; x < size; x++)
+            {
+                var a = 1f;
+                if (circle)
+                {
+                    var d = Mathf.Sqrt((x - center) * (x - center) + (y - center) * (y - center));
+                    a = Mathf.Clamp01(r - d); // 가장자리 1px 안티에일리어싱
+                }
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+            tex.Apply();
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(path);
+        }
+
+        var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.spritePixelsPerUnit = size;
+        importer.mipmapEnabled = false;
+        importer.filterMode = circle ? FilterMode.Bilinear : FilterMode.Point;
+        importer.alphaIsTransparency = true;
+        importer.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+    }
+
+    private static void CreateTierTable()
+    {
+        var table = AssetDatabase.LoadAssetAtPath<PieceTierTable>(TierTablePath);
+        if (table != null) return; // 이미 조정한 값이 있으면 유지
+
+        table = ScriptableObject.CreateInstance<PieceTierTable>();
+        Unsupported.SmartReset(table); // Reset()이 기본 단계 값을 채운다
+        table.name = "PieceTierTable";
+        AssetDatabase.CreateAsset(table, TierTablePath);
+        EditorUtility.SetDirty(table);
+    }
+
+    private static PhysicsMaterial2D CreatePhysicsMaterial()
+    {
+        var mat = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(PhysicsMaterialPath);
+        if (mat == null)
+        {
+            mat = new PhysicsMaterial2D("Piece");
+            AssetDatabase.CreateAsset(mat, PhysicsMaterialPath);
+        }
+        mat.friction = 0.3f;
+        mat.bounciness = 0.05f;
+        EditorUtility.SetDirty(mat);
+        return mat;
+    }
+
+    private static void CreatePiecePrefab(Sprite circle, PhysicsMaterial2D material)
+    {
+        var go = new GameObject("Piece");
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = circle;
+        var rb = go.AddComponent<Rigidbody2D>();
+        rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+        rb.gravityScale = 1.5f;
+        var col = go.AddComponent<CircleCollider2D>();
+        col.radius = 0.5f;
+        col.sharedMaterial = material;
+        go.AddComponent<Piece>();
+
+        PrefabUtility.SaveAsPrefabAsset(go, PiecePrefabPath);
+        Object.DestroyImmediate(go);
+    }
+
+    // ---------- Scene ----------
+
+    private static void BuildScene(Sprite square)
+    {
+        var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        // 씬을 연 뒤에 에셋을 불러와야 씬 참조가 끊기지 않는다
+        var table = AssetDatabase.LoadAssetAtPath<PieceTierTable>(TierTablePath);
+        var piecePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PiecePrefabPath).GetComponent<Piece>();
+
+        foreach (var name in new[] { "MergeDrop", "HUD" })
+        {
+            var old = GameObject.Find(name);
+            if (old != null) Object.DestroyImmediate(old);
+        }
+
+        // 카메라
+        var cam = Camera.main;
+        if (cam == null)
+        {
+            var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
+            cam = camGo.AddComponent<Camera>();
+        }
+        cam.orthographic = true;
+        cam.orthographicSize = 7f;
+        cam.transform.position = new Vector3(0f, 0f, -10f);
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = BackgroundColor;
+
+        var root = new GameObject("MergeDrop");
+
+        // 통
+        var container = new GameObject("Container");
+        container.transform.SetParent(root.transform);
+        var wallHeight = WallTopY - FloorTopY + WallThickness;
+        var wallCenterY = (WallTopY + FloorTopY - WallThickness) * 0.5f;
+        var outer = InnerHalfWidth + WallThickness * 0.5f;
+        CreateBlock("LeftWall", container.transform, square, new Vector2(-outer, wallCenterY), new Vector2(WallThickness, wallHeight));
+        CreateBlock("RightWall", container.transform, square, new Vector2(outer, wallCenterY), new Vector2(WallThickness, wallHeight));
+        CreateBlock("Floor", container.transform, square, new Vector2(0f, FloorTopY - WallThickness * 0.5f),
+            new Vector2(InnerHalfWidth * 2f + WallThickness * 2f, WallThickness));
+
+        // 경계선
+        var line = new GameObject("DangerLine");
+        line.transform.SetParent(root.transform);
+        line.transform.position = new Vector3(0f, DangerLineY, 0f);
+        line.transform.localScale = new Vector3(InnerHalfWidth * 2f, 0.05f, 1f);
+        var lineSr = line.AddComponent<SpriteRenderer>();
+        lineSr.sprite = square;
+        lineSr.color = DangerColor;
+        lineSr.sortingOrder = 50;
+
+        // 드롭 위치 가이드선
+        var guide = new GameObject("DropGuide");
+        guide.transform.SetParent(root.transform);
+        var guideHeight = HoldY - FloorTopY;
+        guide.transform.position = new Vector3(0f, FloorTopY + guideHeight * 0.5f, 0f);
+        guide.transform.localScale = new Vector3(0.03f, guideHeight, 1f);
+        var guideSr = guide.AddComponent<SpriteRenderer>();
+        guideSr.sprite = square;
+        guideSr.color = new Color(1f, 1f, 1f, 0.15f);
+        guideSr.sortingOrder = -10;
+
+        var pieces = new GameObject("Pieces");
+        pieces.transform.SetParent(root.transform);
+
+        var previewAnchor = new GameObject("NextPreview");
+        previewAnchor.transform.SetParent(root.transform);
+        previewAnchor.transform.position = new Vector3(InnerHalfWidth + 2.2f, HoldY - 0.4f, 0f);
+
+        var hud = BuildHud();
+
+        // 게임 오브젝트
+        var gameGo = new GameObject("Game");
+        gameGo.transform.SetParent(root.transform);
+        var game = gameGo.AddComponent<MergeGame>();
+        var drop = gameGo.AddComponent<DropController>();
+
+        SetRefs(game,
+            ("tierTable", table),
+            ("piecePrefab", piecePrefab),
+            ("pieceRoot", pieces.transform),
+            ("dangerLine", lineSr),
+            ("dropController", drop),
+            ("hud", hud));
+
+        var so = new SerializedObject(drop);
+        so.FindProperty("game").objectReferenceValue = game;
+        so.FindProperty("worldCamera").objectReferenceValue = cam;
+        so.FindProperty("innerLeft").floatValue = -InnerHalfWidth;
+        so.FindProperty("innerRight").floatValue = InnerHalfWidth;
+        so.FindProperty("holdY").floatValue = HoldY;
+        so.FindProperty("nextPreviewAnchor").objectReferenceValue = previewAnchor.transform;
+        so.FindProperty("dropGuide").objectReferenceValue = guideSr;
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+    }
+
+    private static void CreateBlock(string name, Transform parent, Sprite sprite, Vector2 position, Vector2 size)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent);
+        go.transform.position = position;
+        go.transform.localScale = new Vector3(size.x, size.y, 1f);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        sr.color = WallColor;
+        go.AddComponent<BoxCollider2D>().size = Vector2.one;
+    }
+
+    private static GameHud BuildHud()
+    {
+        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+        var canvasGo = new GameObject("HUD");
+        var canvas = canvasGo.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        var scaler = canvasGo.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+        var hud = canvasGo.AddComponent<GameHud>();
+
+        var score = CreateText("Score", canvasGo.transform, font, 56, TextAnchor.UpperLeft);
+        var scoreRt = score.rectTransform;
+        scoreRt.anchorMin = scoreRt.anchorMax = scoreRt.pivot = new Vector2(0f, 1f);
+        scoreRt.anchoredPosition = new Vector2(48f, -40f);
+        scoreRt.sizeDelta = new Vector2(600f, 80f);
+
+        var next = CreateText("NextLabel", canvasGo.transform, font, 36, TextAnchor.MiddleCenter);
+        var nextRt = next.rectTransform;
+        nextRt.anchorMin = nextRt.anchorMax = new Vector2(0.5f, 0.5f);
+        nextRt.anchoredPosition = new Vector2(415f, 455f);
+        nextRt.sizeDelta = new Vector2(200f, 50f);
+        next.text = "NEXT";
+
+        var panel = new GameObject("GameOverPanel", typeof(RectTransform), typeof(Image));
+        panel.transform.SetParent(canvasGo.transform, false);
+        var panelRt = (RectTransform)panel.transform;
+        panelRt.anchorMin = Vector2.zero;
+        panelRt.anchorMax = Vector2.one;
+        panelRt.offsetMin = panelRt.offsetMax = Vector2.zero;
+        panel.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.65f);
+
+        var over = CreateText("GameOverText", panel.transform, font, 72, TextAnchor.MiddleCenter);
+        var overRt = over.rectTransform;
+        overRt.anchorMin = Vector2.zero;
+        overRt.anchorMax = Vector2.one;
+        overRt.offsetMin = overRt.offsetMax = Vector2.zero;
+        over.text = "GAME OVER";
+        panel.SetActive(false);
+
+        SetRefs(hud,
+            ("scoreText", score),
+            ("gameOverPanel", panel),
+            ("gameOverText", over));
+        return hud;
+    }
+
+    private static Text CreateText(string name, Transform parent, Font font, int size, TextAnchor anchor)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(Text));
+        go.transform.SetParent(parent, false);
+        var text = go.GetComponent<Text>();
+        text.font = font;
+        text.fontSize = size;
+        text.alignment = anchor;
+        text.color = Color.white;
+        text.horizontalOverflow = HorizontalWrapMode.Overflow;
+        text.verticalOverflow = VerticalWrapMode.Overflow;
+        text.raycastTarget = false;
+        return text;
+    }
+
+    private static void SetRefs(Object target, params (string name, Object value)[] fields)
+    {
+        var so = new SerializedObject(target);
+        foreach (var (name, value) in fields)
+            so.FindProperty(name).objectReferenceValue = value;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+}

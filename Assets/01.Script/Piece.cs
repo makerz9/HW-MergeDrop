@@ -1,0 +1,69 @@
+using UnityEngine;
+
+/// <summary>
+/// 하나의 원형 조각. 같은 단계 조각과 닿으면 MergeGame에 머지를 요청한다.
+/// </summary>
+[RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D), typeof(SpriteRenderer))]
+public class Piece : MonoBehaviour
+{
+    public int Tier { get; private set; }
+    public float Radius { get; private set; }
+    public bool IsDropped { get; private set; }
+    public float DroppedTime { get; private set; }
+    public bool IsMerging { get; set; }
+
+    /// <summary>생성 순서 번호. 머지 요청을 한쪽만 보내는 데 쓴다.</summary>
+    public int Serial { get; private set; }
+
+    public Rigidbody2D Body { get; private set; }
+
+    private MergeGame game;
+
+    private void Awake()
+    {
+        Body = GetComponent<Rigidbody2D>();
+    }
+
+    /// <summary>단계 데이터를 적용한다. 스프라이트·콜라이더는 지름 1 유닛 원 기준이고 스케일로 크기를 맞춘다.</summary>
+    public void Setup(MergeGame owner, int tier, PieceTierTable table, int serial = 0)
+    {
+        game = owner;
+        Tier = tier;
+        Serial = serial;
+        var data = table.Get(tier);
+        Radius = data.radius;
+        transform.localScale = Vector3.one * (data.radius * 2f);
+        var sr = GetComponent<SpriteRenderer>();
+        sr.color = data.color;
+        sr.sortingOrder = tier;
+    }
+
+    /// <summary>들고 있는 상태(물리 꺼짐)로 둔다.</summary>
+    public void Hold()
+    {
+        IsDropped = false;
+        Body.simulated = false;
+    }
+
+    /// <summary>물리를 켜고 떨어뜨린다.</summary>
+    public void Drop()
+    {
+        IsDropped = true;
+        DroppedTime = Time.time;
+        Body.simulated = true;
+        Body.linearVelocity = Vector2.zero;
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision) => TryMerge(collision);
+    private void OnCollisionStay2D(Collision2D collision) => TryMerge(collision);
+
+    private void TryMerge(Collision2D collision)
+    {
+        if (game == null || IsMerging) return;
+        if (!collision.gameObject.TryGetComponent(out Piece other)) return;
+        if (other.IsMerging || other.Tier != Tier) return;
+        // 두 조각 모두 콜백을 받으므로 번호가 작은 쪽만 요청한다
+        if (Serial > other.Serial) return;
+        game.RequestMerge(this, other);
+    }
+}

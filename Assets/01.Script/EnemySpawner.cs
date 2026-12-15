@@ -11,7 +11,7 @@ public class EnemySpawner : MonoBehaviour
 
     [Header("Enemy")]
     [SerializeField] private float spawnInterval = 3f;
-    [SerializeField] private int maxHealth = 10;
+    [SerializeField] private int maxHealth = 20; // #27 10 → 20
     [SerializeField] private float moveSpeed = 1.5f;
     [SerializeField] private float size = 0.8f;
     [SerializeField] private Color color = new(0.85f, 0.2f, 0.25f);

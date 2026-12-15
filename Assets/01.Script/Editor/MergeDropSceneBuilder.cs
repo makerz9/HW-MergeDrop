@@ -27,13 +27,16 @@ public static class MergeDropSceneBuilder
     private const float WallThickness = 0.15f;
     private const float PathTopY = 4.2f;     // 양끝 열린 입구 높이
     private const float PathBottomY = -5.2f; // 아래쪽 가로 길 가운데
-    private const float PathMiddleTopY = 1.8f; // 가운데 위쪽 가로 길 가운데
+    // #27 가운데 길을 경계선(3.4) 위로 올림 — 가운데 길 윗벽에 조각이 얹혀 금방 게임오버되던 문제
+    private const float PathMiddleTopY = 3.8f; // 가운데 위쪽 가로 길 가운데
     private const float PathOuterX = 10f;    // 왼쪽·오른쪽 세로 길 가운데
     private const float PathInnerX = 2f;     // 가운데 두 세로 길 가운데
     private const float InnerHalfWidth = PathOuterX + PathWidth * 0.5f; // 조각이 움직일 수 있는 범위
     private const float FloorTopY = PathBottomY - PathWidth * 0.5f;
     // #23 드롭 범위를 길 사이로 제한 — 조각이 양끝 세로 길 위로 가서 길 안에 들어가지 않게
     private const float DropHalfWidth = PathOuterX - PathWidth * 0.5f - WallThickness; // 9.1
+    // #27 가운데 드롭 금지 구간 ±2.9 — 가운데 두 세로 길과 그 위 가로 길 위에는 조각을 놓지 못하게
+    private const float DropBlockedHalfWidth = PathInnerX + PathWidth * 0.5f + WallThickness; // 2.9
     private const float DangerLineY = 3.4f;
     private const float HoldY = 5.2f;
 
@@ -316,6 +319,8 @@ public static class MergeDropSceneBuilder
         // #23 드롭 범위 ±9.1 — 양끝 세로 길 위로는 못 가게
         so.FindProperty("innerLeft").floatValue = -DropHalfWidth;
         so.FindProperty("innerRight").floatValue = DropHalfWidth;
+        so.FindProperty("blockedMin").floatValue = -DropBlockedHalfWidth;
+        so.FindProperty("blockedMax").floatValue = DropBlockedHalfWidth;
         so.FindProperty("holdY").floatValue = HoldY;
         so.FindProperty("nextPreviewAnchor").objectReferenceValue = previewAnchor.transform;
         so.FindProperty("dropGuide").objectReferenceValue = guideSr;
@@ -329,6 +334,10 @@ public static class MergeDropSceneBuilder
             ("game", game),
             ("path", terrain),
             ("square", square));
+        // #27 적 체력 20
+        var spawnerSo = new SerializedObject(spawner);
+        spawnerSo.FindProperty("maxHealth").intValue = 20;
+        spawnerSo.ApplyModifiedPropertiesWithoutUndo();
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);

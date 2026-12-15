@@ -1,0 +1,2005 @@
+fileFormatVersion: 2
+guid: 1f1deb6fab6fcd04e912e0a0f2b96f31
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3230367999878877993
+    second: OrbitDashedRing_0
+  - first:
+      213: -3970762403210017477
+    second: OrbitDashedRing_1
+  - first:
+      213: -4132484763285563478
+    second: OrbitDashedRing_2
+  - first:
+      213: 4660113085371230856
+    second: OrbitDashedRing_3
+  - first:
+      213: -2481744483212102940
+    second: OrbitDashedRing_4
+  - first:
+      213: 416974398296999827
+    second: OrbitDashedRing_5
+  - first:
+      213: 7106637046953474051
+    second: OrbitDashedRing_6
+  - first:
+      213: -7001934782139477409
+    second: OrbitDashedRing_7
+  - first:
+      213: 5871656713882378695
+    second: OrbitDashedRing_8
+  - first:
+      213: 6459164699745570326
+    second: OrbitDashedRing_9
+  - first:
+      213: 163486692489691239
+    second: OrbitDashedRing_10
+  - first:
+      213: 5497909344165014130
+    second: OrbitDashedRing_11
+  - first:
+      213: 3418391168397005172
+    second: OrbitDashedRing_12
+  - first:
+      213: 1361656781698108922
+    second: OrbitDashedRing_13
+  - first:
+      213: 5592213616657645406
+    second: OrbitDashedRing_14
+  - first:
+      213: -7160726493840177243
+    second: OrbitDashedRing_15
+  - first:
+      213: 5275483791601459660
+    second: OrbitDashedRing_16
+  - first:
+      213: 582110208591747159
+    second: OrbitDashedRing_17
+  - first:
+      213: 1151848958122123998
+    second: OrbitDashedRing_18
+  - first:
+      213: -8552148537758036763
+    second: OrbitDashedRing_19
+  - first:
+      213: -8530613526324446437
+    second: OrbitDashedRing_20
+  - first:
+      213: -8719024147112763459
+    second: OrbitDashedRing_21
+  - first:
+      213: 8730095261483766347
+    second: OrbitDashedRing_22
+  - first:
+      213: -7516959272997948294
+    second: OrbitDashedRing_23
+  - first:
+      213: 6301760086014148688
+    second: OrbitDashedRing_24
+  - first:
+      213: 7400293283877012593
+    second: OrbitDashedRing_25
+  - first:
+      213: -4694217662067439801
+    second: OrbitDashedRing_26
+  - first:
+      213: -3426566854291318886
+    second: OrbitDashedRing_27
+  - first:
+      213: -2894821506924502538
+    second: OrbitDashedRing_28
+  - first:
+      213: -2152994938186927713
+    second: OrbitDashedRing_29
+  - first:
+      213: 7188375432386586657
+    second: OrbitDashedRing_30
+  - first:
+      213: -8294266977904291811
+    second: OrbitDashedRing_31
+  - first:
+      213: -8127244156018078522
+    second: OrbitDashedRing_32
+  - first:
+      213: 8865040628750224025
+    second: OrbitDashedRing_33
+  - first:
+      213: 6592568869664219774
+    second: OrbitDashedRing_34
+  - first:
+      213: 5785705015626969770
+    second: OrbitDashedRing_35
+  - first:
+      213: 8712344460293263571
+    second: OrbitDashedRing_36
+  - first:
+      213: 2594800666954140694
+    second: OrbitDashedRing_37
+  - first:
+      213: 6768296412967840909
+    second: OrbitDashedRing_38
+  - first:
+      213: -1001986277621294414
+    second: OrbitDashedRing_39
+  - first:
+      213: 968405214366902101
+    second: OrbitDashedRing_40
+  - first:
+      213: -847748948216936357
+    second: OrbitDashedRing_41
+  - first:
+      213: -8366885150850693275
+    second: OrbitDashedRing_42
+  - first:
+      213: 7088865776889503464
+    second: OrbitDashedRing_43
+  - first:
+      213: 4612031601237509772
+    second: OrbitDashedRing_44
+  - first:
+      213: -8135904741596555552
+    second: OrbitDashedRing_45
+  - first:
+      213: 8301504573075492409
+    second: OrbitDashedRing_46
+  - first:
+      213: -6298434290038497456
+    second: OrbitDashedRing_47
+  - first:
+      213: -6080826890214440590
+    second: OrbitDashedRing_48
+  - first:
+      213: 6030212766587347962
+    second: OrbitDashedRing_49
+  - first:
+      213: -1329036816674514487
+    second: OrbitDashedRing_50
+  - first:
+      213: 697549495781373201
+    second: OrbitDashedRing_51
+  - first:
+      213: 5501095880414701554
+    second: OrbitDashedRing_52
+  - first:
+      213: -3192962774227169585
+    second: OrbitDashedRing_53
+  - first:
+      213: 2916101641584061277
+    second: OrbitDashedRing_54
+  - first:
+      213: -7197278563676572917
+    second: OrbitDashedRing_55
+  - first:
+      213: 5534877584423293677
+    second: OrbitDashedRing_56
+  - first:
+      213: -3294944196759787704
+    second: OrbitDashedRing_57
+  - first:
+      213: -8674438209153949389
+    second: OrbitDashedRing_58
+  - first:
+      213: -7924087542126351051
+    second: OrbitDashedRing_59
+  - first:
+      213: 7256318868512231914
+    second: OrbitDashedRing_60
+  - first:
+      213: 6906572162985258296
+    second: OrbitDashedRing_61
+  - first:
+      213: 922007112334586696
+    second: OrbitDashedRing_62
+  - first:
+      213: 6684537532643260027
+    second: OrbitDashedRing_63
+  - first:
+      213: -1072653873214229865
+    second: OrbitDashedRing_64
+  - first:
+      213: -8831658532233066613
+    second: OrbitDashedRing_65
+  - first:
+      213: -905973777096349298
+    second: OrbitDashedRing_66
+  - first:
+      213: 2967730776910052362
+    second: OrbitDashedRing_67
+  - first:
+      213: -2882343690136234560
+    second: OrbitDashedRing_68
+  - first:
+      213: -511447206781724216
+    second: OrbitDashedRing_69
+  - first:
+      213: 54068871015422955
+    second: OrbitDashedRing_70
+  - first:
+      213: 8886394403618488266
+    second: OrbitDashedRing_71
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 1024
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: OrbitDashedRing_0
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 1005
+        width: 25
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 923d196a49294dc20800000000000000
+      internalID: 3230367999878877993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_1
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 1012
+        width: 25
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b35c03dd1a405e8c0800000000000000
+      internalID: -3970762403210017477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_2
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 1016
+        width: 25
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa756aca00776a6c0800000000000000
+      internalID: -4132484763285563478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_3
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 1015
+        width: 25
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88aa3ba292c0ca040800000000000000
+      internalID: 4660113085371230856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_4
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 1009
+        width: 25
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e27bd69a821f8dd0800000000000000
+      internalID: -2481744483212102940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_5
+      rect:
+        serializedVersion: 2
+        x: 357
+        y: 993
+        width: 25
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 397ccea810469c500800000000000000
+      internalID: 416974398296999827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_6
+      rect:
+        serializedVersion: 2
+        x: 620
+        y: 999
+        width: 25
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 308fa4bddb8df9260800000000000000
+      internalID: 7106637046953474051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_7
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 986
+        width: 25
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f52df1ad96124de90800000000000000
+      internalID: -7001934782139477409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_8
+      rect:
+        serializedVersion: 2
+        x: 315
+        y: 978
+        width: 25
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c12ff10ca05c7150800000000000000
+      internalID: 5871656713882378695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_9
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 969
+        width: 25
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61ec312821093a950800000000000000
+      internalID: 6459164699745570326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_10
+      rect:
+        serializedVersion: 2
+        x: 274
+        y: 959
+        width: 25
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7600a57d742d44200800000000000000
+      internalID: 163486692489691239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_11
+      rect:
+        serializedVersion: 2
+        x: 744
+        y: 949
+        width: 24
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27aa14a5b6f7c4c40800000000000000
+      internalID: 5497909344165014130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_12
+      rect:
+        serializedVersion: 2
+        x: 236
+        y: 937
+        width: 24
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 471d2aff7a0907f20800000000000000
+      internalID: 3418391168397005172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_13
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 925
+        width: 24
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afd0e1be0a395e210800000000000000
+      internalID: 1361656781698108922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_14
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 912
+        width: 24
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5f3bf0d7a88b9d40800000000000000
+      internalID: 5592213616657645406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_15
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 899
+        width: 24
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a78de8613dff9c90800000000000000
+      internalID: -7160726493840177243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_16
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 884
+        width: 23
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc16cb8ce88463940800000000000000
+      internalID: 5275483791601459660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_17
+      rect:
+        serializedVersion: 2
+        x: 853
+        y: 868
+        width: 22
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7585d3b8622141800800000000000000
+      internalID: 582110208591747159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_18
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 853
+        width: 22
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed2e5cf46803cff00800000000000000
+      internalID: 1151848958122123998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_19
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 836
+        width: 20
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ec4e84573aa05980800000000000000
+      internalID: -8552148537758036763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_20
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 818
+        width: 20
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1bf947e13c2d9980800000000000000
+      internalID: -8530613526324446437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_21
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 801
+        width: 20
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbf5a4bcbbdcff680800000000000000
+      internalID: -8719024147112763459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_22
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 782
+        width: 20
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b429f04e267872970800000000000000
+      internalID: 8730095261483766347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_23
+      rect:
+        serializedVersion: 2
+        x: 937
+        y: 764
+        width: 19
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a74f0e52e556ea790800000000000000
+      internalID: -7516959272997948294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_24
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 744
+        width: 18
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 050cb9af869547750800000000000000
+      internalID: 6301760086014148688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_25
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 725
+        width: 17
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 174c233888f13b660800000000000000
+      internalID: 7400293283877012593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_26
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 704
+        width: 17
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7470b1a48e9cadeb0800000000000000
+      internalID: -4694217662067439801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_27
+      rect:
+        serializedVersion: 2
+        x: 978
+        y: 684
+        width: 15
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9796dac9936270d0800000000000000
+      internalID: -3426566854291318886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_28
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 663
+        width: 15
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f1aa974d2783d7d0800000000000000
+      internalID: -2894821506924502538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_29
+      rect:
+        serializedVersion: 2
+        x: 993
+        y: 642
+        width: 14
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f917722c2860f12e0800000000000000
+      internalID: -2152994938186927713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_30
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 620
+        width: 13
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1282c8fbe5d32c360800000000000000
+      internalID: 7188375432386586657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_31
+      rect:
+        serializedVersion: 2
+        x: 1005
+        y: 599
+        width: 12
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1013c5e028d4ec80800000000000000
+      internalID: -8294266977904291811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_32
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 577
+        width: 11
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cc4ca5008a363f80800000000000000
+      internalID: -8127244156018078522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_33
+      rect:
+        serializedVersion: 2
+        x: 1012
+        y: 555
+        width: 10
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99a001c9b73f60b70800000000000000
+      internalID: 8865040628750224025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_34
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 533
+        width: 9
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7262a145728d7b50800000000000000
+      internalID: 6592568869664219774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_35
+      rect:
+        serializedVersion: 2
+        x: 1016
+        y: 511
+        width: 8
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa234a7ce04fa4050800000000000000
+      internalID: 5785705015626969770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_36
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 488
+        width: 8
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d05f9c602778e870800000000000000
+      internalID: 8712344460293263571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_37
+      rect:
+        serializedVersion: 2
+        x: 1015
+        y: 466
+        width: 9
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61c8fb07575920420800000000000000
+      internalID: 2594800666954140694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_38
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 444
+        width: 10
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8caf754ab1dded50800000000000000
+      internalID: 6768296412967840909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_39
+      rect:
+        serializedVersion: 2
+        x: 1009
+        y: 422
+        width: 11
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ba119c0aca3812f0800000000000000
+      internalID: -1001986277621294414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_40
+      rect:
+        serializedVersion: 2
+        x: 7
+        y: 400
+        width: 12
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 557a9f06967707d00800000000000000
+      internalID: 968405214366902101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_41
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 379
+        width: 13
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5881dab2d03c34f0800000000000000
+      internalID: -847748948216936357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_42
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 357
+        width: 14
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 567cd03f84ad2eb80800000000000000
+      internalID: -8366885150850693275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_43
+      rect:
+        serializedVersion: 2
+        x: 986
+        y: 336
+        width: 15
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ee1ceb9dd5b06260800000000000000
+      internalID: 7088865776889503464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_44
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 315
+        width: 15
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8643a44e4a310040800000000000000
+      internalID: 4612031601237509772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_45
+      rect:
+        serializedVersion: 2
+        x: 969
+        y: 295
+        width: 17
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e698be4eb5771f80800000000000000
+      internalID: -8135904741596555552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_46
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 274
+        width: 17
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93e027b0d6ed43370800000000000000
+      internalID: 8301504573075492409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_47
+      rect:
+        serializedVersion: 2
+        x: 949
+        y: 256
+        width: 18
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05f9d1d32677798a0800000000000000
+      internalID: -6298434290038497456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_48
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 236
+        width: 19
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 271002439209c9ba0800000000000000
+      internalID: -6080826890214440590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_49
+      rect:
+        serializedVersion: 2
+        x: 925
+        y: 218
+        width: 20
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af3e670df8e9fa350800000000000000
+      internalID: 6030212766587347962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_50
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 199
+        width: 20
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c913b88e005e8de0800000000000000
+      internalID: -1329036816674514487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_51
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 182
+        width: 20
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1153d4512913ea900800000000000000
+      internalID: 697549495781373201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_52
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 165
+        width: 20
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f7ab73ae81d75c40800000000000000
+      internalID: 5501095880414701554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_53
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 149
+        width: 22
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcec42d164150b3d0800000000000000
+      internalID: -3192962774227169585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_54
+      rect:
+        serializedVersion: 2
+        x: 149
+        y: 134
+        width: 22
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5b2d8b2ef2187820800000000000000
+      internalID: 2916101641584061277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_55
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 120
+        width: 23
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b03368677412e1c90800000000000000
+      internalID: -7197278563676572917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_56
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 105
+        width: 24
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de292d686d5dfcc40800000000000000
+      internalID: 5534877584423293677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_57
+      rect:
+        serializedVersion: 2
+        x: 801
+        y: 92
+        width: 24
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 847e56dd5b10642d0800000000000000
+      internalID: -3294944196759787704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_58
+      rect:
+        serializedVersion: 2
+        x: 218
+        y: 79
+        width: 24
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 331ad4d68643e9780800000000000000
+      internalID: -8674438209153949389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_59
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 68
+        width: 24
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53de5723d5cf70290800000000000000
+      internalID: -7924087542126351051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_60
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 57
+        width: 24
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae1d2a6b09f93b460800000000000000
+      internalID: 7256318868512231914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_61
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 48
+        width: 25
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83d66562ac219df50800000000000000
+      internalID: 6906572162985258296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_62
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 38
+        width: 25
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 843361b6590abcc00800000000000000
+      internalID: 922007112334586696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_63
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 23
+        width: 25
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b76b7f0487f34cc50800000000000000
+      internalID: 6684537532643260027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_64
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 31
+        width: 25
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7927e184cfa2d11f0800000000000000
+      internalID: -1072653873214229865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_65
+      rect:
+        serializedVersion: 2
+        x: 379
+        y: 12
+        width: 25
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8743b86b55af6580800000000000000
+      internalID: -8831658532233066613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_66
+      rect:
+        serializedVersion: 2
+        x: 599
+        y: 7
+        width: 25
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e896a5856a55d63f0800000000000000
+      internalID: -905973777096349298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_67
+      rect:
+        serializedVersion: 2
+        x: 642
+        y: 17
+        width: 25
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0cb7bafa6f7f2920800000000000000
+      internalID: 2967730776910052362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_68
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 4
+        width: 25
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c557d46fabdff7d0800000000000000
+      internalID: -2882343690136234560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_69
+      rect:
+        serializedVersion: 2
+        x: 466
+        y: 0
+        width: 25
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c9d866a979f6e8f0800000000000000
+      internalID: -511447206781724216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_70
+      rect:
+        serializedVersion: 2
+        x: 511
+        y: 0
+        width: 25
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bebd74a0a5710c000800000000000000
+      internalID: 54068871015422955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OrbitDashedRing_71
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 2
+        width: 25
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: acff2b1c0a0d25b70800000000000000
+      internalID: 8886394403618488266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      OrbitDashedRing_0: 3230367999878877993
+      OrbitDashedRing_1: -3970762403210017477
+      OrbitDashedRing_10: 163486692489691239
+      OrbitDashedRing_11: 5497909344165014130
+      OrbitDashedRing_12: 3418391168397005172
+      OrbitDashedRing_13: 1361656781698108922
+      OrbitDashedRing_14: 5592213616657645406
+      OrbitDashedRing_15: -7160726493840177243
+      OrbitDashedRing_16: 5275483791601459660
+      OrbitDashedRing_17: 582110208591747159
+      OrbitDashedRing_18: 1151848958122123998
+      OrbitDashedRing_19: -8552148537758036763
+      OrbitDashedRing_2: -4132484763285563478
+      OrbitDashedRing_20: -8530613526324446437
+      OrbitDashedRing_21: -8719024147112763459
+      OrbitDashedRing_22: 8730095261483766347
+      OrbitDashedRing_23: -7516959272997948294
+      OrbitDashedRing_24: 6301760086014148688
+      OrbitDashedRing_25: 7400293283877012593
+      OrbitDashedRing_26: -4694217662067439801
+      OrbitDashedRing_27: -3426566854291318886
+      OrbitDashedRing_28: -2894821506924502538
+      OrbitDashedRing_29: -2152994938186927713
+      OrbitDashedRing_3: 4660113085371230856
+      OrbitDashedRing_30: 7188375432386586657
+      OrbitDashedRing_31: -8294266977904291811
+      OrbitDashedRing_32: -8127244156018078522
+      OrbitDashedRing_33: 8865040628750224025
+      OrbitDashedRing_34: 6592568869664219774
+      OrbitDashedRing_35: 5785705015626969770
+      OrbitDashedRing_36: 8712344460293263571
+      OrbitDashedRing_37: 2594800666954140694
+      OrbitDashedRing_38: 6768296412967840909
+      OrbitDashedRing_39: -1001986277621294414
+      OrbitDashedRing_4: -2481744483212102940
+      OrbitDashedRing_40: 968405214366902101
+      OrbitDashedRing_41: -847748948216936357
+      OrbitDashedRing_42: -8366885150850693275
+      OrbitDashedRing_43: 7088865776889503464
+      OrbitDashedRing_44: 4612031601237509772
+      OrbitDashedRing_45: -8135904741596555552
+      OrbitDashedRing_46: 8301504573075492409
+      OrbitDashedRing_47: -6298434290038497456
+      OrbitDashedRing_48: -6080826890214440590
+      OrbitDashedRing_49: 6030212766587347962
+      OrbitDashedRing_5: 416974398296999827
+      OrbitDashedRing_50: -1329036816674514487
+      OrbitDashedRing_51: 697549495781373201
+      OrbitDashedRing_52: 5501095880414701554
+      OrbitDashedRing_53: -3192962774227169585
+      OrbitDashedRing_54: 2916101641584061277
+      OrbitDashedRing_55: -7197278563676572917
+      OrbitDashedRing_56: 5534877584423293677
+      OrbitDashedRing_57: -3294944196759787704
+      OrbitDashedRing_58: -8674438209153949389
+      OrbitDashedRing_59: -7924087542126351051
+      OrbitDashedRing_6: 7106637046953474051
+      OrbitDashedRing_60: 7256318868512231914
+      OrbitDashedRing_61: 6906572162985258296
+      OrbitDashedRing_62: 922007112334586696
+      OrbitDashedRing_63: 6684537532643260027
+      OrbitDashedRing_64: -1072653873214229865
+      OrbitDashedRing_65: -8831658532233066613
+      OrbitDashedRing_66: -905973777096349298
+      OrbitDashedRing_67: 2967730776910052362
+      OrbitDashedRing_68: -2882343690136234560
+      OrbitDashedRing_69: -511447206781724216
+      OrbitDashedRing_7: -7001934782139477409
+      OrbitDashedRing_70: 54068871015422955
+      OrbitDashedRing_71: 8886394403618488266
+      OrbitDashedRing_8: 5871656713882378695
+      OrbitDashedRing_9: 6459164699745570326
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

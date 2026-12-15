@@ -20,3 +20,9 @@
 - 연한 빨강 점선 원.
 - 천천히 회전한다.
 - 블럭이 걸쳐 있는 동안은 붉게 깜박여 경고한다.
+
+| 항목 | 값 | 코드 위치 |
+| --- | --- | --- |
+| 색 | 연한 빨강 (1, 0.55, 0.55, 알파 0.45) | `MergeDropSceneBuilder.OrbitColor` |
+| 점선 | 72칸, 선 두께 약 0.06 유닛 (`OrbitDashedRing.png`) | `MergeDropSceneBuilder.OrbitDashCount` |
+| 회전 속도 | 초당 6도 (1분에 한 바퀴), 게임오버 중엔 멈춤 | `OrbitSpin.degreesPerSecond` |

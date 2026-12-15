@@ -17,7 +17,7 @@ public static class MergeDropSceneBuilder
 
     private const string CirclePath = ArtDir + "/Circle.png";
     private const string SquarePath = ArtDir + "/Square.png";
-    private const string RingPath = ArtDir + "/Ring.png";
+    private const string OrbitRingPath = ArtDir + "/OrbitDashedRing.png";
     private const string DashedRingPath = ArtDir + "/DashedRing.png";
     private const string TierTablePath = DataDir + "/PieceTierTable.asset";
     private const string PhysicsMaterialPath = DataDir + "/Piece.physicsMaterial2D";
@@ -28,9 +28,15 @@ public static class MergeDropSceneBuilder
     private const float PlanetRadius = 3.5f;
     // 드롭 궤도 반지름: 들고 있는 조각의 중심이 이 원 위를 돈다. 카메라 크기의 기준
     private const float DropOrbitRadius = 6.5f;
-    // 궤도 링 텍스처 크기와 선 두께(px). 512px을 지름 13 유닛에 펼치면 3px ≈ 0.076 유닛
+    // 링 텍스처 크기와 선 두께(px)
     private const int RingTextureSize = 512;
     private const float RingThicknessPx = 3f;
+    // 드롭 궤도 점선 원: 1024px을 지름 13 유닛에 펼치면 5px ≈ 0.063 유닛, 점선 72칸
+    private const int OrbitTextureSize = 1024;
+    private const float OrbitThicknessPx = 5f;
+    private const int OrbitDashCount = 72;
+    // 궤도 회전 속도(도/초): 1분에 한 바퀴쯤
+    private const float OrbitSpinSpeed = 6f;
     // 블럭 사정거리 점선 원: 512px을 지름 6~8 유닛에 펼치므로 3px ≈ 0.035~0.05 유닛, 점선 48칸
     private const int DashCount = 48;
     // 궤도 바깥으로 가장 큰 조각(반지름 1.78)이 보일 만큼의 여백
@@ -44,7 +50,8 @@ public static class MergeDropSceneBuilder
 
     private static readonly Color BackgroundColor = new(0.11f, 0.12f, 0.16f);
     private static readonly Color PlanetColor = new(0.36f, 0.38f, 0.46f);
-    private static readonly Color OrbitColor = new(1f, 1f, 1f, 0.25f);
+    // 연한 빨강. 걸침 경고 땐 MergeGame이 이 색과 빨강 사이로 깜박인다
+    private static readonly Color OrbitColor = new(1f, 0.55f, 0.55f, 0.45f);
     private static readonly Color EnemyColor = new(0.92f, 0.33f, 0.33f);
     private static readonly Color RangeColor = new(1f, 1f, 1f, 0.12f);
     private static readonly Color HealthBarBackColor = new(0f, 0f, 0f, 0.6f);
@@ -60,7 +67,7 @@ public static class MergeDropSceneBuilder
 
         var circle = CreateSprite(CirclePath, 128, true);
         var square = CreateSprite(SquarePath, 4, false);
-        var ring = CreateRingSprite(RingPath, RingTextureSize, RingThicknessPx);
+        var orbitRing = CreateRingSprite(OrbitRingPath, OrbitTextureSize, OrbitThicknessPx, OrbitDashCount);
         var dashedRing = CreateRingSprite(DashedRingPath, RingTextureSize, RingThicknessPx, DashCount);
         CreateTierTable();
         var material = CreatePhysicsMaterial();
@@ -68,7 +75,7 @@ public static class MergeDropSceneBuilder
         CreateEnemyPrefab(square);
         AssetDatabase.SaveAssets();
 
-        BuildScene(square, circle, ring);
+        BuildScene(square, circle, orbitRing);
         Debug.Log("[MergeDrop] Scene built: " + ScenePath);
     }
 
@@ -298,8 +305,8 @@ public static class MergeDropSceneBuilder
         // 행성: 화면 중앙의 원형 지형 (블럭이 쌓이는 바닥)
         var gravity = CreatePlanet(root.transform, circle);
 
-        // 드롭 궤도: 행성 바깥을 두르는 원. 다음 조각이 이 위를 마우스 방향으로 돌고,
-        // 떨어진 블럭이 2초 이상 걸치면 게임오버 (MergeGame이 판정·경고 깜박임)
+        // 드롭 궤도: 행성 바깥을 두르는 연한 빨강 점선 원(천천히 회전). 다음 조각이 이 위를
+        // 마우스 방향으로 돌고, 떨어진 블럭이 2초 이상 걸치면 게임오버 (MergeGame이 판정·경고 깜박임)
         var orbit = new GameObject("DropOrbit");
         orbit.transform.SetParent(root.transform);
         orbit.transform.position = Vector3.zero;
@@ -308,6 +315,7 @@ public static class MergeDropSceneBuilder
         orbitSr.sprite = ring;
         orbitSr.color = OrbitColor;
         orbitSr.sortingOrder = -10;
+        var orbitSpin = orbit.AddComponent<OrbitSpin>();
 
         // 드롭 위치 가이드선: 들고 있는 조각에서 행성 표면까지 (위치·회전은 DropController가 맞춘다)
         var guide = new GameObject("DropGuide");
@@ -356,6 +364,11 @@ public static class MergeDropSceneBuilder
         so.FindProperty("nextPreviewAnchor").objectReferenceValue = previewAnchor.transform;
         so.FindProperty("dropGuide").objectReferenceValue = guideSr;
         so.ApplyModifiedPropertiesWithoutUndo();
+
+        var spinSo = new SerializedObject(orbitSpin);
+        spinSo.FindProperty("degreesPerSecond").floatValue = OrbitSpinSpeed;
+        spinSo.FindProperty("game").objectReferenceValue = game;
+        spinSo.ApplyModifiedPropertiesWithoutUndo();
 
         // 적 스폰: 행성 중심 반경 10 밖, 화면 바깥 사방에서 1초에 2마리. 행성에 닿으면 파괴·체력 -1
         SetRefs(spawner,

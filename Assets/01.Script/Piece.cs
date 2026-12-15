@@ -17,6 +17,9 @@ public class Piece : MonoBehaviour
 
     public Rigidbody2D Body { get; private set; }
 
+    /// <summary>이 조각이 속한 판. 다음 조각 미리보기는 null.</summary>
+    public MergeGame Game => game;
+
     private MergeGame game;
 
     private void Awake()

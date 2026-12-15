@@ -9,6 +9,7 @@ using UnityEngine.InputSystem;
 ///   사정거리 = 1단계 baseRange, 단계가 오를 때마다 rangePerTier씩 감소 (11단계 3)
 /// 사정거리는 희미한 점선 원(rangeIndicator)으로 보여 준다. 평소엔 숨기고,
 /// 마우스를 올린 떨어진 블럭 하나(겹치면 마우스에 가장 가까운 블럭)만 표시한다.
+/// 공격하면 자기 모양을 작게 줄인 투사체(BlockProjectile)를 쏘고, 투사체가 적에 맞을 때 데미지가 들어간다.
 /// </summary>
 [RequireComponent(typeof(Piece))]
 public class BlockAttack : MonoBehaviour
@@ -21,12 +22,17 @@ public class BlockAttack : MonoBehaviour
     [SerializeField] private float attackInterval = 1f;
     [Tooltip("사정거리 점선 원 (지름 1 유닛 스프라이트, 블럭의 자식)")]
     [SerializeField] private SpriteRenderer rangeIndicator;
+    [Tooltip("투사체 속도(유닛/초)")]
+    [SerializeField] private float projectileSpeed = 10f;
+    [Tooltip("투사체 지름 = 블럭 지름 x 이 값")]
+    [SerializeField] private float projectileScale = 0.3f;
 
     private static readonly List<BlockAttack> All = new();
     private static int hoverFrame = -1;
     private static BlockAttack hovered;
 
     private Piece piece;
+    private SpriteRenderer sprite;
     private float cooldown;
     private int appliedTier = -1;
 
@@ -38,6 +44,7 @@ public class BlockAttack : MonoBehaviour
     private void Awake()
     {
         piece = GetComponent<Piece>();
+        sprite = GetComponent<SpriteRenderer>();
     }
 
     private void OnEnable() => All.Add(this);
@@ -59,7 +66,8 @@ public class BlockAttack : MonoBehaviour
         var target = FindNearestEnemy();
         if (target == null) return;
 
-        target.TakeDamage(Damage);
+        BlockProjectile.Spawn(sprite, transform.position, piece.Radius * 2f * projectileScale,
+            target, game, Damage, projectileSpeed);
         cooldown = attackInterval;
     }
 

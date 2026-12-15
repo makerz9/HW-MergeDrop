@@ -30,6 +30,10 @@ public class MergeGame : MonoBehaviour
 
     [Header("Merge")]
     [SerializeField] private float mergePopDuration = 0.12f;
+    [Tooltip("머지할 때 터져 나가는 작은 조각 수")]
+    [SerializeField] private int mergeBurstCount = 8;
+    [Tooltip("머지 조각이 퍼지며 사라지는 시간(초)")]
+    [SerializeField] private float mergeBurstDuration = 0.45f;
 
     [Header("Score")]
     [Tooltip("머지 점수 = 합쳐진 단계 × 이 값 (2단계 20점, 3단계 30점)")]
@@ -96,6 +100,10 @@ public class MergeGame : MonoBehaviour
         var nextTier = a.Tier + 1;
         var mid = (a.Body.position + b.Body.position) * 0.5f;
         var velocity = (a.Body.linearVelocity + b.Body.linearVelocity) * 0.5f;
+
+        // 합쳐지는 두 블럭 모양을 작게 줄인 조각들이 합친 자리에서 사방으로 터진다
+        if (a.TryGetComponent(out SpriteRenderer sourceSprite))
+            MergeBurst.Spawn(sourceSprite, mid, a.Radius, mergeBurstCount, mergeBurstDuration);
 
         RemovePiece(a);
         RemovePiece(b);

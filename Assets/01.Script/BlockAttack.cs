@@ -1,11 +1,14 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /// <summary>
 /// 떨어진 블럭(조각)이 사정거리 안의 가장 가까운 적을 일정 간격으로 공격한다.
 /// 단계(Tier)는 0부터 세므로 1단계 = Tier 0.
 ///   공격력 = 단계 수 (Tier + 1)
 ///   사정거리 = 1단계 baseRange, 단계가 오를 때마다 rangePerTier씩 감소 (11단계 3)
-/// 사정거리는 희미한 점선 원(rangeIndicator)으로 보여 준다. 다음 조각 미리보기에는 표시하지 않는다.
+/// 사정거리는 희미한 점선 원(rangeIndicator)으로 보여 준다. 평소엔 숨기고,
+/// 마우스를 올린 떨어진 블럭 하나(겹치면 마우스에 가장 가까운 블럭)만 표시한다.
 /// </summary>
 [RequireComponent(typeof(Piece))]
 public class BlockAttack : MonoBehaviour
@@ -18,6 +21,10 @@ public class BlockAttack : MonoBehaviour
     [SerializeField] private float attackInterval = 1f;
     [Tooltip("사정거리 점선 원 (지름 1 유닛 스프라이트, 블럭의 자식)")]
     [SerializeField] private SpriteRenderer rangeIndicator;
+
+    private static readonly List<BlockAttack> All = new();
+    private static int hoverFrame = -1;
+    private static BlockAttack hovered;
 
     private Piece piece;
     private float cooldown;
@@ -33,13 +40,17 @@ public class BlockAttack : MonoBehaviour
         piece = GetComponent<Piece>();
     }
 
+    private void OnEnable() => All.Add(this);
+    private void OnDisable() => All.Remove(this);
+
     private void Update()
     {
         // 단계는 Setup에서 정해지므로 바뀌었을 때만 원 크기를 맞춘다
         if (appliedTier != piece.Tier) ApplyRangeIndicator();
 
         var game = piece.Game;
-        if (rangeIndicator != null) rangeIndicator.enabled = game != null && !game.IsGameOver;
+        if (rangeIndicator != null)
+            rangeIndicator.enabled = game != null && !game.IsGameOver && GetHovered() == this;
 
         if (cooldown > 0f) cooldown -= Time.deltaTime;
         if (game == null || game.IsGameOver || !piece.IsDropped || piece.IsMerging) return;
@@ -50,6 +61,33 @@ public class BlockAttack : MonoBehaviour
 
         target.TakeDamage(Damage);
         cooldown = attackInterval;
+    }
+
+    /// <summary>이번 프레임에 마우스가 올라간 떨어진 블럭. 프레임마다 한 번만 계산한다.</summary>
+    private static BlockAttack GetHovered()
+    {
+        if (hoverFrame == Time.frameCount) return hovered;
+        hoverFrame = Time.frameCount;
+        hovered = null;
+
+        var mouse = Mouse.current;
+        var cam = Camera.main;
+        if (mouse == null || cam == null) return null;
+
+        Vector2 point = cam.ScreenToWorldPoint(mouse.position.ReadValue());
+        var bestSqr = float.MaxValue;
+        for (var i = 0; i < All.Count; i++)
+        {
+            var b = All[i];
+            if (b == null || !b.piece.IsDropped || b.piece.IsMerging) continue;
+            var sqr = ((Vector2)b.transform.position - point).sqrMagnitude;
+            if (sqr <= b.piece.Radius * b.piece.Radius && sqr < bestSqr)
+            {
+                bestSqr = sqr;
+                hovered = b;
+            }
+        }
+        return hovered;
     }
 
     /// <summary>사정거리 안에서 가장 가까운 살아 있는 적.</summary>

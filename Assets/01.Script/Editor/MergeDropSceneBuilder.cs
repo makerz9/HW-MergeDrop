@@ -131,7 +131,8 @@ public static class MergeDropSceneBuilder
         var rb = go.AddComponent<Rigidbody2D>();
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         rb.interpolation = RigidbodyInterpolation2D.Interpolate;
-        rb.gravityScale = 1.5f;
+        rb.gravityScale = 0f; // 아래 방향 기본 중력 끔: PlanetGravity가 행성 중심 쪽으로 당긴다
+        rb.angularDamping = 0.2f; // 표면을 따라 굴러가되 끝없이 돌지 않게
         var col = go.AddComponent<CircleCollider2D>();
         col.radius = 0.5f;
         col.sharedMaterial = material;
@@ -172,7 +173,7 @@ public static class MergeDropSceneBuilder
         var root = new GameObject("MergeDrop");
 
         // 행성: 화면 중앙의 원형 지형 (블럭이 쌓이는 바닥)
-        CreatePlanet(root.transform, circle);
+        var gravity = CreatePlanet(root.transform, circle);
 
         // 경계선
         var line = new GameObject("DangerLine");
@@ -217,7 +218,8 @@ public static class MergeDropSceneBuilder
             ("pieceRoot", pieces.transform),
             ("dangerLine", lineSr),
             ("dropController", drop),
-            ("hud", hud));
+            ("hud", hud),
+            ("gravity", gravity));
 
         var so = new SerializedObject(drop);
         so.FindProperty("game").objectReferenceValue = game;
@@ -234,7 +236,7 @@ public static class MergeDropSceneBuilder
         EditorSceneManager.SaveScene(scene);
     }
 
-    private static void CreatePlanet(Transform parent, Sprite circle)
+    private static PlanetGravity CreatePlanet(Transform parent, Sprite circle)
     {
         var go = new GameObject("Planet");
         go.transform.SetParent(parent);
@@ -246,6 +248,7 @@ public static class MergeDropSceneBuilder
         sr.color = PlanetColor;
         sr.sortingOrder = -5;
         go.AddComponent<CircleCollider2D>().radius = 0.5f;
+        return go.AddComponent<PlanetGravity>();
     }
 
     private static GameHud BuildHud()

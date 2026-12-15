@@ -54,6 +54,13 @@ public class Piece : MonoBehaviour
         Body.linearVelocity = Vector2.zero;
     }
 
+    private void FixedUpdate()
+    {
+        // 행성 중심 쪽으로 끌어당긴다 (들고 있는 조각·미리보기는 물리가 꺼져 있어 제외)
+        if (game == null || !Body.simulated || game.Gravity == null) return;
+        game.Gravity.Apply(Body);
+    }
+
     private void OnCollisionEnter2D(Collision2D collision) => TryMerge(collision);
     private void OnCollisionStay2D(Collision2D collision) => TryMerge(collision);
 

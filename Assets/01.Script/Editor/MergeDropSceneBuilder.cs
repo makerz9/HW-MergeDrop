@@ -21,16 +21,17 @@ public static class MergeDropSceneBuilder
     private const string PhysicsMaterialPath = DataDir + "/Piece.physicsMaterial2D";
     private const string PiecePrefabPath = PrefabDir + "/Piece.prefab";
 
-    // 통 레이아웃 (월드 단위)
-    private const float InnerHalfWidth = 3.2f;
-    private const float FloorTopY = -6f;
-    private const float WallTopY = 4.2f;
-    private const float WallThickness = 0.4f;
-    private const float DangerLineY = 3.4f;
-    private const float HoldY = 5.2f;
+    // 행성 레이아웃 (월드 단위, 행성 중심 = 원점)
+    private const float PlanetRadius = 2.5f;
+    // 드롭 궤도 반지름: 카메라 크기를 맞추는 기준 (궤도 자체는 #35에서 만든다)
+    private const float DropOrbitRadius = 6.5f;
+    // 궤도 바깥으로 가장 큰 조각(반지름 1.78)이 보일 만큼의 여백
+    private const float CameraMargin = 1f;
+    private const float DangerLineY = DropOrbitRadius - 1f;
+    private const float HoldY = DropOrbitRadius;
 
     private static readonly Color BackgroundColor = new(0.11f, 0.12f, 0.16f);
-    private static readonly Color WallColor = new(0.36f, 0.38f, 0.46f);
+    private static readonly Color PlanetColor = new(0.36f, 0.38f, 0.46f);
     private static readonly Color DangerColor = new(1f, 0.45f, 0.45f, 0.6f);
 
     [MenuItem("MergeDrop/Build Scene")]
@@ -47,7 +48,7 @@ public static class MergeDropSceneBuilder
         CreatePiecePrefab(circle, material);
         AssetDatabase.SaveAssets();
 
-        BuildScene(square);
+        BuildScene(square, circle);
         Debug.Log("[MergeDrop] Scene built: " + ScenePath);
     }
 
@@ -142,7 +143,7 @@ public static class MergeDropSceneBuilder
 
     // ---------- Scene ----------
 
-    private static void BuildScene(Sprite square)
+    private static void BuildScene(Sprite square, Sprite circle)
     {
         var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
         // 씬을 연 뒤에 에셋을 불러와야 씬 참조가 끊기지 않는다
@@ -163,29 +164,21 @@ public static class MergeDropSceneBuilder
             cam = camGo.AddComponent<Camera>();
         }
         cam.orthographic = true;
-        cam.orthographicSize = 7f;
+        cam.orthographicSize = DropOrbitRadius + CameraMargin;
         cam.transform.position = new Vector3(0f, 0f, -10f);
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = BackgroundColor;
 
         var root = new GameObject("MergeDrop");
 
-        // 통
-        var container = new GameObject("Container");
-        container.transform.SetParent(root.transform);
-        var wallHeight = WallTopY - FloorTopY + WallThickness;
-        var wallCenterY = (WallTopY + FloorTopY - WallThickness) * 0.5f;
-        var outer = InnerHalfWidth + WallThickness * 0.5f;
-        CreateBlock("LeftWall", container.transform, square, new Vector2(-outer, wallCenterY), new Vector2(WallThickness, wallHeight));
-        CreateBlock("RightWall", container.transform, square, new Vector2(outer, wallCenterY), new Vector2(WallThickness, wallHeight));
-        CreateBlock("Floor", container.transform, square, new Vector2(0f, FloorTopY - WallThickness * 0.5f),
-            new Vector2(InnerHalfWidth * 2f + WallThickness * 2f, WallThickness));
+        // 행성: 화면 중앙의 원형 지형 (블럭이 쌓이는 바닥)
+        CreatePlanet(root.transform, circle);
 
         // 경계선
         var line = new GameObject("DangerLine");
         line.transform.SetParent(root.transform);
         line.transform.position = new Vector3(0f, DangerLineY, 0f);
-        line.transform.localScale = new Vector3(InnerHalfWidth * 2f, 0.05f, 1f);
+        line.transform.localScale = new Vector3(PlanetRadius * 2f, 0.05f, 1f);
         var lineSr = line.AddComponent<SpriteRenderer>();
         lineSr.sprite = square;
         lineSr.color = DangerColor;
@@ -194,8 +187,9 @@ public static class MergeDropSceneBuilder
         // 드롭 위치 가이드선
         var guide = new GameObject("DropGuide");
         guide.transform.SetParent(root.transform);
-        var guideHeight = HoldY - FloorTopY;
-        guide.transform.position = new Vector3(0f, FloorTopY + guideHeight * 0.5f, 0f);
+        var guideBottomY = PlanetRadius;
+        var guideHeight = HoldY - guideBottomY;
+        guide.transform.position = new Vector3(0f, guideBottomY + guideHeight * 0.5f, 0f);
         guide.transform.localScale = new Vector3(0.03f, guideHeight, 1f);
         var guideSr = guide.AddComponent<SpriteRenderer>();
         guideSr.sprite = square;
@@ -207,7 +201,7 @@ public static class MergeDropSceneBuilder
 
         var previewAnchor = new GameObject("NextPreview");
         previewAnchor.transform.SetParent(root.transform);
-        previewAnchor.transform.position = new Vector3(InnerHalfWidth + 2.2f, HoldY - 0.4f, 0f);
+        previewAnchor.transform.position = new Vector3(DropOrbitRadius + 2.5f, HoldY - 1f, 0f);
 
         var hud = BuildHud();
 
@@ -228,8 +222,9 @@ public static class MergeDropSceneBuilder
         var so = new SerializedObject(drop);
         so.FindProperty("game").objectReferenceValue = game;
         so.FindProperty("worldCamera").objectReferenceValue = cam;
-        so.FindProperty("innerLeft").floatValue = -InnerHalfWidth;
-        so.FindProperty("innerRight").floatValue = InnerHalfWidth;
+        // 임시: 행성 폭 안에서만 좌우로 움직인다 (궤도 드롭은 #35)
+        so.FindProperty("innerLeft").floatValue = -PlanetRadius;
+        so.FindProperty("innerRight").floatValue = PlanetRadius;
         so.FindProperty("holdY").floatValue = HoldY;
         so.FindProperty("nextPreviewAnchor").objectReferenceValue = previewAnchor.transform;
         so.FindProperty("dropGuide").objectReferenceValue = guideSr;
@@ -239,16 +234,18 @@ public static class MergeDropSceneBuilder
         EditorSceneManager.SaveScene(scene);
     }
 
-    private static void CreateBlock(string name, Transform parent, Sprite sprite, Vector2 position, Vector2 size)
+    private static void CreatePlanet(Transform parent, Sprite circle)
     {
-        var go = new GameObject(name);
+        var go = new GameObject("Planet");
         go.transform.SetParent(parent);
-        go.transform.position = position;
-        go.transform.localScale = new Vector3(size.x, size.y, 1f);
+        go.transform.position = Vector3.zero;
+        // Circle 스프라이트는 지름 1 유닛
+        go.transform.localScale = new Vector3(PlanetRadius * 2f, PlanetRadius * 2f, 1f);
         var sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = sprite;
-        sr.color = WallColor;
-        go.AddComponent<BoxCollider2D>().size = Vector2.one;
+        sr.sprite = circle;
+        sr.color = PlanetColor;
+        sr.sortingOrder = -5;
+        go.AddComponent<CircleCollider2D>().radius = 0.5f;
     }
 
     private static GameHud BuildHud()
@@ -273,7 +270,7 @@ public static class MergeDropSceneBuilder
         var next = CreateText("NextLabel", canvasGo.transform, font, 36, TextAnchor.MiddleCenter);
         var nextRt = next.rectTransform;
         nextRt.anchorMin = nextRt.anchorMax = new Vector2(0.5f, 0.5f);
-        nextRt.anchoredPosition = new Vector2(415f, 455f);
+        nextRt.anchoredPosition = new Vector2(648f, 481f); // NextPreview 위 (카메라 크기 7.5 기준)
         nextRt.sizeDelta = new Vector2(200f, 50f);
         next.text = "NEXT";
 

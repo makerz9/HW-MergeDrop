@@ -8,6 +8,7 @@
 | `Piece.cs` | 조각 하나. Rigidbody2D + CircleCollider2D + SpriteRenderer. 같은 단계와 닿으면 머지 요청 |
 | `MergeGame.cs` | 한 판의 상태: 조각 생성, 머지, 점수, 게임오버 판정, R 재시작 |
 | `DropController.cs` | 마우스로 드롭 위치 이동·클릭 드롭, 다음 조각 미리보기 |
+| `PathTerrain.cs` | 길 모양 지형. 웨이포인트로 길 바닥과 양옆 벽(충돌)을 만든다 → [path-terrain.md](path-terrain.md) |
 | `GameHud.cs` | uGUI Text로 점수와 게임오버 패널 표시 |
 | `Editor/MergeDropSceneBuilder.cs` | 씬과 에셋을 만드는 에디터 메뉴 |
 
@@ -35,6 +36,6 @@
 - `Assets/02.Art/Circle.png`, `Square.png`: 흰색 도형 스프라이트(1유닛)
 - `Assets/03.Data/PieceTierTable.asset`, `Piece.physicsMaterial2D`(마찰 0.3, 탄성 0.05)
 - `Assets/04.Prefab/Piece.prefab`: Rigidbody2D(Continuous, Interpolate, 중력 1.5) + CircleCollider2D(반지름 0.5)
-- `Assets/Scenes/SampleScene.unity`: 카메라(orthographic 7), 통(안쪽 폭 6.4), 경계선(y=3.4), 드롭 가이드, NEXT 위치, `Game`, `HUD`
+- `Assets/Scenes/SampleScene.unity`: 카메라(orthographic 7), 길 모양 지형(`Terrain`, 조각 이동 범위 x ±10.75), 경계선(y=3.4), 드롭 가이드, NEXT 위치, `Game`, `HUD`
 
 HUD 글꼴은 내장 `LegacyRuntime.ttf`이고 한글 글리프가 없으므로 화면 문구는 영문이다.

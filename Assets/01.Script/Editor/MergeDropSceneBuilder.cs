@@ -21,11 +21,16 @@ public static class MergeDropSceneBuilder
     private const string PhysicsMaterialPath = DataDir + "/Piece.physicsMaterial2D";
     private const string PiecePrefabPath = PrefabDir + "/Piece.prefab";
 
-    // 통 레이아웃 (월드 단위)
-    private const float InnerHalfWidth = 3.2f;
-    private const float FloorTopY = -6f;
-    private const float WallTopY = 4.2f;
-    private const float WallThickness = 0.4f;
+    // 지형 레이아웃 (월드 단위): 디펜스 게임 길 모양
+    private const float PathWidth = 1.5f;
+    private const float WallThickness = 0.15f;
+    private const float PathTopY = 4.2f;     // 양끝 열린 입구 높이
+    private const float PathBottomY = -5.2f; // 아래쪽 가로 길 가운데
+    private const float PathMiddleTopY = 1.8f; // 가운데 위쪽 가로 길 가운데
+    private const float PathOuterX = 10f;    // 왼쪽·오른쪽 세로 길 가운데
+    private const float PathInnerX = 2f;     // 가운데 두 세로 길 가운데
+    private const float InnerHalfWidth = PathOuterX + PathWidth * 0.5f; // 조각이 움직일 수 있는 범위
+    private const float FloorTopY = PathBottomY - PathWidth * 0.5f;
     private const float DangerLineY = 3.4f;
     private const float HoldY = 5.2f;
 
@@ -170,16 +175,22 @@ public static class MergeDropSceneBuilder
 
         var root = new GameObject("MergeDrop");
 
-        // 통
-        var container = new GameObject("Container");
-        container.transform.SetParent(root.transform);
-        var wallHeight = WallTopY - FloorTopY + WallThickness;
-        var wallCenterY = (WallTopY + FloorTopY - WallThickness) * 0.5f;
-        var outer = InnerHalfWidth + WallThickness * 0.5f;
-        CreateBlock("LeftWall", container.transform, square, new Vector2(-outer, wallCenterY), new Vector2(WallThickness, wallHeight));
-        CreateBlock("RightWall", container.transform, square, new Vector2(outer, wallCenterY), new Vector2(WallThickness, wallHeight));
-        CreateBlock("Floor", container.transform, square, new Vector2(0f, FloorTopY - WallThickness * 0.5f),
-            new Vector2(InnerHalfWidth * 2f + WallThickness * 2f, WallThickness));
+        // 지형: 왼쪽 위에서 내려와 → 위 → 아래 → 오른쪽 위로 나가는 길. 길 양옆이 벽이다.
+        var terrainGo = new GameObject("Terrain");
+        terrainGo.transform.SetParent(root.transform);
+        var terrain = terrainGo.AddComponent<PathTerrain>();
+        terrain.Setup(new[]
+        {
+            new Vector2(-PathOuterX, PathTopY),
+            new Vector2(-PathOuterX, PathBottomY),
+            new Vector2(-PathInnerX, PathBottomY),
+            new Vector2(-PathInnerX, PathMiddleTopY),
+            new Vector2(PathInnerX, PathMiddleTopY),
+            new Vector2(PathInnerX, PathBottomY),
+            new Vector2(PathOuterX, PathBottomY),
+            new Vector2(PathOuterX, PathTopY),
+        }, PathWidth, WallThickness, square, WallColor);
+        terrain.Rebuild();
 
         // 경계선
         var line = new GameObject("DangerLine");
@@ -207,7 +218,7 @@ public static class MergeDropSceneBuilder
 
         var previewAnchor = new GameObject("NextPreview");
         previewAnchor.transform.SetParent(root.transform);
-        previewAnchor.transform.position = new Vector3(InnerHalfWidth + 2.2f, HoldY - 0.4f, 0f);
+        previewAnchor.transform.position = new Vector3(InnerHalfWidth + 0.7f, HoldY + 0.4f, 0f);
 
         var hud = BuildHud();
 
@@ -239,18 +250,6 @@ public static class MergeDropSceneBuilder
         EditorSceneManager.SaveScene(scene);
     }
 
-    private static void CreateBlock(string name, Transform parent, Sprite sprite, Vector2 position, Vector2 size)
-    {
-        var go = new GameObject(name);
-        go.transform.SetParent(parent);
-        go.transform.position = position;
-        go.transform.localScale = new Vector3(size.x, size.y, 1f);
-        var sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = sprite;
-        sr.color = WallColor;
-        go.AddComponent<BoxCollider2D>().size = Vector2.one;
-    }
-
     private static GameHud BuildHud()
     {
         var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -273,7 +272,7 @@ public static class MergeDropSceneBuilder
         var next = CreateText("NextLabel", canvasGo.transform, font, 36, TextAnchor.MiddleCenter);
         var nextRt = next.rectTransform;
         nextRt.anchorMin = nextRt.anchorMax = new Vector2(0.5f, 0.5f);
-        nextRt.anchoredPosition = new Vector2(415f, 455f);
+        nextRt.anchoredPosition = new Vector2(880f, 520f);
         nextRt.sizeDelta = new Vector2(200f, 50f);
         next.text = "NEXT";
 

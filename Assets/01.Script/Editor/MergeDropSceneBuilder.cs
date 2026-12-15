@@ -192,6 +192,17 @@ public static class MergeDropSceneBuilder
         }, PathWidth, WallThickness, square, WallColor);
         terrain.Rebuild();
 
+        // 바닥: 아래 가로 길 밑에 전체 폭으로 깔아 가운데 두 세로 길 사이 틈을 막는다
+        var bottomY = FloorTopY - WallThickness; // 아래 가로 길 바깥 벽의 밑면
+        var floor = new GameObject("Floor");
+        floor.transform.SetParent(terrainGo.transform);
+        floor.transform.position = new Vector3(0f, bottomY - WallThickness * 0.5f, 0f);
+        floor.transform.localScale = new Vector3((InnerHalfWidth + WallThickness) * 2f, WallThickness, 1f);
+        var floorSr = floor.AddComponent<SpriteRenderer>();
+        floorSr.sprite = square;
+        floorSr.color = WallColor;
+        floor.AddComponent<BoxCollider2D>().size = Vector2.one;
+
         // 경계선
         var line = new GameObject("DangerLine");
         line.transform.SetParent(root.transform);

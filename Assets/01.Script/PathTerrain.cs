@@ -18,7 +18,7 @@ public class PathTerrain : MonoBehaviour
 
     [Header("Look")]
     [SerializeField] private Sprite sprite;
-    [SerializeField] private Color pathColor = new(0.78f, 0.66f, 0.47f, 0.35f);
+    [SerializeField] private Color pathColor = new(0.33f, 0.30f, 0.27f); // 불투명: 모서리에서 겹쳐도 색이 같다
     [SerializeField] private Color wallColor = new(0.36f, 0.38f, 0.46f);
     [SerializeField] private int sortingOrder = -20;
 

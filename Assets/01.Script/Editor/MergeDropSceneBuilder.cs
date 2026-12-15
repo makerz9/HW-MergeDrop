@@ -22,11 +22,18 @@ public static class MergeDropSceneBuilder
     private const string PhysicsMaterialPath = DataDir + "/Piece.physicsMaterial2D";
     private const string PiecePrefabPath = PrefabDir + "/Piece.prefab";
 
-    // 통 레이아웃 (월드 단위)
-    private const float InnerHalfWidth = 3.2f;
-    private const float FloorTopY = -6f;
-    private const float WallTopY = 4.2f;
-    private const float WallThickness = 0.4f;
+    // 지형 레이아웃 (월드 단위): 디펜스 게임 길 모양
+    private const float PathWidth = 1.5f;
+    private const float WallThickness = 0.15f;
+    private const float PathTopY = 4.2f;     // 양끝 열린 입구 높이
+    private const float PathBottomY = -5.2f; // 아래쪽 가로 길 가운데
+    private const float PathMiddleTopY = 1.8f; // 가운데 위쪽 가로 길 가운데
+    private const float PathOuterX = 10f;    // 왼쪽·오른쪽 세로 길 가운데
+    private const float PathInnerX = 2f;     // 가운데 두 세로 길 가운데
+    private const float InnerHalfWidth = PathOuterX + PathWidth * 0.5f; // 조각이 움직일 수 있는 범위
+    private const float FloorTopY = PathBottomY - PathWidth * 0.5f;
+    // #23 드롭 범위를 길 사이로 제한 — 조각이 양끝 세로 길 위로 가서 길 안에 들어가지 않게
+    private const float DropHalfWidth = PathOuterX - PathWidth * 0.5f - WallThickness; // 9.1
     private const float DangerLineY = 3.4f;
     private const float HoldY = 5.2f;
 
@@ -215,16 +222,47 @@ public static class MergeDropSceneBuilder
 
         var root = new GameObject("MergeDrop");
 
-        // 통
-        var container = new GameObject("Container");
-        container.transform.SetParent(root.transform);
-        var wallHeight = WallTopY - FloorTopY + WallThickness;
-        var wallCenterY = (WallTopY + FloorTopY - WallThickness) * 0.5f;
-        var outer = InnerHalfWidth + WallThickness * 0.5f;
-        CreateBlock("LeftWall", container.transform, square, new Vector2(-outer, wallCenterY), new Vector2(WallThickness, wallHeight));
-        CreateBlock("RightWall", container.transform, square, new Vector2(outer, wallCenterY), new Vector2(WallThickness, wallHeight));
-        CreateBlock("Floor", container.transform, square, new Vector2(0f, FloorTopY - WallThickness * 0.5f),
-            new Vector2(InnerHalfWidth * 2f + WallThickness * 2f, WallThickness));
+        // 지형: 왼쪽 위에서 내려와 → 위 → 아래 → 오른쪽 위로 나가는 길. 길 양옆이 벽이다.
+        var terrainGo = new GameObject("Terrain");
+        terrainGo.transform.SetParent(root.transform);
+        var terrain = terrainGo.AddComponent<PathTerrain>();
+        terrain.Setup(new[]
+        {
+            new Vector2(-PathOuterX, PathTopY),
+            new Vector2(-PathOuterX, PathBottomY),
+            new Vector2(-PathInnerX, PathBottomY),
+            new Vector2(-PathInnerX, PathMiddleTopY),
+            new Vector2(PathInnerX, PathMiddleTopY),
+            new Vector2(PathInnerX, PathBottomY),
+            new Vector2(PathOuterX, PathBottomY),
+            new Vector2(PathOuterX, PathTopY),
+        }, PathWidth, WallThickness, square, WallColor);
+        terrain.Rebuild();
+
+        // 바닥: 아래 가로 길 밑에 전체 폭으로 깔아 가운데 두 세로 길 사이 틈을 막는다
+        var bottomY = FloorTopY - WallThickness; // 아래 가로 길 바깥 벽의 밑면
+        var floor = new GameObject("Floor");
+        floor.transform.SetParent(terrainGo.transform);
+        floor.transform.position = new Vector3(0f, bottomY - WallThickness * 0.5f, 0f);
+        floor.transform.localScale = new Vector3((InnerHalfWidth + WallThickness) * 2f, WallThickness, 1f);
+        var floorSr = floor.AddComponent<SpriteRenderer>();
+        floorSr.sprite = square;
+        floorSr.color = WallColor;
+        floor.AddComponent<BoxCollider2D>().size = Vector2.one;
+
+        // #23 입구 뚜껑 — 조각이 길 밖에만 쌓이도록 양끝 열린 입구를 위에서 막는다 (적은 물리가 없어 지나간다)
+        foreach (var x in new[] { -PathOuterX, PathOuterX })
+        {
+            var lid = new GameObject("EntranceLid");
+            lid.transform.SetParent(terrainGo.transform);
+            lid.transform.position = new Vector3(x, PathTopY, 0f);
+            lid.transform.localScale = new Vector3(PathWidth + WallThickness * 2f, WallThickness, 1f);
+            var lidSr = lid.AddComponent<SpriteRenderer>();
+            lidSr.sprite = square;
+            lidSr.color = WallColor;
+            lidSr.sortingOrder = -18;
+            lid.AddComponent<BoxCollider2D>().size = Vector2.one;
+        }
 
         // 경계선
         var line = new GameObject("DangerLine");
@@ -252,7 +290,7 @@ public static class MergeDropSceneBuilder
 
         var previewAnchor = new GameObject("NextPreview");
         previewAnchor.transform.SetParent(root.transform);
-        previewAnchor.transform.position = new Vector3(InnerHalfWidth + 2.2f, HoldY - 0.4f, 0f);
+        previewAnchor.transform.position = new Vector3(InnerHalfWidth + 0.7f, HoldY + 0.4f, 0f);
 
         var hud = BuildHud();
 
@@ -273,8 +311,9 @@ public static class MergeDropSceneBuilder
         var so = new SerializedObject(drop);
         so.FindProperty("game").objectReferenceValue = game;
         so.FindProperty("worldCamera").objectReferenceValue = cam;
-        so.FindProperty("innerLeft").floatValue = -InnerHalfWidth;
-        so.FindProperty("innerRight").floatValue = InnerHalfWidth;
+        // #23 드롭 범위 ±9.1 — 양끝 세로 길 위로는 못 가게
+        so.FindProperty("innerLeft").floatValue = -DropHalfWidth;
+        so.FindProperty("innerRight").floatValue = DropHalfWidth;
         so.FindProperty("holdY").floatValue = HoldY;
         so.FindProperty("nextPreviewAnchor").objectReferenceValue = previewAnchor.transform;
         so.FindProperty("dropGuide").objectReferenceValue = guideSr;
@@ -282,18 +321,6 @@ public static class MergeDropSceneBuilder
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
-    }
-
-    private static void CreateBlock(string name, Transform parent, Sprite sprite, Vector2 position, Vector2 size)
-    {
-        var go = new GameObject(name);
-        go.transform.SetParent(parent);
-        go.transform.position = position;
-        go.transform.localScale = new Vector3(size.x, size.y, 1f);
-        var sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = sprite;
-        sr.color = WallColor;
-        go.AddComponent<BoxCollider2D>().size = Vector2.one;
     }
 
     private static GameHud BuildHud()
@@ -318,7 +345,7 @@ public static class MergeDropSceneBuilder
         var next = CreateText("NextLabel", canvasGo.transform, font, 36, TextAnchor.MiddleCenter);
         var nextRt = next.rectTransform;
         nextRt.anchorMin = nextRt.anchorMax = new Vector2(0.5f, 0.5f);
-        nextRt.anchoredPosition = new Vector2(415f, 455f);
+        nextRt.anchoredPosition = new Vector2(880f, 520f);
         nextRt.sizeDelta = new Vector2(200f, 50f);
         next.text = "NEXT";
 

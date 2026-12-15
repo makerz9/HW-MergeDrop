@@ -37,12 +37,19 @@ public static class MergeDropSceneBuilder
     private const float CameraMargin = 1f;
     // 적: 네모 한 변 길이(유닛). 행성 표면에서 멈추는 거리 = 행성 반지름 + 한 변 절반
     private const float EnemySize = 0.6f;
+    // 적 체력 바(월드 단위): 가로·세로 길이, 적 중심에서 바 중심까지 높이
+    private const float HealthBarWidth = 0.7f;
+    private const float HealthBarHeight = 0.08f;
+    private const float HealthBarOffset = 0.48f;
 
     private static readonly Color BackgroundColor = new(0.11f, 0.12f, 0.16f);
     private static readonly Color PlanetColor = new(0.36f, 0.38f, 0.46f);
     private static readonly Color OrbitColor = new(1f, 1f, 1f, 0.25f);
     private static readonly Color EnemyColor = new(0.92f, 0.33f, 0.33f);
     private static readonly Color RangeColor = new(1f, 1f, 1f, 0.12f);
+    private static readonly Color HealthBarBackColor = new(0f, 0f, 0f, 0.6f);
+    private static readonly Color HealthBarTrailColor = new(1f, 0.85f, 0.4f);
+    private static readonly Color HealthBarFrontColor = new(0.4f, 0.9f, 0.45f);
 
     [MenuItem("MergeDrop/Build Scene")]
     public static void Build()
@@ -229,8 +236,32 @@ public static class MergeDropSceneBuilder
         col.isTrigger = true;
         go.AddComponent<Enemy>();
 
+        // 체력 바: 적의 자식. 적 크기(EnemySize)로 스케일돼 있으니 월드 길이를 나눠서 넣는다
+        var bar = new GameObject("HealthBar");
+        bar.transform.SetParent(go.transform, false);
+        bar.transform.localPosition = new Vector3(0f, HealthBarOffset / EnemySize, 0f);
+        var barSize = new Vector3(HealthBarWidth / EnemySize, HealthBarHeight / EnemySize, 1f);
+        CreateBarLayer(bar.transform, "Back", square, HealthBarBackColor, 6, barSize);
+        var trail = CreateBarLayer(bar.transform, "Trail", square, HealthBarTrailColor, 7, barSize);
+        var front = CreateBarLayer(bar.transform, "Front", square, HealthBarFrontColor, 8, barSize);
+        var healthBar = go.AddComponent<EnemyHealthBar>();
+        SetRefs(healthBar, ("front", front), ("trail", trail));
+
         PrefabUtility.SaveAsPrefabAsset(go, EnemyPrefabPath);
         Object.DestroyImmediate(go);
+    }
+
+    /// <summary>체력 바 한 겹. 가로 크기·위치는 EnemyHealthBar가 체력 비율에 맞춰 바꾼다.</summary>
+    private static SpriteRenderer CreateBarLayer(Transform parent, string name, Sprite square, Color color, int order, Vector3 size)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        go.transform.localScale = size;
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = square;
+        sr.color = color;
+        sr.sortingOrder = order;
+        return sr;
     }
 
     // ---------- Scene ----------

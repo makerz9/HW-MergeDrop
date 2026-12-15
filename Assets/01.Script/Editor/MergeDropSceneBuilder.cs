@@ -319,6 +319,15 @@ public static class MergeDropSceneBuilder
         so.FindProperty("dropGuide").objectReferenceValue = guideSr;
         so.ApplyModifiedPropertiesWithoutUndo();
 
+        // #25 적 스포너 — 길 입구 A에서 적을 주기적으로 내보낸다
+        var spawnerGo = new GameObject("EnemySpawner");
+        spawnerGo.transform.SetParent(root.transform);
+        var spawner = spawnerGo.AddComponent<EnemySpawner>();
+        SetRefs(spawner,
+            ("game", game),
+            ("path", terrain),
+            ("square", square));
+
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
     }

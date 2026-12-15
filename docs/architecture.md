@@ -10,6 +10,8 @@
 | `MergeBurst.cs` | 머지 순간 파편이 터지는 표시용 이펙트 (물리 없음, 끝나면 스스로 삭제) |
 | `DropController.cs` | 마우스로 드롭 위치 이동·클릭 드롭, 다음 조각 미리보기 |
 | `PathTerrain.cs` | 길 모양 지형. 웨이포인트로 길 바닥과 양옆 벽(충돌)을 만든다 → [path-terrain.md](path-terrain.md) |
+| `Enemy.cs` | 길을 따라 A→B로 움직이는 네모 적. 체력·체력바, 물리 없음 → [enemy-and-attack.md](enemy-and-attack.md) |
+| `EnemySpawner.cs` | 3초마다 입구 A에서 적 생성. 재시작 때 적 정리 |
 | `GameHud.cs` | uGUI로 점수·최고 점수, 단계별 개수 패널, 게임오버 팝업 연출 표시 |
 | `Editor/MergeDropSceneBuilder.cs` | 씬과 에셋을 만드는 에디터 메뉴 |
 
@@ -46,6 +48,6 @@
 - `Assets/02.Art/Poly3.png` ~ `Poly13.png`: 흰색 정다각형 스프라이트(256px, 1유닛), `Square.png`: 벽·선용 사각형. 테이블의 `sides`·`sprite`가 비어 있으면 채운다.
 - `Assets/03.Data/PieceTierTable.asset`, `Piece.physicsMaterial2D`(마찰 0.3, 탄성 0.05)
 - `Assets/04.Prefab/Piece.prefab`: Rigidbody2D(Continuous, Interpolate, 중력 1.5) + PolygonCollider2D
-- `Assets/Scenes/SampleScene.unity`: 카메라(orthographic 7), 길 모양 지형(`Terrain`, 조각 이동 범위 x ±9.1, 양끝 입구 뚜껑), 경계선(y=3.4), 드롭 가이드, NEXT 위치, `Game`, `HUD`(SCORE·BEST, 개수 패널, 게임오버 팝업)
+- `Assets/Scenes/SampleScene.unity`: 카메라(orthographic 7), 길 모양 지형(`Terrain`, 조각 이동 범위 x ±9.1, 양끝 입구 뚜껑), 경계선(y=3.4), 드롭 가이드, NEXT 위치, `Game`, `EnemySpawner`, `HUD`(SCORE·BEST, 개수 패널, 게임오버 팝업)
 
 HUD 글꼴은 내장 `LegacyRuntime.ttf`이고 한글 글리프가 없으므로 화면 문구는 영문이다.

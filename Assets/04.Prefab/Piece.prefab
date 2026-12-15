@@ -280,3 +280,5 @@ MonoBehaviour:
   rangePerTier: 0.1
   attackInterval: 1
   rangeIndicator: {fileID: 4138726472723602790}
+  projectileSpeed: 10
+  projectileScale: 0.3

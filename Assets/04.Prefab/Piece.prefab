@@ -276,7 +276,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 86f900703559ab045942d9cdb91b5681, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockAttack
-  baseRange: 8
-  rangePerTier: 0.2
+  baseRange: 4
+  rangePerTier: 0.1
   attackInterval: 1
   rangeIndicator: {fileID: 4138726472723602790}

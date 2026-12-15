@@ -4,16 +4,16 @@ using UnityEngine;
 /// 떨어진 블럭(조각)이 사정거리 안의 가장 가까운 적을 일정 간격으로 공격한다.
 /// 단계(Tier)는 0부터 세므로 1단계 = Tier 0.
 ///   공격력 = 단계 수 (Tier + 1)
-///   사정거리 = 1단계 baseRange, 단계가 오를 때마다 rangePerTier씩 감소 (11단계 6)
+///   사정거리 = 1단계 baseRange, 단계가 오를 때마다 rangePerTier씩 감소 (11단계 3)
 /// 사정거리는 희미한 점선 원(rangeIndicator)으로 보여 준다. 다음 조각 미리보기에는 표시하지 않는다.
 /// </summary>
 [RequireComponent(typeof(Piece))]
 public class BlockAttack : MonoBehaviour
 {
     [Tooltip("1단계 사정거리(유닛, 블럭 중심 기준)")]
-    [SerializeField] private float baseRange = 8f;
+    [SerializeField] private float baseRange = 4f;
     [Tooltip("단계가 오를 때마다 줄어드는 사정거리")]
-    [SerializeField] private float rangePerTier = 0.2f;
+    [SerializeField] private float rangePerTier = 0.1f;
     [Tooltip("공격 간격(초). 1이면 1초에 1번")]
     [SerializeField] private float attackInterval = 1f;
     [Tooltip("사정거리 점선 원 (지름 1 유닛 스프라이트, 블럭의 자식)")]

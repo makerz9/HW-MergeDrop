@@ -14,7 +14,7 @@ public class DropController : MonoBehaviour
     [Tooltip("드롭 궤도 반지름 (행성 중심 기준). 들고 있는 조각의 중심이 이 원 위에 놓인다")]
     [SerializeField] private float orbitRadius = 6.5f;
     [Tooltip("드롭 가이드선이 끝나는 반지름 (행성 표면)")]
-    [SerializeField] private float guideInnerRadius = 2.5f;
+    [SerializeField] private float guideInnerRadius = 3.5f;
     [SerializeField] private Transform nextPreviewAnchor;
     [Tooltip("조각에서 행성 쪽으로 그어지는 가이드선 (1×1 사각형 스프라이트)")]
     [SerializeField] private SpriteRenderer dropGuide;

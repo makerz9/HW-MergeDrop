@@ -31,11 +31,9 @@ public static class MergeDropSceneBuilder
     private const float RingThicknessPx = 3f;
     // 궤도 바깥으로 가장 큰 조각(반지름 1.78)이 보일 만큼의 여백
     private const float CameraMargin = 1f;
-    private const float DangerLineY = DropOrbitRadius - 1f;
 
     private static readonly Color BackgroundColor = new(0.11f, 0.12f, 0.16f);
     private static readonly Color PlanetColor = new(0.36f, 0.38f, 0.46f);
-    private static readonly Color DangerColor = new(1f, 0.45f, 0.45f, 0.6f);
     private static readonly Color OrbitColor = new(1f, 1f, 1f, 0.25f);
 
     [MenuItem("MergeDrop/Build Scene")]
@@ -214,7 +212,8 @@ public static class MergeDropSceneBuilder
         // 행성: 화면 중앙의 원형 지형 (블럭이 쌓이는 바닥)
         var gravity = CreatePlanet(root.transform, circle);
 
-        // 드롭 궤도: 행성 바깥을 두르는 원. 다음 조각이 이 위를 마우스 방향으로 돈다
+        // 드롭 궤도: 행성 바깥을 두르는 원. 다음 조각이 이 위를 마우스 방향으로 돌고,
+        // 떨어진 블럭이 2초 이상 걸치면 게임오버 (MergeGame이 판정·경고 깜박임)
         var orbit = new GameObject("DropOrbit");
         orbit.transform.SetParent(root.transform);
         orbit.transform.position = Vector3.zero;
@@ -223,16 +222,6 @@ public static class MergeDropSceneBuilder
         orbitSr.sprite = ring;
         orbitSr.color = OrbitColor;
         orbitSr.sortingOrder = -10;
-
-        // 경계선
-        var line = new GameObject("DangerLine");
-        line.transform.SetParent(root.transform);
-        line.transform.position = new Vector3(0f, DangerLineY, 0f);
-        line.transform.localScale = new Vector3(PlanetRadius * 2f, 0.05f, 1f);
-        var lineSr = line.AddComponent<SpriteRenderer>();
-        lineSr.sprite = square;
-        lineSr.color = DangerColor;
-        lineSr.sortingOrder = 50;
 
         // 드롭 위치 가이드선: 들고 있는 조각에서 행성 표면까지 (위치·회전은 DropController가 맞춘다)
         var guide = new GameObject("DropGuide");
@@ -264,7 +253,7 @@ public static class MergeDropSceneBuilder
             ("tierTable", table),
             ("piecePrefab", piecePrefab),
             ("pieceRoot", pieces.transform),
-            ("dangerLine", lineSr),
+            ("dropOrbit", orbitSr),
             ("dropController", drop),
             ("hud", hud),
             ("gravity", gravity));

@@ -8,9 +8,15 @@
 
 | 항목 | 값 | 코드 위치 |
 | --- | --- | --- |
-| 행성 반지름 | 2.5 (중심 0, 0) | `MergeDropSceneBuilder.PlanetRadius` |
+| 행성 반지름 | 3.5 (중심 0, 0). 블럭이 생각보다 높이 안 쌓여서 2.5에서 +1 | `MergeDropSceneBuilder.PlanetRadius` |
 | 드롭 궤도 반지름 | 6.5 | `MergeDropSceneBuilder.DropOrbitRadius` → `DropController.orbitRadius` |
 | 카메라 크기 | 직교 크기 7.5 (궤도 반지름 + 여백 1) | `MergeDropSceneBuilder.CameraMargin` |
 
 - 씬은 `MergeDrop > Build Scene` 메뉴(`Editor/MergeDropSceneBuilder.cs`)로 만든다. 값을 바꿀 땐 빌더 상수를 고치고 씬을 다시 만든다.
 - 드롭 위치에서 행성 표면까지 희미한 가이드 선이 보인다.
+
+## 드롭 궤도 모양
+
+- 연한 빨강 점선 원.
+- 천천히 회전한다.
+- 블럭이 걸쳐 있는 동안은 붉게 깜박여 경고한다.

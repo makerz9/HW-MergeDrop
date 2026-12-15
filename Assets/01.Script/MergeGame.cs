@@ -15,6 +15,7 @@ public class MergeGame : MonoBehaviour
     [SerializeField] private SpriteRenderer dangerLine;
     [SerializeField] private DropController dropController;
     [SerializeField] private GameHud hud;
+    [SerializeField] private PlanetGravity gravity;
 
     [Header("Game Over")]
     [Tooltip("드롭 직후 이 시간 동안은 경계선 판정에서 제외")]
@@ -32,6 +33,7 @@ public class MergeGame : MonoBehaviour
 
     public int Score { get; private set; }
     public bool IsGameOver { get; private set; }
+    public PlanetGravity Gravity => gravity;
     public PieceTierTable TierTable => tierTable;
     public Piece PiecePrefab => piecePrefab;
     public IReadOnlyList<Piece> Pieces => pieces;

@@ -22,7 +22,7 @@
 | 6 | (10, -4.5) |
 | 7 (끝) | (10, 8) |
 
-카메라는 orthographic 7(세로 -7~7), 길 폭 2, 테두리 0.15.
+카메라는 orthographic 7(세로 -7~7), 길 폭 1.5, 테두리 0.15.
 
 ## `PathTerrain` (`Assets/01.Script/PathTerrain.cs`)
 

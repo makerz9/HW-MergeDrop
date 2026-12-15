@@ -12,7 +12,7 @@ public class PathTerrain : MonoBehaviour
 
     [Header("Look")]
     [SerializeField] private Sprite sprite;
-    [SerializeField] private float width = 2f;
+    [SerializeField] private float width = 1.5f;
     [Tooltip("길 양옆 테두리 두께")]
     [SerializeField] private float borderThickness = 0.15f;
     [SerializeField] private Color pathColor = new(0.78f, 0.66f, 0.47f);

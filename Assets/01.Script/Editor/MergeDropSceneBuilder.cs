@@ -21,6 +21,7 @@ public static class MergeDropSceneBuilder
     private const string TierTablePath = DataDir + "/PieceTierTable.asset";
     private const string PhysicsMaterialPath = DataDir + "/Piece.physicsMaterial2D";
     private const string PiecePrefabPath = PrefabDir + "/Piece.prefab";
+    private const string EnemyPrefabPath = PrefabDir + "/Enemy.prefab";
 
     // 행성 레이아웃 (월드 단위, 행성 중심 = 원점)
     private const float PlanetRadius = 2.5f;
@@ -31,10 +32,13 @@ public static class MergeDropSceneBuilder
     private const float RingThicknessPx = 3f;
     // 궤도 바깥으로 가장 큰 조각(반지름 1.78)이 보일 만큼의 여백
     private const float CameraMargin = 1f;
+    // 적: 네모 한 변 길이(유닛). 행성 표면에서 멈추는 거리 = 행성 반지름 + 한 변 절반
+    private const float EnemySize = 0.6f;
 
     private static readonly Color BackgroundColor = new(0.11f, 0.12f, 0.16f);
     private static readonly Color PlanetColor = new(0.36f, 0.38f, 0.46f);
     private static readonly Color OrbitColor = new(1f, 1f, 1f, 0.25f);
+    private static readonly Color EnemyColor = new(0.92f, 0.33f, 0.33f);
 
     [MenuItem("MergeDrop/Build Scene")]
     public static void Build()
@@ -49,6 +53,7 @@ public static class MergeDropSceneBuilder
         CreateTierTable();
         var material = CreatePhysicsMaterial();
         CreatePiecePrefab(circle, material);
+        CreateEnemyPrefab(square);
         AssetDatabase.SaveAssets();
 
         BuildScene(square, circle, ring);
@@ -179,6 +184,27 @@ public static class MergeDropSceneBuilder
         Object.DestroyImmediate(go);
     }
 
+    /// <summary>네모 적 프리팹. 키네마틱 + 트리거 콜라이더라 블럭을 밀거나 막히지 않고 통과한다.</summary>
+    private static void CreateEnemyPrefab(Sprite square)
+    {
+        var go = new GameObject("Enemy");
+        go.transform.localScale = new Vector3(EnemySize, EnemySize, 1f);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = square; // Square 스프라이트는 한 변 1 유닛
+        sr.color = EnemyColor;
+        sr.sortingOrder = 5;
+        var rb = go.AddComponent<Rigidbody2D>();
+        rb.bodyType = RigidbodyType2D.Kinematic;
+        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+        var col = go.AddComponent<BoxCollider2D>();
+        col.size = Vector2.one;
+        col.isTrigger = true;
+        go.AddComponent<Enemy>();
+
+        PrefabUtility.SaveAsPrefabAsset(go, EnemyPrefabPath);
+        Object.DestroyImmediate(go);
+    }
+
     // ---------- Scene ----------
 
     private static void BuildScene(Sprite square, Sprite circle, Sprite ring)
@@ -187,6 +213,7 @@ public static class MergeDropSceneBuilder
         // 씬을 연 뒤에 에셋을 불러와야 씬 참조가 끊기지 않는다
         var table = AssetDatabase.LoadAssetAtPath<PieceTierTable>(TierTablePath);
         var piecePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PiecePrefabPath).GetComponent<Piece>();
+        var enemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath).GetComponent<Enemy>();
 
         foreach (var name in new[] { "MergeDrop", "HUD" })
         {
@@ -237,6 +264,9 @@ public static class MergeDropSceneBuilder
         var pieces = new GameObject("Pieces");
         pieces.transform.SetParent(root.transform);
 
+        var enemies = new GameObject("Enemies");
+        enemies.transform.SetParent(root.transform);
+
         var previewAnchor = new GameObject("NextPreview");
         previewAnchor.transform.SetParent(root.transform);
         previewAnchor.transform.position = new Vector3(DropOrbitRadius + 2.5f, DropOrbitRadius - 1f, 0f);
@@ -248,6 +278,7 @@ public static class MergeDropSceneBuilder
         gameGo.transform.SetParent(root.transform);
         var game = gameGo.AddComponent<MergeGame>();
         var drop = gameGo.AddComponent<DropController>();
+        var spawner = gameGo.AddComponent<EnemySpawner>();
 
         SetRefs(game,
             ("tierTable", table),
@@ -266,6 +297,16 @@ public static class MergeDropSceneBuilder
         so.FindProperty("nextPreviewAnchor").objectReferenceValue = previewAnchor.transform;
         so.FindProperty("dropGuide").objectReferenceValue = guideSr;
         so.ApplyModifiedPropertiesWithoutUndo();
+
+        // 적 스폰: 행성 중심 반경 10 밖, 화면 바깥 사방에서 1초에 2마리
+        SetRefs(spawner,
+            ("game", game),
+            ("enemyPrefab", enemyPrefab),
+            ("enemyRoot", enemies.transform),
+            ("worldCamera", cam));
+        var spawnerSo = new SerializedObject(spawner);
+        spawnerSo.FindProperty("planetStopDistance").floatValue = PlanetRadius + EnemySize * 0.5f;
+        spawnerSo.ApplyModifiedPropertiesWithoutUndo();
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);

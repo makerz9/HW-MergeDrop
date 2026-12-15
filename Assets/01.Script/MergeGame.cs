@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// 한 판의 상태(점수, 머지, 게임오버, 재시작)를 관리한다.
+/// 한 판의 상태(점수, 머지, 행성 체력, 게임오버, 재시작)를 관리한다.
 /// </summary>
 public class MergeGame : MonoBehaviour
 {
@@ -17,6 +17,10 @@ public class MergeGame : MonoBehaviour
     [SerializeField] private DropController dropController;
     [SerializeField] private GameHud hud;
     [SerializeField] private PlanetGravity gravity;
+
+    [Header("Planet")]
+    [Tooltip("행성 시작 체력. 적이 닿을 때마다 1 줄고 0이면 게임오버")]
+    [SerializeField] private int planetMaxHealth = 20;
 
     [Header("Game Over")]
     [Tooltip("드롭 직후 이 시간 동안은 궤도 걸침 판정에서 제외 (궤도 위에서 떨어지므로)")]
@@ -34,6 +38,8 @@ public class MergeGame : MonoBehaviour
 
     public int Score { get; private set; }
     public bool IsGameOver { get; private set; }
+    public int PlanetHealth { get; private set; }
+    public int PlanetMaxHealth => planetMaxHealth;
     public PlanetGravity Gravity => gravity;
     public PieceTierTable TierTable => tierTable;
     public Piece PiecePrefab => piecePrefab;
@@ -97,6 +103,15 @@ public class MergeGame : MonoBehaviour
         hud.SetScore(Score);
     }
 
+    /// <summary>행성 체력을 줄이고, 0이 되면 게임오버.</summary>
+    public void DamagePlanet(int amount)
+    {
+        if (IsGameOver || amount <= 0) return;
+        PlanetHealth = Mathf.Max(0, PlanetHealth - amount);
+        hud.SetPlanetHealth(PlanetHealth, planetMaxHealth);
+        if (PlanetHealth <= 0) GameOver();
+    }
+
     public void Restart()
     {
         StopAllCoroutines();
@@ -105,11 +120,13 @@ public class MergeGame : MonoBehaviour
         pieces.Clear();
 
         Score = 0;
+        PlanetHealth = planetMaxHealth;
         IsGameOver = false;
         orbitOverlapTimer = 0f;
         dropOrbit.color = orbitColor;
 
         hud.SetScore(Score);
+        hud.SetPlanetHealth(PlanetHealth, planetMaxHealth);
         hud.SetGameOver(false, Score);
         dropController.ResetDrop();
     }

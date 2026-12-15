@@ -4,6 +4,7 @@ using UnityEngine;
 /// <summary>
 /// 화면 바깥 사방에서 적을 일정 간격으로 만든다.
 /// 스폰 거리 = max(최소 반경, 카메라 화면 대각선 절반 + 여백): 행성 중심에서 반경 10 밖이면서 화면에 안 보이는 곳.
+/// 적이 행성에 닿으면 그 적을 없애고 행성 체력을 1 줄인다.
 /// 게임오버면 스폰을 멈추고 적을 정지시키며, 재시작하면 적을 모두 지운다.
 /// </summary>
 public class EnemySpawner : MonoBehaviour
@@ -21,7 +22,7 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private float minSpawnRadius = 10f;
     [Tooltip("화면 가장자리 바깥으로 둘 여백(유닛)")]
     [SerializeField] private float offscreenMargin = 1f;
-    [Tooltip("적이 멈출 행성 중심과의 거리 (행성 반지름 + 적 크기 절반)")]
+    [Tooltip("적이 행성에 닿았다고 볼 행성 중심과의 거리 (행성 반지름 + 적 크기 절반)")]
     [SerializeField] private float planetStopDistance = 2.8f;
 
     private readonly List<Enemy> enemies = new();
@@ -75,8 +76,16 @@ public class EnemySpawner : MonoBehaviour
         var position = Center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * SpawnRadius;
         var enemy = Instantiate(enemyPrefab, position, Quaternion.identity, enemyRoot);
         enemy.name = "Enemy";
-        enemy.Setup(Center, planetStopDistance);
+        enemy.Setup(Center, planetStopDistance, OnEnemyReachedPlanet);
         enemies.Add(enemy);
+    }
+
+    /// <summary>적이 행성에 닿음: 적 파괴, 행성 체력 -1.</summary>
+    private void OnEnemyReachedPlanet(Enemy enemy)
+    {
+        enemies.Remove(enemy);
+        Destroy(enemy.gameObject);
+        if (game != null && !game.IsGameOver) game.DamagePlanet(1);
     }
 
     private void FreezeAll()

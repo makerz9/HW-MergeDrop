@@ -1,8 +1,10 @@
+using System;
 using UnityEngine;
 
 /// <summary>
 /// 네모 적. 행성 중심을 향해 일정 속도로 다가온다.
 /// 콜라이더는 트리거라 블럭(조각)에 막히지 않고 통과한다.
+/// 행성 표면에 닿으면 알림(onReachPlanet)을 한 번 보내고, 처리(파괴·체력 감소)는 스포너가 한다.
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
 public class Enemy : MonoBehaviour
@@ -14,6 +16,8 @@ public class Enemy : MonoBehaviour
     private Rigidbody2D body;
     private Vector2 target;
     private float stopDistance;
+    private Action<Enemy> onReachPlanet;
+    private bool reached;
 
     public int Health { get; private set; }
     public int MaxHealth => maxHealth;
@@ -25,11 +29,13 @@ public class Enemy : MonoBehaviour
         Health = maxHealth;
     }
 
-    /// <summary>다가갈 행성 중심과, 중심에서 멈출 거리(행성 표면)를 정한다.</summary>
-    public void Setup(Vector2 planetCenter, float stopAtDistance)
+    /// <summary>다가갈 행성 중심, 행성에 닿았다고 볼 거리(행성 표면), 닿았을 때 알림을 정한다.</summary>
+    public void Setup(Vector2 planetCenter, float reachDistance, Action<Enemy> reachPlanet)
     {
         target = planetCenter;
-        stopDistance = stopAtDistance;
+        stopDistance = reachDistance;
+        onReachPlanet = reachPlanet;
+        reached = false;
         Health = maxHealth;
     }
 
@@ -38,10 +44,17 @@ public class Enemy : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (reached) return;
+
         var toTarget = target - body.position;
         var distance = toTarget.magnitude;
-        // 행성 충돌·체력 감소는 #38에서. 지금은 행성 표면에서 멈춘다
-        if (distance <= stopDistance) return;
+        if (distance <= stopDistance)
+        {
+            // 행성 표면에 닿음: 한 번만 알린다
+            reached = true;
+            onReachPlanet?.Invoke(this);
+            return;
+        }
 
         var step = Mathf.Min(speed * Time.fixedDeltaTime, distance - stopDistance);
         body.MovePosition(body.position + toTarget / distance * step);

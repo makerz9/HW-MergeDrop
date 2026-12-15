@@ -2,7 +2,8 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// 조각 단계별 크기·색·점수를 한곳에 모아 둔 데이터.
+/// 조각 단계별 크기·색을 한곳에 모아 둔 데이터.
+/// 점수는 MergeGame(머지 = 단계 × 10, 적 처치 +5)에서 정한다.
 /// 단계 값을 바꿀 때는 이 에셋(Assets/03.Data/PieceTierTable.asset)만 수정한다.
 /// </summary>
 [CreateAssetMenu(fileName = "PieceTierTable", menuName = "MergeDrop/Piece Tier Table")]
@@ -13,7 +14,6 @@ public class PieceTierTable : ScriptableObject
     {
         [Tooltip("월드 단위 반지름")] public float radius;
         public Color color;
-        [Tooltip("이 단계가 머지로 만들어질 때 얻는 점수")] public int score;
     }
 
     [SerializeField] private Tier[] tiers;
@@ -33,17 +33,17 @@ public class PieceTierTable : ScriptableObject
     {
         tiers = new[]
         {
-            new Tier { radius = 0.30f, color = Hex("#F25C54"), score = 1 },
-            new Tier { radius = 0.42f, color = Hex("#F7A072"), score = 3 },
-            new Tier { radius = 0.55f, color = Hex("#F6D55C"), score = 6 },
-            new Tier { radius = 0.68f, color = Hex("#A7D676"), score = 10 },
-            new Tier { radius = 0.82f, color = Hex("#3CAEA3"), score = 15 },
-            new Tier { radius = 0.96f, color = Hex("#4F9DDE"), score = 21 },
-            new Tier { radius = 1.10f, color = Hex("#6C63D9"), score = 28 },
-            new Tier { radius = 1.25f, color = Hex("#B565D9"), score = 36 },
-            new Tier { radius = 1.40f, color = Hex("#E86AA6"), score = 45 },
-            new Tier { radius = 1.58f, color = Hex("#F2F2F2"), score = 55 },
-            new Tier { radius = 1.78f, color = Hex("#FFD23F"), score = 66 },
+            new Tier { radius = 0.30f, color = Hex("#F25C54") },
+            new Tier { radius = 0.42f, color = Hex("#F7A072") },
+            new Tier { radius = 0.55f, color = Hex("#F6D55C") },
+            new Tier { radius = 0.68f, color = Hex("#A7D676") },
+            new Tier { radius = 0.82f, color = Hex("#3CAEA3") },
+            new Tier { radius = 0.96f, color = Hex("#4F9DDE") },
+            new Tier { radius = 1.10f, color = Hex("#6C63D9") },
+            new Tier { radius = 1.25f, color = Hex("#B565D9") },
+            new Tier { radius = 1.40f, color = Hex("#E86AA6") },
+            new Tier { radius = 1.58f, color = Hex("#F2F2F2") },
+            new Tier { radius = 1.78f, color = Hex("#FFD23F") },
         };
         dropTierCount = 5;
     }

@@ -31,6 +31,12 @@ public class MergeGame : MonoBehaviour
     [Header("Merge")]
     [SerializeField] private float mergePopDuration = 0.12f;
 
+    [Header("Score")]
+    [Tooltip("머지 점수 = 합쳐진 단계 × 이 값 (2단계 20점, 3단계 30점)")]
+    [SerializeField] private int mergeScorePerStage = 10;
+    [Tooltip("적 하나를 처치할 때 얻는 점수")]
+    [SerializeField] private int enemyKillScore = 5;
+
     private readonly List<Piece> pieces = new();
     private Color orbitColor;
     private float orbitOverlapTimer;
@@ -99,7 +105,17 @@ public class MergeGame : MonoBehaviour
         merged.Body.linearVelocity = velocity;
         StartCoroutine(Pop(merged));
 
-        Score += tierTable.Get(nextTier).score;
+        // Tier는 0부터라 단계 = Tier + 1
+        AddScore((nextTier + 1) * mergeScorePerStage);
+    }
+
+    /// <summary>적 처치 점수를 더한다.</summary>
+    public void OnEnemyKilled() => AddScore(enemyKillScore);
+
+    private void AddScore(int amount)
+    {
+        if (IsGameOver || amount <= 0) return;
+        Score += amount;
         hud.SetScore(Score);
     }
 

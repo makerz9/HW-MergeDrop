@@ -88,11 +88,12 @@ public class EnemySpawner : MonoBehaviour
         if (game != null && !game.IsGameOver) game.DamagePlanet(1);
     }
 
-    /// <summary>블럭 공격으로 체력이 0이 된 적: 파괴. (점수는 #40에서)</summary>
+    /// <summary>블럭 공격으로 체력이 0이 된 적: 파괴, 처치 점수.</summary>
     private void OnEnemyKilled(Enemy enemy)
     {
         enemies.Remove(enemy);
         Destroy(enemy.gameObject);
+        if (game != null && !game.IsGameOver) game.OnEnemyKilled();
     }
 
     private void FreezeAll()

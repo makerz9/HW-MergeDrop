@@ -25,13 +25,13 @@ public static class MergeDropSceneBuilder
     private const string EnemyPrefabPath = PrefabDir + "/Enemy.prefab";
 
     // 행성 레이아웃 (월드 단위, 행성 중심 = 원점)
-    private const float PlanetRadius = 2.5f;
+    private const float PlanetRadius = 3.5f;
     // 드롭 궤도 반지름: 들고 있는 조각의 중심이 이 원 위를 돈다. 카메라 크기의 기준
     private const float DropOrbitRadius = 6.5f;
     // 궤도 링 텍스처 크기와 선 두께(px). 512px을 지름 13 유닛에 펼치면 3px ≈ 0.076 유닛
     private const int RingTextureSize = 512;
     private const float RingThicknessPx = 3f;
-    // 블럭 사정거리 점선 원: 512px을 지름 12~16 유닛에 펼치므로 3px ≈ 0.07~0.09 유닛, 점선 48칸
+    // 블럭 사정거리 점선 원: 512px을 지름 6~8 유닛에 펼치므로 3px ≈ 0.035~0.05 유닛, 점선 48칸
     private const int DashCount = 48;
     // 궤도 바깥으로 가장 큰 조각(반지름 1.78)이 보일 만큼의 여백
     private const float CameraMargin = 1f;

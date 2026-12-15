@@ -3,7 +3,8 @@ using UnityEngine;
 
 /// <summary>
 /// 화면 바깥 사방에서 적을 일정 간격으로 만든다.
-/// 스폰 거리 = max(최소 반경, 카메라 화면 대각선 절반 + 여백): 행성 중심에서 반경 10 밖이면서 화면에 안 보이는 곳.
+/// 스폰 거리 = max(최소 반경, 카메라 화면 대각선 절반 + 여백) × 스폰 거리 배율(0.8).
+/// 배율 때문에 화면 모서리 근처에서는 적이 화면 안쪽에서 나타날 수 있다.
 /// 적이 행성에 닿으면 그 적을 없애고 행성 체력을 1 줄인다. 블럭 공격으로 체력이 0이 된 적도 없앤다.
 /// 게임오버면 스폰을 멈추고 적을 정지시키며, 재시작하면 적을 모두 지운다.
 /// </summary>
@@ -17,13 +18,15 @@ public class EnemySpawner : MonoBehaviour
 
     [Header("Spawn")]
     [Tooltip("초당 생성 수")]
-    [SerializeField] private float spawnPerSecond = 2f;
+    [SerializeField] private float spawnPerSecond = 1f;
     [Tooltip("행성 중심에서 이 반경 안쪽에는 생성하지 않음")]
     [SerializeField] private float minSpawnRadius = 10f;
     [Tooltip("화면 가장자리 바깥으로 둘 여백(유닛)")]
     [SerializeField] private float offscreenMargin = 1f;
+    [Tooltip("스폰 거리 배율. 1이면 화면 바깥, 0.8이면 그 거리의 80%")]
+    [SerializeField] private float spawnDistanceScale = 0.8f;
     [Tooltip("적이 행성에 닿았다고 볼 행성 중심과의 거리 (행성 반지름 + 적 크기 절반)")]
-    [SerializeField] private float planetStopDistance = 2.8f;
+    [SerializeField] private float planetStopDistance = 3.8f;
 
     private readonly List<Enemy> enemies = new();
     private float spawnTimer;
@@ -53,7 +56,7 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
-    /// <summary>스폰 반경: 반경 10 밖이면서 화면 네 모서리보다 바깥.</summary>
+    /// <summary>스폰 반경: (반경 10과 화면 네 모서리 바깥 중 먼 쪽) × 스폰 거리 배율.</summary>
     public float SpawnRadius
     {
         get
@@ -66,7 +69,7 @@ public class EnemySpawner : MonoBehaviour
                 var camOffset = ((Vector2)worldCamera.transform.position - Center).magnitude;
                 radius = Mathf.Max(radius, Mathf.Sqrt(halfW * halfW + halfH * halfH) + camOffset + offscreenMargin);
             }
-            return radius;
+            return radius * spawnDistanceScale;
         }
     }
 

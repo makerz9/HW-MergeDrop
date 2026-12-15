@@ -17,22 +17,26 @@ public static class MergeDropSceneBuilder
 
     private const string CirclePath = ArtDir + "/Circle.png";
     private const string SquarePath = ArtDir + "/Square.png";
+    private const string RingPath = ArtDir + "/Ring.png";
     private const string TierTablePath = DataDir + "/PieceTierTable.asset";
     private const string PhysicsMaterialPath = DataDir + "/Piece.physicsMaterial2D";
     private const string PiecePrefabPath = PrefabDir + "/Piece.prefab";
 
     // 행성 레이아웃 (월드 단위, 행성 중심 = 원점)
     private const float PlanetRadius = 2.5f;
-    // 드롭 궤도 반지름: 카메라 크기를 맞추는 기준 (궤도 자체는 #35에서 만든다)
+    // 드롭 궤도 반지름: 들고 있는 조각의 중심이 이 원 위를 돈다. 카메라 크기의 기준
     private const float DropOrbitRadius = 6.5f;
+    // 궤도 링 텍스처 크기와 선 두께(px). 512px을 지름 13 유닛에 펼치면 3px ≈ 0.076 유닛
+    private const int RingTextureSize = 512;
+    private const float RingThicknessPx = 3f;
     // 궤도 바깥으로 가장 큰 조각(반지름 1.78)이 보일 만큼의 여백
     private const float CameraMargin = 1f;
     private const float DangerLineY = DropOrbitRadius - 1f;
-    private const float HoldY = DropOrbitRadius;
 
     private static readonly Color BackgroundColor = new(0.11f, 0.12f, 0.16f);
     private static readonly Color PlanetColor = new(0.36f, 0.38f, 0.46f);
     private static readonly Color DangerColor = new(1f, 0.45f, 0.45f, 0.6f);
+    private static readonly Color OrbitColor = new(1f, 1f, 1f, 0.25f);
 
     [MenuItem("MergeDrop/Build Scene")]
     public static void Build()
@@ -43,12 +47,13 @@ public static class MergeDropSceneBuilder
 
         var circle = CreateSprite(CirclePath, 128, true);
         var square = CreateSprite(SquarePath, 4, false);
+        var ring = CreateRingSprite(RingPath, RingTextureSize, RingThicknessPx);
         CreateTierTable();
         var material = CreatePhysicsMaterial();
         CreatePiecePrefab(circle, material);
         AssetDatabase.SaveAssets();
 
-        BuildScene(square, circle);
+        BuildScene(square, circle, ring);
         Debug.Log("[MergeDrop] Scene built: " + ScenePath);
     }
 
@@ -92,6 +97,40 @@ public static class MergeDropSceneBuilder
         importer.spritePixelsPerUnit = size;
         importer.mipmapEnabled = false;
         importer.filterMode = circle ? FilterMode.Bilinear : FilterMode.Point;
+        importer.alphaIsTransparency = true;
+        importer.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+    }
+
+    /// <summary>안쪽이 빈 원(링) PNG를 만들어 지름 1 유닛 Sprite로 가져온다. 드롭 궤도 표시용.</summary>
+    private static Sprite CreateRingSprite(string path, int size, float thicknessPx)
+    {
+        if (!File.Exists(path))
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            var center = (size - 1) * 0.5f;
+            // 선 중심이 텍스처 가장자리에서 선 두께 절반만큼 안쪽에 오도록
+            var ringR = size * 0.5f - thicknessPx * 0.5f - 1f;
+            var half = thicknessPx * 0.5f;
+            for (var y = 0; y < size; y++)
+            for (var x = 0; x < size; x++)
+            {
+                var d = Mathf.Sqrt((x - center) * (x - center) + (y - center) * (y - center));
+                var a = Mathf.Clamp01(half + 0.5f - Mathf.Abs(d - ringR)); // 양쪽 1px 안티에일리어싱
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+            tex.Apply();
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(path);
+        }
+
+        var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.spritePixelsPerUnit = size;
+        importer.mipmapEnabled = false;
+        importer.filterMode = FilterMode.Bilinear;
         importer.alphaIsTransparency = true;
         importer.SaveAndReimport();
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
@@ -144,7 +183,7 @@ public static class MergeDropSceneBuilder
 
     // ---------- Scene ----------
 
-    private static void BuildScene(Sprite square, Sprite circle)
+    private static void BuildScene(Sprite square, Sprite circle, Sprite ring)
     {
         var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
         // 씬을 연 뒤에 에셋을 불러와야 씬 참조가 끊기지 않는다
@@ -175,6 +214,16 @@ public static class MergeDropSceneBuilder
         // 행성: 화면 중앙의 원형 지형 (블럭이 쌓이는 바닥)
         var gravity = CreatePlanet(root.transform, circle);
 
+        // 드롭 궤도: 행성 바깥을 두르는 원. 다음 조각이 이 위를 마우스 방향으로 돈다
+        var orbit = new GameObject("DropOrbit");
+        orbit.transform.SetParent(root.transform);
+        orbit.transform.position = Vector3.zero;
+        orbit.transform.localScale = new Vector3(DropOrbitRadius * 2f, DropOrbitRadius * 2f, 1f);
+        var orbitSr = orbit.AddComponent<SpriteRenderer>();
+        orbitSr.sprite = ring;
+        orbitSr.color = OrbitColor;
+        orbitSr.sortingOrder = -10;
+
         // 경계선
         var line = new GameObject("DangerLine");
         line.transform.SetParent(root.transform);
@@ -185,13 +234,12 @@ public static class MergeDropSceneBuilder
         lineSr.color = DangerColor;
         lineSr.sortingOrder = 50;
 
-        // 드롭 위치 가이드선
+        // 드롭 위치 가이드선: 들고 있는 조각에서 행성 표면까지 (위치·회전은 DropController가 맞춘다)
         var guide = new GameObject("DropGuide");
         guide.transform.SetParent(root.transform);
-        var guideBottomY = PlanetRadius;
-        var guideHeight = HoldY - guideBottomY;
-        guide.transform.position = new Vector3(0f, guideBottomY + guideHeight * 0.5f, 0f);
-        guide.transform.localScale = new Vector3(0.03f, guideHeight, 1f);
+        var guideLength = DropOrbitRadius - PlanetRadius;
+        guide.transform.position = new Vector3(0f, PlanetRadius + guideLength * 0.5f, 0f);
+        guide.transform.localScale = new Vector3(0.03f, guideLength, 1f);
         var guideSr = guide.AddComponent<SpriteRenderer>();
         guideSr.sprite = square;
         guideSr.color = new Color(1f, 1f, 1f, 0.15f);
@@ -202,7 +250,7 @@ public static class MergeDropSceneBuilder
 
         var previewAnchor = new GameObject("NextPreview");
         previewAnchor.transform.SetParent(root.transform);
-        previewAnchor.transform.position = new Vector3(DropOrbitRadius + 2.5f, HoldY - 1f, 0f);
+        previewAnchor.transform.position = new Vector3(DropOrbitRadius + 2.5f, DropOrbitRadius - 1f, 0f);
 
         var hud = BuildHud();
 
@@ -224,10 +272,8 @@ public static class MergeDropSceneBuilder
         var so = new SerializedObject(drop);
         so.FindProperty("game").objectReferenceValue = game;
         so.FindProperty("worldCamera").objectReferenceValue = cam;
-        // 임시: 행성 폭 안에서만 좌우로 움직인다 (궤도 드롭은 #35)
-        so.FindProperty("innerLeft").floatValue = -PlanetRadius;
-        so.FindProperty("innerRight").floatValue = PlanetRadius;
-        so.FindProperty("holdY").floatValue = HoldY;
+        so.FindProperty("orbitRadius").floatValue = DropOrbitRadius;
+        so.FindProperty("guideInnerRadius").floatValue = PlanetRadius;
         so.FindProperty("nextPreviewAnchor").objectReferenceValue = previewAnchor.transform;
         so.FindProperty("dropGuide").objectReferenceValue = guideSr;
         so.ApplyModifiedPropertiesWithoutUndo();

@@ -31,6 +31,7 @@ public class DropController : MonoBehaviour
 
     public Piece Held => held;
     public int NextTier => nextTier;
+    public float OrbitRadius => orbitRadius;
 
     private Vector2 Center => game.Gravity != null ? game.Gravity.Center : Vector2.zero;
     private Vector2 HoldPosition => Center + holdDirection * orbitRadius;

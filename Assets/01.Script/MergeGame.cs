@@ -12,23 +12,24 @@ public class MergeGame : MonoBehaviour
     [SerializeField] private PieceTierTable tierTable;
     [SerializeField] private Piece piecePrefab;
     [SerializeField] private Transform pieceRoot;
-    [SerializeField] private SpriteRenderer dangerLine;
+    [Tooltip("드롭 궤도 표시. 블럭이 걸치면 깜박여 경고한다")]
+    [SerializeField] private SpriteRenderer dropOrbit;
     [SerializeField] private DropController dropController;
     [SerializeField] private GameHud hud;
     [SerializeField] private PlanetGravity gravity;
 
     [Header("Game Over")]
-    [Tooltip("드롭 직후 이 시간 동안은 경계선 판정에서 제외")]
+    [Tooltip("드롭 직후 이 시간 동안은 궤도 걸침 판정에서 제외 (궤도 위에서 떨어지므로)")]
     [SerializeField] private float dropGraceTime = 1f;
-    [Tooltip("경계선 위에 이 시간 이상 머무르면 게임오버")]
-    [SerializeField] private float overLineLimit = 2f;
+    [Tooltip("블럭이 드롭 궤도에 이 시간 이상 걸쳐 있으면 게임오버")]
+    [SerializeField] private float orbitOverlapLimit = 2f;
 
     [Header("Merge")]
     [SerializeField] private float mergePopDuration = 0.12f;
 
     private readonly List<Piece> pieces = new();
-    private Color dangerLineColor;
-    private float overLineTimer;
+    private Color orbitColor;
+    private float orbitOverlapTimer;
     private int pieceSerial;
 
     public int Score { get; private set; }
@@ -37,11 +38,13 @@ public class MergeGame : MonoBehaviour
     public PieceTierTable TierTable => tierTable;
     public Piece PiecePrefab => piecePrefab;
     public IReadOnlyList<Piece> Pieces => pieces;
-    public float DangerLineY => dangerLine.transform.position.y;
+    public float OrbitOverlapTime => orbitOverlapTimer;
+
+    private Vector2 Center => gravity != null ? gravity.Center : Vector2.zero;
 
     private void Start()
     {
-        dangerLineColor = dangerLine.color;
+        orbitColor = dropOrbit.color;
         Restart();
     }
 
@@ -103,8 +106,8 @@ public class MergeGame : MonoBehaviour
 
         Score = 0;
         IsGameOver = false;
-        overLineTimer = 0f;
-        dangerLine.color = dangerLineColor;
+        orbitOverlapTimer = 0f;
+        dropOrbit.color = orbitColor;
 
         hud.SetScore(Score);
         hud.SetGameOver(false, Score);
@@ -113,29 +116,36 @@ public class MergeGame : MonoBehaviour
 
     private void UpdateGameOverCheck()
     {
-        var lineY = DangerLineY;
-        var anyOver = false;
+        var anyOverlap = false;
         foreach (var p in pieces)
         {
-            if (p == null || !p.IsDropped || p.IsMerging) continue;
-            if (Time.time - p.DroppedTime < dropGraceTime) continue;
-            if (p.Body.position.y + p.Radius > lineY) { anyOver = true; break; }
+            if (IsOverlappingOrbit(p)) { anyOverlap = true; break; }
         }
 
-        overLineTimer = anyOver ? overLineTimer + Time.deltaTime : 0f;
+        // 잠깐 스치면 다시 0부터: 계속 걸쳐 있는 시간만 잰다
+        orbitOverlapTimer = anyOverlap ? orbitOverlapTimer + Time.deltaTime : 0f;
 
-        // 경고: 넘는 동안 경계선을 붉게 깜박임
-        dangerLine.color = anyOver
-            ? Color.Lerp(dangerLineColor, Color.red, Mathf.PingPong(Time.time * 4f, 1f))
-            : dangerLineColor;
+        // 경고: 걸쳐 있는 동안 궤도를 붉게 깜박임
+        dropOrbit.color = anyOverlap
+            ? Color.Lerp(orbitColor, Color.red, Mathf.PingPong(Time.time * 4f, 1f))
+            : orbitColor;
 
-        if (overLineTimer >= overLineLimit) GameOver();
+        if (orbitOverlapTimer >= orbitOverlapLimit) GameOver();
+    }
+
+    /// <summary>떨어진 조각의 바깥 끝이 드롭 궤도에 닿거나 넘었는지.</summary>
+    private bool IsOverlappingOrbit(Piece p)
+    {
+        if (p == null || !p.IsDropped || p.IsMerging) return false;
+        if (Time.time - p.DroppedTime < dropGraceTime) return false;
+        var distance = Vector2.Distance(p.Body.position, Center);
+        return distance + p.Radius >= dropController.OrbitRadius;
     }
 
     private void GameOver()
     {
         IsGameOver = true;
-        dangerLine.color = Color.red;
+        dropOrbit.color = Color.red;
         foreach (var p in pieces)
             if (p != null) p.Body.simulated = false;
         hud.SetGameOver(true, Score);

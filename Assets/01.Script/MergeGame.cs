@@ -52,7 +52,7 @@ public class MergeGame : MonoBehaviour
     public IReadOnlyList<int> TierCounts => tierCounts;
     public float DangerLineY => dangerLine.transform.position.y;
 
-    // #25 재시작 알림 — 적 스포너가 적을 지울 수 있게 (MergeGame이 적을 몰라도 되도록 이벤트로)
+    // #25 재시작 알림 — 적 스포너가 적·투사체를 지울 수 있게 (MergeGame이 적을 몰라도 되도록 이벤트로)
     public event System.Action Restarted;
 
     // #3 최고 점수 불러오기·기본 물리 간격 저장 — 슬로 모션 후 원래 값으로 되돌리려고

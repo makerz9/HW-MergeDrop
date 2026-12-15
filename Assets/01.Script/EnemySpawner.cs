@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// 일정 간격으로 길 입구(A)에서 적을 만든다. 게임오버 중에는 멈추고, 재시작하면 적을 모두 지운다.
+/// 일정 간격으로 길 입구(A)에서 적을 만든다. 게임오버 중에는 멈추고, 재시작하면 적과 투사체를 모두 지운다.
 /// </summary>
 public class EnemySpawner : MonoBehaviour
 {
@@ -45,6 +45,7 @@ public class EnemySpawner : MonoBehaviour
     private void OnRestarted()
     {
         Enemy.ClearAll();
+        Projectile.ClearAll();
         timer = 0f;
     }
 }

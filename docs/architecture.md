@@ -11,7 +11,9 @@
 | `DropController.cs` | 마우스로 드롭 위치 이동·클릭 드롭, 다음 조각 미리보기 |
 | `PathTerrain.cs` | 길 모양 지형. 웨이포인트로 길 바닥과 양옆 벽(충돌)을 만든다 → [path-terrain.md](path-terrain.md) |
 | `Enemy.cs` | 길을 따라 A→B로 움직이는 네모 적. 체력·체력바, 물리 없음 → [enemy-and-attack.md](enemy-and-attack.md) |
-| `EnemySpawner.cs` | 3초마다 입구 A에서 적 생성. 재시작 때 적 정리 |
+| `EnemySpawner.cs` | 3초마다 입구 A에서 적 생성. 재시작 때 적·투사체 정리 |
+| `PieceAttack.cs` | 떨어뜨린 조각이 사거리 안 가장 가까운 적에게 투사체 발사 (공격력 = 변 개수) |
+| `Projectile.cs` | 조각을 줄인 모양의 투사체. 대상 추적, 닿으면 데미지 |
 | `GameHud.cs` | uGUI로 점수·최고 점수, 단계별 개수 패널, 게임오버 팝업 연출 표시 |
 | `Editor/MergeDropSceneBuilder.cs` | 씬과 에셋을 만드는 에디터 메뉴 |
 

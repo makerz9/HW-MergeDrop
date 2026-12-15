@@ -187,6 +187,8 @@ public static class MergeDropSceneBuilder
         col.SetPath(0, Piece.RegularPolygon(3, 0.5f)); // 실제 꼭짓점은 Piece.Setup()이 단계별로 다시 설정
         col.sharedMaterial = material;
         go.AddComponent<Piece>();
+        // #26 조각 공격 — 떨어뜨린 조각이 가까운 적에게 투사체를 쏘게
+        go.AddComponent<PieceAttack>();
 
         PrefabUtility.SaveAsPrefabAsset(go, PiecePrefabPath);
         Object.DestroyImmediate(go);

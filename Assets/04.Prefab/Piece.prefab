@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5473892721588115233}
   - component: {fileID: 4172033550855553509}
   - component: {fileID: 6333591957716535190}
+  - component: {fileID: 3066031733538402743}
   m_Layer: 0
   m_Name: Piece
   m_TagString: Untagged
@@ -184,3 +185,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d0a779386a03f24ea8ef98dba048dee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Piece
+--- !u!114 &3066031733538402743
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8306088563464378882}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8063f6f062aee1c43aabab74df30f681, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PieceAttack
+  attacksPerSecond: 1
+  range: 4
+  projectileSpeed: 8
+  projectileScale: 0.3
+  projectileSortingOrder: 30

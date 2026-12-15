@@ -19,6 +19,12 @@ public class Piece : MonoBehaviour
 
     public Rigidbody2D Body { get; private set; }
 
+    // #26 변 개수·소속 게임 공개 — 조각 공격(PieceAttack)이 공격력과 발사 가능 여부를 알 수 있게
+    /// <summary>실제 도형의 변 개수(최소 3). 공격력으로 쓴다.</summary>
+    public int Sides { get; private set; }
+    /// <summary>소속 게임. 미리보기 조각은 null.</summary>
+    public MergeGame Game => game;
+
     private MergeGame game;
 
     private void Awake()
@@ -44,7 +50,8 @@ public class Piece : MonoBehaviour
         sr.color = data.color;
         sr.sortingOrder = tier;
 
-        GetComponent<PolygonCollider2D>().SetPath(0, RegularPolygon(Mathf.Max(3, data.sides), 0.5f));
+        Sides = Mathf.Max(3, data.sides);
+        GetComponent<PolygonCollider2D>().SetPath(0, RegularPolygon(Sides, 0.5f));
     }
 
     // #3 정다각형 꼭짓점 계산 — 콜라이더와 빌더의 스프라이트가 같은 모양을 쓰게

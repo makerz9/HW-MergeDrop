@@ -18,6 +18,7 @@ public static class MergeDropSceneBuilder
     private const string CirclePath = ArtDir + "/Circle.png";
     private const string SquarePath = ArtDir + "/Square.png";
     private const string RingPath = ArtDir + "/Ring.png";
+    private const string DashedRingPath = ArtDir + "/DashedRing.png";
     private const string TierTablePath = DataDir + "/PieceTierTable.asset";
     private const string PhysicsMaterialPath = DataDir + "/Piece.physicsMaterial2D";
     private const string PiecePrefabPath = PrefabDir + "/Piece.prefab";
@@ -30,6 +31,8 @@ public static class MergeDropSceneBuilder
     // 궤도 링 텍스처 크기와 선 두께(px). 512px을 지름 13 유닛에 펼치면 3px ≈ 0.076 유닛
     private const int RingTextureSize = 512;
     private const float RingThicknessPx = 3f;
+    // 블럭 사정거리 점선 원: 512px을 지름 12~16 유닛에 펼치므로 3px ≈ 0.07~0.09 유닛, 점선 48칸
+    private const int DashCount = 48;
     // 궤도 바깥으로 가장 큰 조각(반지름 1.78)이 보일 만큼의 여백
     private const float CameraMargin = 1f;
     // 적: 네모 한 변 길이(유닛). 행성 표면에서 멈추는 거리 = 행성 반지름 + 한 변 절반
@@ -39,6 +42,7 @@ public static class MergeDropSceneBuilder
     private static readonly Color PlanetColor = new(0.36f, 0.38f, 0.46f);
     private static readonly Color OrbitColor = new(1f, 1f, 1f, 0.25f);
     private static readonly Color EnemyColor = new(0.92f, 0.33f, 0.33f);
+    private static readonly Color RangeColor = new(1f, 1f, 1f, 0.12f);
 
     [MenuItem("MergeDrop/Build Scene")]
     public static void Build()
@@ -50,9 +54,10 @@ public static class MergeDropSceneBuilder
         var circle = CreateSprite(CirclePath, 128, true);
         var square = CreateSprite(SquarePath, 4, false);
         var ring = CreateRingSprite(RingPath, RingTextureSize, RingThicknessPx);
+        var dashedRing = CreateRingSprite(DashedRingPath, RingTextureSize, RingThicknessPx, DashCount);
         CreateTierTable();
         var material = CreatePhysicsMaterial();
-        CreatePiecePrefab(circle, material);
+        CreatePiecePrefab(circle, dashedRing, material);
         CreateEnemyPrefab(square);
         AssetDatabase.SaveAssets();
 
@@ -105,8 +110,11 @@ public static class MergeDropSceneBuilder
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
-    /// <summary>안쪽이 빈 원(링) PNG를 만들어 지름 1 유닛 Sprite로 가져온다. 드롭 궤도 표시용.</summary>
-    private static Sprite CreateRingSprite(string path, int size, float thicknessPx)
+    /// <summary>
+    /// 안쪽이 빈 원(링) PNG를 만들어 지름 1 유닛 Sprite로 가져온다. 드롭 궤도 표시용.
+    /// dashCount가 0보다 크면 원둘레를 그 수만큼 나눠 절반만 칠한 점선 원 (블럭 사정거리 표시용).
+    /// </summary>
+    private static Sprite CreateRingSprite(string path, int size, float thicknessPx, int dashCount = 0)
     {
         if (!File.Exists(path))
         {
@@ -120,6 +128,16 @@ public static class MergeDropSceneBuilder
             {
                 var d = Mathf.Sqrt((x - center) * (x - center) + (y - center) * (y - center));
                 var a = Mathf.Clamp01(half + 0.5f - Mathf.Abs(d - ringR)); // 양쪽 1px 안티에일리어싱
+                if (dashCount > 0)
+                {
+                    // 각도를 칸으로 나눠 앞 절반만 남긴다 (칸 경계는 둘레 방향 1px 안티에일리어싱)
+                    var angle = Mathf.Atan2(y - center, x - center) + Mathf.PI; // 0 ~ 2π
+                    var cell = angle / (Mathf.PI * 2f) * dashCount;
+                    var frac = cell - Mathf.Floor(cell); // 칸 안 위치 0 ~ 1
+                    var cellPx = Mathf.PI * 2f * ringR / dashCount; // 칸 하나의 둘레 길이(px)
+                    var edgePx = Mathf.Min(frac, 0.5f - frac) * cellPx;
+                    a *= Mathf.Clamp01(edgePx + 0.5f);
+                }
                 tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
             }
             tex.Apply();
@@ -165,7 +183,7 @@ public static class MergeDropSceneBuilder
         return mat;
     }
 
-    private static void CreatePiecePrefab(Sprite circle, PhysicsMaterial2D material)
+    private static void CreatePiecePrefab(Sprite circle, Sprite dashedRing, PhysicsMaterial2D material)
     {
         var go = new GameObject("Piece");
         var sr = go.AddComponent<SpriteRenderer>();
@@ -179,6 +197,16 @@ public static class MergeDropSceneBuilder
         col.radius = 0.5f;
         col.sharedMaterial = material;
         go.AddComponent<Piece>();
+
+        // 사정거리 점선 원: 블럭의 자식. 크기는 BlockAttack이 단계에 맞춰 정한다
+        var range = new GameObject("RangeIndicator");
+        range.transform.SetParent(go.transform, false);
+        var rangeSr = range.AddComponent<SpriteRenderer>();
+        rangeSr.sprite = dashedRing;
+        rangeSr.color = RangeColor;
+        rangeSr.sortingOrder = -9; // 궤도(-10) 위, 행성(-5)·블럭 뒤
+        var attack = go.AddComponent<BlockAttack>();
+        SetRefs(attack, ("rangeIndicator", rangeSr));
 
         PrefabUtility.SaveAsPrefabAsset(go, PiecePrefabPath);
         Object.DestroyImmediate(go);

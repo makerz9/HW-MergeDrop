@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>
 /// 화면 바깥 사방에서 적을 일정 간격으로 만든다.
 /// 스폰 거리 = max(최소 반경, 카메라 화면 대각선 절반 + 여백): 행성 중심에서 반경 10 밖이면서 화면에 안 보이는 곳.
-/// 적이 행성에 닿으면 그 적을 없애고 행성 체력을 1 줄인다.
+/// 적이 행성에 닿으면 그 적을 없애고 행성 체력을 1 줄인다. 블럭 공격으로 체력이 0이 된 적도 없앤다.
 /// 게임오버면 스폰을 멈추고 적을 정지시키며, 재시작하면 적을 모두 지운다.
 /// </summary>
 public class EnemySpawner : MonoBehaviour
@@ -76,7 +76,7 @@ public class EnemySpawner : MonoBehaviour
         var position = Center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * SpawnRadius;
         var enemy = Instantiate(enemyPrefab, position, Quaternion.identity, enemyRoot);
         enemy.name = "Enemy";
-        enemy.Setup(Center, planetStopDistance, OnEnemyReachedPlanet);
+        enemy.Setup(Center, planetStopDistance, OnEnemyReachedPlanet, OnEnemyKilled);
         enemies.Add(enemy);
     }
 
@@ -86,6 +86,13 @@ public class EnemySpawner : MonoBehaviour
         enemies.Remove(enemy);
         Destroy(enemy.gameObject);
         if (game != null && !game.IsGameOver) game.DamagePlanet(1);
+    }
+
+    /// <summary>블럭 공격으로 체력이 0이 된 적: 파괴. (점수는 #40에서)</summary>
+    private void OnEnemyKilled(Enemy enemy)
+    {
+        enemies.Remove(enemy);
+        Destroy(enemy.gameObject);
     }
 
     private void FreezeAll()

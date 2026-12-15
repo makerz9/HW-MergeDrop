@@ -182,3 +182,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
   maxHealth: 20
   speed: 1
+  hitFlashTime: 0.08

@@ -298,7 +298,7 @@ public static class MergeDropSceneBuilder
         so.FindProperty("dropGuide").objectReferenceValue = guideSr;
         so.ApplyModifiedPropertiesWithoutUndo();
 
-        // 적 스폰: 행성 중심 반경 10 밖, 화면 바깥 사방에서 1초에 2마리
+        // 적 스폰: 행성 중심 반경 10 밖, 화면 바깥 사방에서 1초에 2마리. 행성에 닿으면 파괴·체력 -1
         SetRefs(spawner,
             ("game", game),
             ("enemyPrefab", enemyPrefab),
@@ -346,6 +346,12 @@ public static class MergeDropSceneBuilder
         scoreRt.anchoredPosition = new Vector2(48f, -40f);
         scoreRt.sizeDelta = new Vector2(600f, 80f);
 
+        var planetHealth = CreateText("PlanetHealth", canvasGo.transform, font, 44, TextAnchor.UpperLeft);
+        var planetHealthRt = planetHealth.rectTransform;
+        planetHealthRt.anchorMin = planetHealthRt.anchorMax = planetHealthRt.pivot = new Vector2(0f, 1f);
+        planetHealthRt.anchoredPosition = new Vector2(48f, -120f); // 점수 아래
+        planetHealthRt.sizeDelta = new Vector2(600f, 60f);
+
         var next = CreateText("NextLabel", canvasGo.transform, font, 36, TextAnchor.MiddleCenter);
         var nextRt = next.rectTransform;
         nextRt.anchorMin = nextRt.anchorMax = new Vector2(0.5f, 0.5f);
@@ -371,6 +377,7 @@ public static class MergeDropSceneBuilder
 
         SetRefs(hud,
             ("scoreText", score),
+            ("planetHealthText", planetHealth),
             ("gameOverPanel", panel),
             ("gameOverText", over));
         return hud;

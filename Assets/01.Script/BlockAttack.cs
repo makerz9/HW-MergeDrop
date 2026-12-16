@@ -11,6 +11,7 @@ using UnityEngine.InputSystem;
 /// 마우스를 올린 떨어진 블럭 하나(겹치면 마우스에 가장 가까운 블럭)만 표시한다.
 /// 공격하면 자기 모양을 작게 줄인 투사체(BlockProjectile)를 쏘고, 투사체가 적에 맞을 때 데미지가 들어간다.
 /// 쏠 때는 블럭 모양 조각이 공격 방향으로, 맞을 때는 적 모양 조각이 피격 방향으로 부채꼴로 튄다.
+/// 쏜 뒤 공격 간격보다 조금 더 지날 때까지는 공격 중(IsAttacking)으로 보고, 얼굴(BlockFace)이 공격 표정을 보여 준다.
 /// </summary>
 [RequireComponent(typeof(Piece))]
 public class BlockAttack : MonoBehaviour
@@ -54,6 +55,24 @@ public class BlockAttack : MonoBehaviour
     private SpriteRenderer sprite;
     private float cooldown;
     private int appliedTier = -1;
+    private float lastFireTime = float.NegativeInfinity;
+
+    // 쏜 뒤 이 시간(공격 간격 x 1.2)이 지나기 전까지 공격 중. 다음 발사가 조금 늦어도 끊기지 않게 여유를 둔다
+    private const float AttackingHold = 1.2f;
+
+    /// <summary>쏠 때마다 1씩 오른다. 얼굴이 이 값이 바뀌면 공격 애니메이션을 처음부터 다시 튼다.</summary>
+    public int FireCount { get; private set; }
+
+    /// <summary>최근에 쐈고 계속 쏘는 중인지. 마지막 발사 뒤 공격 간격 x 1.2가 지나거나 머지·게임오버되면 false.</summary>
+    public bool IsAttacking
+    {
+        get
+        {
+            var game = piece.Game;
+            if (game == null || game.IsGameOver || !piece.IsDropped || piece.IsMerging) return false;
+            return Time.time - lastFireTime < attackInterval * AttackingHold;
+        }
+    }
 
     public float Range => RangeForTier(piece.Tier);
     public int Damage => piece.Tier + 1;
@@ -72,6 +91,7 @@ public class BlockAttack : MonoBehaviour
         // 풀에서 다시 꺼낸 블럭: 쿨다운·사정거리 원을 처음 상태로
         cooldown = 0f;
         appliedTier = -1;
+        lastFireTime = float.NegativeInfinity;
         if (rangeIndicator != null) rangeIndicator.enabled = false;
     }
 
@@ -113,6 +133,8 @@ public class BlockAttack : MonoBehaviour
         BlockProjectile.Spawn(sprite, piece.EffectColor, piece.EffectSprite, origin, piece.Radius * 2f * projectileScale,
             target, Damage, projectileSpeed, hitEffect);
         cooldown = attackInterval;
+        lastFireTime = Time.time;
+        FireCount++;
     }
 
     /// <summary>이번 프레임에 마우스가 올라간 떨어진 블럭. 프레임마다 한 번만 계산한다.</summary>

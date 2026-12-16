@@ -5,6 +5,8 @@ using UnityEngine;
 /// 블럭은 물리로 굴러도 얼굴은 늘 거의 똑바로 서 있고, 가장 가까운 적 쪽으로 옮겨 가 그 적을 바라본다.
 /// 고개를 돌린 느낌이 나게 바라보는 방향으로 얼굴을 납작하게 줄이고, 좌우로 볼 땐 그쪽으로 살짝 기울인다.
 /// 적이 없으면 블럭 가운데로 돌아온다.
+/// 블럭이 공격 중(BlockAttack.IsAttacking)이면 attackFrames를 차례로 반복해 보여 주고(쏠 때마다 첫 프레임부터),
+/// 공격 중이 아니면 기본 얼굴(처음 넣어 둔 스프라이트, face_6)로 돌아온다.
 /// 크기는 블럭 지름의 faceSize 배(얼굴 그림의 긴 변 기준), 그리는 순서는 자기 블럭과 같아
 /// 더 높은 단계 블럭에 가려진다(같은 순서 안에서는 z를 살짝 앞으로 당겨 자기 블럭 위에 그린다).
 /// </summary>
@@ -22,26 +24,44 @@ public class BlockFace : MonoBehaviour
     [Tooltip("얼굴이 바라보는 방향을 따라가는 빠르기 (클수록 빨리 돌아봄)")]
     [SerializeField] private float lookSpeed = 8f;
 
+    [Header("공격 표정")]
+    [Tooltip("공격 중에 차례로 보여 줄 얼굴 프레임 (face_5, face_1, face_2, face_3, face_4)")]
+    [SerializeField] private Sprite[] attackFrames;
+    [Tooltip("공격 표정 한 프레임 시간(초). 0.2 x 5프레임 = 1초 = 공격 간격")]
+    [SerializeField] private float attackFrameTime = 0.2f;
+
     private const float FrontZ = -0.01f;
 
     private Piece piece;
     private SpriteRenderer face;
     private SpriteRenderer body;
+    private BlockAttack attack;
+    private Sprite defaultFace;
     private Vector2 look;
     private float baseScale = 1f;
+    private int seenFireCount;
+    private float attackTime;
 
     private void Awake()
     {
         face = GetComponent<SpriteRenderer>();
         piece = GetComponentInParent<Piece>();
-        if (piece != null) body = piece.GetComponent<SpriteRenderer>();
+        if (piece != null)
+        {
+            body = piece.GetComponent<SpriteRenderer>();
+            attack = piece.GetComponent<BlockAttack>();
+        }
+        defaultFace = face.sprite;
         FitSize();
     }
 
     private void OnEnable()
     {
-        // 풀에서 다시 꺼낸 블럭: 얼굴을 가운데로
+        // 풀에서 다시 꺼낸 블럭: 얼굴을 가운데로, 기본 표정으로
         look = Vector2.zero;
+        attackTime = 0f;
+        if (attack != null) seenFireCount = attack.FireCount;
+        if (defaultFace != null) face.sprite = defaultFace;
     }
 
     /// <summary>얼굴 그림 크기를 블럭 지름(부모 기준 1 유닛) x faceSize에 맞춘다.</summary>
@@ -58,6 +78,7 @@ public class BlockFace : MonoBehaviour
     {
         if (piece == null) return;
         if (body != null) face.sortingOrder = body.sortingOrder;
+        UpdateExpression();
 
         var center = (Vector2)piece.transform.position;
         var wanted = Vector2.zero;
@@ -77,6 +98,28 @@ public class BlockFace : MonoBehaviour
         // 블럭 스케일(지름)은 부모에서 오므로 로컬 스케일에서 방향별로 납작하게
         transform.localScale = new Vector3(baseScale * (1f - lookSquash * Mathf.Abs(look.x)),
             baseScale * (1f - lookSquash * Mathf.Abs(look.y)), 1f);
+    }
+
+    /// <summary>공격 중이면 공격 프레임을 반복(쏠 때마다 처음부터), 아니면 기본 얼굴.</summary>
+    private void UpdateExpression()
+    {
+        if (attack == null || attackFrames == null || attackFrames.Length == 0) return;
+
+        if (attack.FireCount != seenFireCount)
+        {
+            seenFireCount = attack.FireCount;
+            attackTime = 0f;
+        }
+
+        if (!attack.IsAttacking)
+        {
+            face.sprite = defaultFace;
+            return;
+        }
+
+        var frame = attackFrameTime > 0f ? (int)(attackTime / attackFrameTime) % attackFrames.Length : 0;
+        attackTime += Time.deltaTime;
+        if (attackFrames[frame] != null) face.sprite = attackFrames[frame];
     }
 
     /// <summary>살아 있는 적 중 가장 가까운 적 (사정거리와 상관없이). 없으면 null.</summary>

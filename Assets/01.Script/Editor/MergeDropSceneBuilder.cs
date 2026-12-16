@@ -35,6 +35,8 @@ public static class MergeDropSceneBuilder
     // 블럭 얼굴: face.png가 face_0~face_9로 잘려 있고, 기본 얼굴은 face_6
     private const string FaceSheetPath = ArtDir + "/face.png";
     private const string DefaultFaceName = "face_6";
+    // 공격 중 얼굴 프레임 순서 (#111)
+    private static readonly string[] AttackFaceNames = { "face_5", "face_1", "face_2", "face_3", "face_4" };
     private const string TierTablePath = DataDir + "/PieceTierTable.asset";
     private const string VolumeProfilePath = DataDir + "/NeonVolumeProfile.asset";
     private const string PhysicsMaterialPath = DataDir + "/Piece.physicsMaterial2D";
@@ -139,7 +141,7 @@ public static class MergeDropSceneBuilder
         var material = CreatePhysicsMaterial();
         // 투사체·조각은 작아서 속 빈 네온 모양 대신 꽉 찬 같은 도형을 쓴다 (Bloom으로 빛남)
         var solidTriangle = AssetDatabase.LoadAssetAtPath<Sprite>(SolidTrianglePath);
-        CreatePiecePrefab(neonCircles, circle, dashedRing, LoadDefaultFace(), material);
+        CreatePiecePrefab(neonCircles, circle, dashedRing, LoadDefaultFace(), LoadAttackFaces(), material);
         CreateEnemyPrefab(EnemyPrefabPath, "Enemy", neonSquare, square, SquareEnemyColor, false, EnemyHealth, EnemySpeed, square);
         CreateEnemyPrefab(TriangleEnemyPrefabPath, "EnemyTriangle", neonTriangle, solidTriangle, TriangleEnemyColor, true,
             Mathf.Max(1, EnemyHealth / 2), EnemySpeed * 2f, square);
@@ -391,8 +393,25 @@ public static class MergeDropSceneBuilder
         return face;
     }
 
+    /// <summary>얼굴 텍스처에서 공격 프레임(face_5,1,2,3,4)을 순서대로 찾는다. 하나라도 없으면 빈 배열(공격 표정 없음).</summary>
+    private static Sprite[] LoadAttackFaces()
+    {
+        var sprites = AssetDatabase.LoadAllAssetsAtPath(FaceSheetPath).OfType<Sprite>().ToArray();
+        var frames = new Sprite[AttackFaceNames.Length];
+        for (var i = 0; i < AttackFaceNames.Length; i++)
+        {
+            frames[i] = sprites.FirstOrDefault(s => s.name == AttackFaceNames[i]);
+            if (frames[i] == null)
+            {
+                Debug.LogWarning($"[MergeDrop] {FaceSheetPath}에 {AttackFaceNames[i]} 스프라이트가 없어 공격 표정을 넣지 않습니다.");
+                return new Sprite[0];
+            }
+        }
+        return frames;
+    }
+
     private static void CreatePiecePrefab(Sprite[] neonCircles, Sprite effectSprite, Sprite dashedRing, Sprite faceSprite,
-        PhysicsMaterial2D material)
+        Sprite[] attackFaces, PhysicsMaterial2D material)
     {
         var go = new GameObject("Piece");
         var sr = go.AddComponent<SpriteRenderer>();
@@ -432,7 +451,14 @@ public static class MergeDropSceneBuilder
             faceGo.transform.SetParent(go.transform, false);
             var faceSr = faceGo.AddComponent<SpriteRenderer>();
             faceSr.sprite = faceSprite;
-            faceGo.AddComponent<BlockFace>();
+            var blockFace = faceGo.AddComponent<BlockFace>();
+            // 공격 중 얼굴 프레임
+            var faceSo = new SerializedObject(blockFace);
+            var frames = faceSo.FindProperty("attackFrames");
+            frames.arraySize = attackFaces.Length;
+            for (var i = 0; i < attackFaces.Length; i++)
+                frames.GetArrayElementAtIndex(i).objectReferenceValue = attackFaces[i];
+            faceSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
         PrefabUtility.SaveAsPrefabAsset(go, PiecePrefabPath);

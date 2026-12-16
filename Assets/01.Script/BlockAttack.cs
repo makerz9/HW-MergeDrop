@@ -11,6 +11,7 @@ using UnityEngine.InputSystem;
 /// 마우스를 올린 떨어진 블럭 하나(겹치면 마우스에 가장 가까운 블럭)만 표시한다.
 /// 공격하면 자기 모양을 작게 줄인 투사체(BlockProjectile)를 쏘고, 투사체가 적에 맞을 때 데미지가 들어간다.
 /// 쏠 때는 블럭 모양 조각이 공격 방향으로, 맞을 때는 적 모양 조각이 피격 방향으로 부채꼴로 튄다.
+/// 쏠 때마다 FireCount가 올라가고, 얼굴(BlockFace)이 그걸 보고 공격 간격에 맞춘 속도로 공격 표정을 한 번 보여 준다.
 /// </summary>
 [RequireComponent(typeof(Piece))]
 public class BlockAttack : MonoBehaviour
@@ -54,6 +55,22 @@ public class BlockAttack : MonoBehaviour
     private SpriteRenderer sprite;
     private float cooldown;
     private int appliedTier = -1;
+
+    /// <summary>쏠 때마다 1씩 오른다. 얼굴이 이 값이 바뀌면 공격 애니메이션을 처음부터 한 번 튼다.</summary>
+    public int FireCount { get; private set; }
+
+    /// <summary>공격 간격(초). 얼굴 공격 애니메이션 길이가 이 값을 따라간다.</summary>
+    public float AttackInterval => attackInterval;
+
+    /// <summary>지금 공격할 수 있는 상태인지(떨어져 있고, 머지 중·게임오버가 아님). 아니면 얼굴이 기본 표정으로 돌아간다.</summary>
+    public bool CanAttack
+    {
+        get
+        {
+            var game = piece.Game;
+            return game != null && !game.IsGameOver && piece.IsDropped && !piece.IsMerging;
+        }
+    }
 
     public float Range => RangeForTier(piece.Tier);
     public int Damage => piece.Tier + 1;
@@ -113,6 +130,7 @@ public class BlockAttack : MonoBehaviour
         BlockProjectile.Spawn(sprite, piece.EffectColor, piece.EffectSprite, origin, piece.Radius * 2f * projectileScale,
             target, Damage, projectileSpeed, hitEffect);
         cooldown = attackInterval;
+        FireCount++;
     }
 
     /// <summary>이번 프레임에 마우스가 올라간 떨어진 블럭. 프레임마다 한 번만 계산한다.</summary>

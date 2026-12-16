@@ -202,6 +202,13 @@ MonoBehaviour:
   lookSquash: 0.2
   lookTilt: 12
   lookSpeed: 8
+  attackFrames:
+  - {fileID: 1196389274587160668, guid: a6e86064778486a4f8a5727f59ad6ea1, type: 3}
+  - {fileID: 3310954098724425976, guid: a6e86064778486a4f8a5727f59ad6ea1, type: 3}
+  - {fileID: 307920376999289829, guid: a6e86064778486a4f8a5727f59ad6ea1, type: 3}
+  - {fileID: -2757775292092084590, guid: a6e86064778486a4f8a5727f59ad6ea1, type: 3}
+  - {fileID: 742590901564025875, guid: a6e86064778486a4f8a5727f59ad6ea1, type: 3}
+  attackAnimPortion: 0.5
 --- !u!1 &8306088563464378882
 GameObject:
   m_ObjectHideFlags: 0

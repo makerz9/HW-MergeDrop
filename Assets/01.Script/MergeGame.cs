@@ -4,7 +4,9 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// 한 판의 상태(점수, 머지, 행성 체력, 게임오버, 재시작)를 관리한다.
+/// 한 판의 상태(점수, 머지, 게임오버, 재시작)와 행성 목록을 관리한다.
+/// 체력·중력·궤도·금·블럭 목록은 행성(Planet)마다 따로 있고, 체력·궤도 걸침 판정은 행성별로 한다.
+/// 지금은 첫 행성 하나로 시작한다. 행성이 늘어나는 자리는 planetSlots에 미리 정해 둔다.
 /// </summary>
 public class MergeGame : MonoBehaviour
 {
@@ -12,19 +14,16 @@ public class MergeGame : MonoBehaviour
     [SerializeField] private PieceTierTable tierTable;
     [SerializeField] private Piece piecePrefab;
     [SerializeField] private Transform pieceRoot;
-    [Tooltip("드롭 궤도 표시. 블럭이 걸치면 깜박여 경고한다")]
-    [SerializeField] private SpriteRenderer dropOrbit;
     [SerializeField] private DropController dropController;
     [SerializeField] private GameHud hud;
-    [SerializeField] private PlanetGravity gravity;
     [Tooltip("게임종료 연출(원인 쪽 줌 + 슬로모션). 비우면 메인 카메라에서 찾거나 붙인다")]
     [SerializeField] private GameOverEffect gameOverEffect;
-    [Tooltip("행성 금 이펙트. 비우면 행성(gravity)에서 찾거나 붙인다")]
-    [SerializeField] private PlanetCracks planetCracks;
 
-    [Header("Planet")]
-    [Tooltip("행성 시작 체력. 적이 닿을 때마다 1 줄고 0이면 게임오버")]
-    [SerializeField] private int planetMaxHealth = 20;
+    [Header("Planets")]
+    [Tooltip("판을 시작할 때 있는 행성 (지금은 첫 행성 하나)")]
+    [SerializeField] private List<Planet> planets = new();
+    [Tooltip("행성이 놓일 자리 (최대 행성 수 = 자리 수). 0번이 첫 행성. 궤도(반지름 6.5)끼리 겹치지 않게 중심 사이 13 초과")]
+    [SerializeField] private Vector2[] planetSlots = { new(0f, 0f), new(15f, 0f), new(-15f, 0f) };
 
     [Header("Game Over")]
     [Tooltip("드롭 직후 이 시간 동안은 궤도 걸침 판정에서 제외 (궤도 위에서 떨어지므로)")]
@@ -53,23 +52,23 @@ public class MergeGame : MonoBehaviour
     [SerializeField] private Color orbitDangerColor = new(1f, 0.231f, 0.231f, 1f); // #FF3B3B
 
     private readonly List<Piece> pieces = new();
-    private Color orbitColor;
-    private float orbitOverlapTimer;
     private int pieceSerial;
     private bool resultPending;
 
     public int Score { get; private set; }
     public int BestScore { get; private set; }
     public bool IsGameOver { get; private set; }
-    public int PlanetHealth { get; private set; }
-    public int PlanetMaxHealth => planetMaxHealth;
-    public PlanetGravity Gravity => gravity;
     public PieceTierTable TierTable => tierTable;
     public Piece PiecePrefab => piecePrefab;
+    /// <summary>모든 행성의 블럭 (행성별 목록은 Planet.Pieces).</summary>
     public IReadOnlyList<Piece> Pieces => pieces;
-    public float OrbitOverlapTime => orbitOverlapTimer;
-
-    private Vector2 Center => gravity != null ? gravity.Center : Vector2.zero;
+    public IReadOnlyList<Planet> Planets => planets;
+    public IReadOnlyList<Vector2> PlanetSlots => planetSlots;
+    public int MaxPlanets => planetSlots.Length;
+    /// <summary>첫 행성 (화면 중앙). 행성이 없으면 null.</summary>
+    public Planet FirstPlanet => planets.Count > 0 ? planets[0] : null;
+    /// <summary>다음 블럭을 떨어뜨릴 행성. 지금은 첫 행성 (#96에서 마우스에 가장 가까운 행성으로 바꿈).</summary>
+    public Planet DropPlanet => FirstPlanet;
 
     private void Awake()
     {
@@ -80,14 +79,12 @@ public class MergeGame : MonoBehaviour
                 gameOverEffect = cam.gameObject.AddComponent<GameOverEffect>();
         }
 
-        if (planetCracks == null && gravity != null && !gravity.TryGetComponent(out planetCracks))
-            planetCracks = gravity.gameObject.AddComponent<PlanetCracks>();
+        planets.RemoveAll(p => p == null);
     }
 
     private void Start()
     {
         BestScore = PlayerPrefs.GetInt(BestScoreKey, 0);
-        orbitColor = dropOrbit.color;
         Restart();
     }
 
@@ -110,13 +107,14 @@ public class MergeGame : MonoBehaviour
         UpdateGameOverCheck();
     }
 
-    /// <summary>조각을 풀에서 꺼내 등록한다.</summary>
-    public Piece SpawnPiece(int tier, Vector2 position)
+    /// <summary>조각을 풀에서 꺼내 planet 소속으로 등록한다. 조각은 그 행성의 중력만 받는다.</summary>
+    public Piece SpawnPiece(int tier, Vector2 position, Planet planet)
     {
         var piece = ObjectPool.Get(piecePrefab, position, Quaternion.identity, pieceRoot);
         piece.name = $"Piece_T{tier}";
-        piece.Setup(this, tier, tierTable, ++pieceSerial);
+        piece.Setup(this, planet, tier, tierTable, ++pieceSerial);
         pieces.Add(piece);
+        if (planet != null) planet.AddPiece(piece);
         return piece;
     }
 
@@ -139,10 +137,11 @@ public class MergeGame : MonoBehaviour
         if (a.TryGetComponent(out SpriteRenderer sourceSprite))
             MergeBurst.Spawn(a.EffectSprite, sourceSprite.color, mid, a.Radius, mergeBurstCount, mergeBurstDuration);
 
+        var planet = a.Planet;
         RemovePiece(a);
         RemovePiece(b);
 
-        var merged = SpawnPiece(nextTier, mid);
+        var merged = SpawnPiece(nextTier, mid, planet);
         merged.Drop();
         merged.Body.linearVelocity = velocity;
         StartCoroutine(Pop(merged));
@@ -162,17 +161,22 @@ public class MergeGame : MonoBehaviour
     }
 
     /// <summary>
-    /// 행성 체력을 줄이고, 0이 되면 게임오버.
+    /// planet의 체력을 줄이고(금도 그 행성에 감), 0이 되면 게임오버 (행성 하나라도 부서지면 끝).
     /// hitPosition은 행성에 부딪힌 적의 위치로, 게임종료 연출에서 카메라가 그쪽으로 줌한다.
     /// </summary>
-    public void DamagePlanet(int amount, Vector2 hitPosition)
+    public void DamagePlanet(Planet planet, int amount, Vector2 hitPosition)
     {
-        if (IsGameOver || amount <= 0) return;
-        PlanetHealth = Mathf.Max(0, PlanetHealth - amount);
-        hud.SetPlanetHealth(PlanetHealth, planetMaxHealth);
-        // 체력이 75%·50%·25%·5% 이하로 처음 떨어질 때마다 행성에 금이 하나씩 더 간다
-        if (planetCracks != null) planetCracks.OnHealthChanged(PlanetHealth, planetMaxHealth);
-        if (PlanetHealth <= 0) GameOver(hitPosition);
+        if (IsGameOver || planet == null || amount <= 0) return;
+        var destroyed = planet.Damage(amount);
+        UpdateHealthHud();
+        if (destroyed) GameOver(hitPosition);
+    }
+
+    /// <summary>HUD 체력 표시: 지금은 첫 행성 체력 (행성별 표시는 #101).</summary>
+    private void UpdateHealthHud()
+    {
+        var planet = FirstPlanet;
+        if (planet != null) hud.SetPlanetHealth(planet.Health, planet.MaxHealth);
     }
 
     public void Restart()
@@ -185,52 +189,55 @@ public class MergeGame : MonoBehaviour
         BlockProjectile.ReleaseAll();
         MergeBurst.ReleaseAll();
 
+        foreach (var planet in planets) planet.ResetPlanet();
+
         Score = 0;
-        PlanetHealth = planetMaxHealth;
         IsGameOver = false;
         resultPending = false;
-        orbitOverlapTimer = 0f;
-        dropOrbit.color = orbitColor;
 
         hud.SetScore(Score);
-        hud.SetPlanetHealth(PlanetHealth, planetMaxHealth);
+        UpdateHealthHud();
         hud.HideResult();
         dropController.ResetDrop();
         if (gameOverEffect != null) gameOverEffect.ResetEffect();
-        if (planetCracks != null) planetCracks.ResetCracks();
     }
 
+    /// <summary>행성마다 궤도 걸침을 따로 잰다. 어느 행성이든 2초 이상 계속 걸치면 게임오버.</summary>
     private void UpdateGameOverCheck()
     {
-        // 걸친 블럭 중 궤도 바깥으로 가장 많이 나간 블럭을 원인으로 본다 (게임종료 연출의 줌 위치)
-        Piece overlapping = null;
-        var maxReach = float.MinValue;
-        foreach (var p in pieces)
+        foreach (var planet in planets)
         {
-            if (!IsOverlappingOrbit(p)) continue;
-            var reach = Vector2.Distance(p.Body.position, Center) + p.Radius;
-            if (reach > maxReach) { maxReach = reach; overlapping = p; }
+            // 걸친 블럭 중 궤도 바깥으로 가장 많이 나간 블럭을 원인으로 본다 (게임종료 연출의 줌 위치)
+            Piece overlapping = null;
+            var maxReach = float.MinValue;
+            foreach (var p in planet.Pieces)
+            {
+                if (!IsOverlappingOrbit(planet, p)) continue;
+                var reach = Vector2.Distance(p.Body.position, planet.Center) + p.Radius;
+                if (reach > maxReach) { maxReach = reach; overlapping = p; }
+            }
+            var anyOverlap = overlapping != null;
+
+            // 잠깐 스치면 다시 0부터: 계속 걸쳐 있는 시간만 잰다
+            planet.OrbitOverlapTime = anyOverlap ? planet.OrbitOverlapTime + Time.deltaTime : 0f;
+
+            // 경고: 걸쳐 있는 동안 그 행성 궤도를 붉게 깜박임
+            planet.SetOrbitWarning(anyOverlap, orbitDangerColor);
+
+            if (planet.OrbitOverlapTime >= orbitOverlapLimit)
+            {
+                GameOver(overlapping.Body.position);
+                return;
+            }
         }
-        var anyOverlap = overlapping != null;
-
-        // 잠깐 스치면 다시 0부터: 계속 걸쳐 있는 시간만 잰다
-        orbitOverlapTimer = anyOverlap ? orbitOverlapTimer + Time.deltaTime : 0f;
-
-        // 경고: 걸쳐 있는 동안 궤도를 붉게 깜박임
-        dropOrbit.color = anyOverlap
-            ? Color.Lerp(orbitColor, orbitDangerColor, Mathf.PingPong(Time.time * 4f, 1f))
-            : orbitColor;
-
-        if (orbitOverlapTimer >= orbitOverlapLimit) GameOver(overlapping.Body.position);
     }
 
-    /// <summary>떨어진 조각의 바깥 끝이 드롭 궤도에 닿거나 넘었는지.</summary>
-    private bool IsOverlappingOrbit(Piece p)
+    /// <summary>떨어진 조각의 바깥 끝이 행성 드롭 궤도에 닿거나 넘었는지 (드롭 직후 유예 시간은 제외).</summary>
+    private bool IsOverlappingOrbit(Planet planet, Piece p)
     {
         if (p == null || !p.IsDropped || p.IsMerging) return false;
         if (Time.time - p.DroppedTime < dropGraceTime) return false;
-        var distance = Vector2.Distance(p.Body.position, Center);
-        return distance + p.Radius >= dropController.OrbitRadius;
+        return planet.IsOverlappingOrbit(p);
     }
 
     /// <summary>
@@ -241,7 +248,7 @@ public class MergeGame : MonoBehaviour
     private void GameOver(Vector2 focus)
     {
         IsGameOver = true;
-        dropOrbit.color = orbitDangerColor;
+        foreach (var planet in planets) planet.SetOrbitColor(orbitDangerColor);
         SaveBestScore();
         hud.StartDarken();     // 줌과 함께 2초 동안 어두워진다
         resultPending = true;  // 시간이 멈추면 Update에서 점수·최고 점수를 내려보낸다
@@ -260,6 +267,7 @@ public class MergeGame : MonoBehaviour
     private void RemovePiece(Piece piece)
     {
         pieces.Remove(piece);
+        if (piece.Planet != null) piece.Planet.RemovePiece(piece);
         ObjectPool.Release(piece);
     }
 

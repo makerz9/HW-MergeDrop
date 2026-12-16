@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// 행성 바깥 원형 드롭 궤도 위에서 다음 조각을 마우스 방향으로 옮기고, 클릭으로 떨어뜨린다.
-/// 다음 조각 미리보기도 관리한다.
+/// 궤도·행성 크기는 드롭할 행성(MergeGame.DropPlanet)의 값을 쓴다. 다음 조각 미리보기도 관리한다.
 /// </summary>
 public class DropController : MonoBehaviour
 {
@@ -11,10 +11,6 @@ public class DropController : MonoBehaviour
     [SerializeField] private Camera worldCamera;
 
     [Header("Orbit")]
-    [Tooltip("드롭 궤도 반지름 (행성 중심 기준). 들고 있는 조각의 중심이 이 원 위에 놓인다")]
-    [SerializeField] private float orbitRadius = 6.5f;
-    [Tooltip("드롭 가이드선이 끝나는 반지름 (행성 표면)")]
-    [SerializeField] private float guideInnerRadius = 3.5f;
     [SerializeField] private Transform nextPreviewAnchor;
     [Tooltip("조각에서 행성 쪽으로 그어지는 가이드선 (1×1 사각형 스프라이트)")]
     [SerializeField] private SpriteRenderer dropGuide;
@@ -46,10 +42,13 @@ public class DropController : MonoBehaviour
 
     public Piece Held => held;
     public int NextTier => nextTier;
-    public float OrbitRadius => orbitRadius;
+    /// <summary>다음 블럭을 떨어뜨릴 행성. 지금은 첫 행성.</summary>
+    public Planet TargetPlanet => game.DropPlanet;
+    public float OrbitRadius => TargetPlanet != null ? TargetPlanet.OrbitRadius : 0f;
 
-    private Vector2 Center => game.Gravity != null ? game.Gravity.Center : Vector2.zero;
-    private Vector2 HoldPosition => Center + holdDirection * orbitRadius;
+    private Vector2 Center => TargetPlanet != null ? TargetPlanet.Center : Vector2.zero;
+    private float GuideInnerRadius => TargetPlanet != null ? TargetPlanet.Radius : 0f;
+    private Vector2 HoldPosition => Center + holdDirection * OrbitRadius;
 
     /// <summary>재시작 시 호출: 든 조각과 미리보기를 풀로 돌려놓고 새로 꺼낸다.</summary>
     public void ResetDrop()
@@ -132,8 +131,8 @@ public class DropController : MonoBehaviour
         dropGuide.enabled = held != null;
         if (held == null) return;
 
-        var length = Mathf.Max(0f, orbitRadius - guideInnerRadius);
-        var mid = Center + holdDirection * (guideInnerRadius + length * 0.5f);
+        var length = Mathf.Max(0f, OrbitRadius - GuideInnerRadius);
+        var mid = Center + holdDirection * (GuideInnerRadius + length * 0.5f);
         var t = dropGuide.transform;
         t.position = new Vector3(mid.x, mid.y, t.position.z);
         t.rotation = Quaternion.FromToRotation(Vector3.up, holdDirection);
@@ -145,7 +144,7 @@ public class DropController : MonoBehaviour
     {
         if (nextPreview != null) ObjectPool.Release(nextPreview);
 
-        held = game.SpawnPiece(nextTier, HoldPosition);
+        held = game.SpawnPiece(nextTier, HoldPosition, TargetPlanet);
         held.Hold();
         holdTimer = 0f;
         ApplyHoldPosition();
@@ -216,7 +215,7 @@ public class DropController : MonoBehaviour
         // 미리보기는 게임 목록에 넣지 않는 표시용 조각 (owner 없음 → 머지 안 함)
         var preview = ObjectPool.Get(game.PiecePrefab, nextPreviewAnchor.position, Quaternion.identity, nextPreviewAnchor);
         preview.name = $"NextPreview_T{tier}";
-        preview.Setup(null, tier, game.TierTable);
+        preview.Setup(null, null, tier, game.TierTable);
         preview.Hold();
         return preview;
     }

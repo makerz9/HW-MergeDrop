@@ -24,7 +24,7 @@ public class BlockProjectile : MonoBehaviour
     private TrailRenderer trail;
 
     /// <summary>트레일 길이(초). 이 시간 동안 지나온 자리가 남는다.</summary>
-    private const float TrailTime = 0.15f;
+    private const float TrailTime = 0.3f; // 아트 가이드: 이펙트는 0.3~0.6초 안에 사라짐
     /// <summary>트레일 머리 쪽 불투명도. 꼬리는 0.</summary>
     private const float TrailStartAlpha = 0.6f;
     /// <summary>트레일 머리 굵기 (투사체 지름 대비)</summary>
@@ -54,7 +54,8 @@ public class BlockProjectile : MonoBehaviour
     }
 
     /// <summary>쏜 블럭의 스프라이트를 본뜬 투사체를 풀에서 꺼낸다. 위치·크기·모양·색·목표를 모두 새로 정한다.</summary>
-    public static BlockProjectile Spawn(SpriteRenderer source, Vector2 position, float diameter,
+    /// <param name="shape">투사체 모양 (블럭의 꽉 찬 이펙트 스프라이트). 색은 source를 따른다.</param>
+    public static BlockProjectile Spawn(SpriteRenderer source, Sprite shape, Vector2 position, float diameter,
         Enemy target, int damage, float speed, HitEffect hitEffect)
     {
         var p = ObjectPool.Get<BlockProjectile>(Create);
@@ -63,7 +64,7 @@ public class BlockProjectile : MonoBehaviour
         t.localScale = Vector3.one * diameter;
 
         var sr = p.sprite;
-        sr.sprite = source.sprite;
+        sr.sprite = shape != null ? shape : source.sprite;
         sr.color = source.color;
 
         // 트레일: 쏜 블럭 색으로, 꼬리 쪽은 투명하게. 풀에서 다시 꺼냈으면 이전 궤적을 지운다

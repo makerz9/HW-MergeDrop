@@ -23,7 +23,13 @@ public class Piece : MonoBehaviour
     [Tooltip("안쪽 링 수별 스프라이트 (0: 링 없음, 1: 링 하나, 2: 링 둘). 비어 있으면 기본 스프라이트 유지")]
     [SerializeField] private Sprite[] ringSprites;
 
+    [Tooltip("투사체·머지/발사 조각에 쓰는 꽉 찬 원 스프라이트 (네온 블럭은 속이 비어 작게 줄이면 안 보이므로). 비어 있으면 블럭 스프라이트")]
+    [SerializeField] private Sprite effectSprite;
+
     private MergeGame game;
+
+    /// <summary>이펙트(투사체·조각)에 쓸 모양.</summary>
+    public Sprite EffectSprite => effectSprite != null ? effectSprite : GetComponent<SpriteRenderer>().sprite;
 
     private void Awake()
     {

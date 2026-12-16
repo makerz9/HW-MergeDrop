@@ -26,6 +26,8 @@ public static class MergeDropSceneBuilder
     private const string NeonCircleRing1Path = ArtDir + "/NeonCircleRing1.png";
     private const string NeonCircleRing2Path = ArtDir + "/NeonCircleRing2.png";
     private const string NeonSquarePath = ArtDir + "/NeonSquare.png";
+    // 꽉 찬 세모: 이전 세모 적 스프라이트. 이제 세모 적의 피격 조각 모양으로만 쓴다
+    private const string SolidTrianglePath = ArtDir + "/Triangle.png";
     private const string NeonTrianglePath = ArtDir + "/NeonTriangle.png";
     private const string PlanetOutlinePath = ArtDir + "/PlanetOutline.png";
     private const string TierTablePath = DataDir + "/PieceTierTable.asset";
@@ -127,9 +129,11 @@ public static class MergeDropSceneBuilder
         var neonTriangle = CreateNeonSprite(NeonTrianglePath, NeonShape.Triangle, 0);
         CreateTierTable();
         var material = CreatePhysicsMaterial();
-        CreatePiecePrefab(neonCircles, dashedRing, material);
-        CreateEnemyPrefab(EnemyPrefabPath, "Enemy", neonSquare, SquareEnemyColor, false, EnemyHealth, EnemySpeed, square);
-        CreateEnemyPrefab(TriangleEnemyPrefabPath, "EnemyTriangle", neonTriangle, TriangleEnemyColor, true,
+        // 투사체·조각은 작아서 속 빈 네온 모양 대신 꽉 찬 같은 도형을 쓴다 (Bloom으로 빛남)
+        var solidTriangle = AssetDatabase.LoadAssetAtPath<Sprite>(SolidTrianglePath);
+        CreatePiecePrefab(neonCircles, circle, dashedRing, material);
+        CreateEnemyPrefab(EnemyPrefabPath, "Enemy", neonSquare, square, SquareEnemyColor, false, EnemyHealth, EnemySpeed, square);
+        CreateEnemyPrefab(TriangleEnemyPrefabPath, "EnemyTriangle", neonTriangle, solidTriangle, TriangleEnemyColor, true,
             Mathf.Max(1, EnemyHealth / 2), EnemySpeed * 2f, square);
         AssetDatabase.SaveAssets();
 
@@ -337,7 +341,7 @@ public static class MergeDropSceneBuilder
         return mat;
     }
 
-    private static void CreatePiecePrefab(Sprite[] neonCircles, Sprite dashedRing, PhysicsMaterial2D material)
+    private static void CreatePiecePrefab(Sprite[] neonCircles, Sprite effectSprite, Sprite dashedRing, PhysicsMaterial2D material)
     {
         var go = new GameObject("Piece");
         var sr = go.AddComponent<SpriteRenderer>();
@@ -357,6 +361,7 @@ public static class MergeDropSceneBuilder
         ringSprites.arraySize = neonCircles.Length;
         for (var i = 0; i < neonCircles.Length; i++)
             ringSprites.GetArrayElementAtIndex(i).objectReferenceValue = neonCircles[i];
+        pieceSo.FindProperty("effectSprite").objectReferenceValue = effectSprite;
         pieceSo.ApplyModifiedPropertiesWithoutUndo();
 
         // 사정거리 점선 원: 블럭의 자식. 크기는 BlockAttack이 단계에 맞춰 정한다
@@ -377,7 +382,7 @@ public static class MergeDropSceneBuilder
     /// 적 프리팹(네모·세모). 키네마틱 + 트리거 콜라이더라 블럭을 밀거나 막히지 않고 통과한다.
     /// 모양 스프라이트는 1 유닛 칸 크기, 체력 바는 Square 스프라이트로 그린다.
     /// </summary>
-    private static void CreateEnemyPrefab(string path, string name, Sprite shape, Color color, bool triangle,
+    private static void CreateEnemyPrefab(string path, string name, Sprite shape, Sprite effectShape, Color color, bool triangle,
         int health, float speed, Sprite square)
     {
         var go = new GameObject(name);
@@ -407,6 +412,7 @@ public static class MergeDropSceneBuilder
         var enemySo = new SerializedObject(enemy);
         enemySo.FindProperty("maxHealth").intValue = health;
         enemySo.FindProperty("speed").floatValue = speed;
+        enemySo.FindProperty("effectSprite").objectReferenceValue = effectShape;
         enemySo.ApplyModifiedPropertiesWithoutUndo();
 
         // 체력 바: 적의 자식. 적 크기(EnemySize)로 스케일돼 있으니 월드 길이를 나눠서 넣는다

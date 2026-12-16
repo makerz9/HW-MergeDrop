@@ -16,8 +16,8 @@ public class Enemy : MonoBehaviour
     [SerializeField] private int maxHealth = 10;
     [Tooltip("초당 이동 거리(유닛)")]
     [SerializeField] private float speed = 0.5f;
-    [Tooltip("맞았을 때 하얗게 번쩍이는 시간(초)")]
-    [SerializeField] private float hitFlashTime = 0.08f;
+    [Tooltip("피격 조각에 쓰는 꽉 찬 같은 도형 스프라이트 (네온 적은 속이 비어 작게 줄이면 안 보이므로)")]
+    [SerializeField] private Sprite effectSprite;
 
     private static readonly List<Enemy> active = new();
     private static int spawnCounter;
@@ -33,7 +33,6 @@ public class Enemy : MonoBehaviour
     private bool reached;
     private SpriteRenderer sprite;
     private Color baseColor;
-    private float flashTimer;
     private EnemyHealthBar healthBar;
 
     /// <summary>
@@ -46,9 +45,9 @@ public class Enemy : MonoBehaviour
     public float Speed => speed;
     public bool IsDead => Health <= 0;
     public Vector2 Position => body.position;
-    /// <summary>적 모양 스프라이트 (피격 이펙트 조각에 쓴다).</summary>
-    public Sprite Sprite => sprite != null ? sprite.sprite : null;
-    /// <summary>번쩍임과 상관없는 원래 색.</summary>
+    /// <summary>피격 조각에 쓰는 모양: 꽉 찬 같은 도형(effectSprite), 없으면 적 스프라이트.</summary>
+    public Sprite Sprite => effectSprite != null ? effectSprite : sprite != null ? sprite.sprite : null;
+    /// <summary>원래 색 (피격 조각 색).</summary>
     public Color BaseColor => baseColor;
     /// <summary>월드 기준 반지름 (스프라이트 지름 1 유닛 x 스케일).</summary>
     public float Radius => transform.lossyScale.x * 0.5f;
@@ -83,8 +82,7 @@ public class Enemy : MonoBehaviour
         Health = maxHealth;
         SpawnId = ++spawnCounter;
 
-        // 풀에서 다시 꺼낸 경우: 깜박임·색·멈춤·남은 속도를 지운다
-        flashTimer = 0f;
+        // 풀에서 다시 꺼낸 경우: 색·멈춤·남은 속도를 지운다
         if (sprite != null) sprite.color = baseColor;
         body.simulated = true;
         body.linearVelocity = Vector2.zero;
@@ -97,16 +95,7 @@ public class Enemy : MonoBehaviour
     {
         if (IsDead || reached || amount <= 0) return;
         Health = Mathf.Max(0, Health - amount);
-        flashTimer = hitFlashTime;
-        if (sprite != null) sprite.color = Color.white;
         if (IsDead) onKilled?.Invoke(this);
-    }
-
-    private void Update()
-    {
-        if (flashTimer <= 0f) return;
-        flashTimer -= Time.deltaTime;
-        if (flashTimer <= 0f && sprite != null) sprite.color = baseColor;
     }
 
     /// <summary>움직임을 멈추거나 다시 움직인다 (게임오버 때 멈춤).</summary>

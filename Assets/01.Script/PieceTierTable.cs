@@ -16,6 +16,8 @@ public class PieceTierTable : ScriptableObject
         public Color color;
         [Tooltip("블럭 안쪽에 그리는 얇은 링 수 (0~2). 아트 가이드: 9·10단계 1개, 11단계 2개")]
         [Range(0, 2)] public int innerRings;
+        [Tooltip("단계 그림(행성 이미지). 있으면 이 그림을 원래 색 그대로 쓰고, 색은 이펙트에만 쓴다. 비어 있으면 네온 링 스프라이트")]
+        public Sprite sprite;
     }
 
     [SerializeField] private Tier[] tiers;
@@ -38,6 +40,9 @@ public class PieceTierTable : ScriptableObject
             tiers[i] = new Tier { radius = DefaultRadii[i], color = Hex(DefaultColors[i]), innerRings = DefaultInnerRings(i) };
         dropTierCount = 5;
     }
+
+    /// <summary>단계 그림이 들어 있는 텍스처. 스프라이트 여러 개로 잘려 있고 이름 끝 번호 순서가 1단계부터다.</summary>
+    public const string TierSpriteSheetPath = "Assets/02.Art/planet.png";
 
     /// <summary>docs/art-style.md 팔레트의 블럭 1~11단계 색.</summary>
     public static readonly string[] DefaultColors =

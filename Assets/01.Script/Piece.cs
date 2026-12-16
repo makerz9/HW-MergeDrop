@@ -32,6 +32,9 @@ public class Piece : MonoBehaviour
     private MergeGame game;
     private Planet planet;
 
+    /// <summary>단계 색. 단계 그림을 쓰면 블럭은 원래 색으로 그리고, 이 색은 이펙트(투사체·조각)에 쓴다.</summary>
+    public Color EffectColor { get; private set; } = Color.white;
+
     /// <summary>이펙트(투사체·조각)에 쓸 모양.</summary>
     public Sprite EffectSprite => effectSprite != null ? effectSprite : GetComponent<SpriteRenderer>().sprite;
 
@@ -60,14 +63,35 @@ public class Piece : MonoBehaviour
         var data = table.Get(tier);
         Radius = data.radius;
         transform.localScale = Vector3.one * (data.radius * 2f);
+        EffectColor = data.color;
         var sr = GetComponent<SpriteRenderer>();
-        sr.color = data.color;
-        if (ringSprites != null && ringSprites.Length > 0)
+        if (data.sprite != null)
+            ApplyTierSprite(sr, data.sprite);
+        else
         {
-            var sprite = ringSprites[Mathf.Clamp(data.innerRings, 0, ringSprites.Length - 1)];
-            if (sprite != null) sr.sprite = sprite;
+            sr.drawMode = SpriteDrawMode.Simple;
+            sr.color = data.color;
+            if (ringSprites != null && ringSprites.Length > 0)
+            {
+                var sprite = ringSprites[Mathf.Clamp(data.innerRings, 0, ringSprites.Length - 1)];
+                if (sprite != null) sr.sprite = sprite;
+            }
         }
         sr.sortingOrder = tier;
+    }
+
+    /// <summary>
+    /// 단계 그림을 원래 색 그대로 그린다. 그림 크기는 제각각이라 짧은 변(행성 몸통 지름, 고리는 긴 변 쪽으로 튀어나옴)을
+    /// 지름 1 유닛(콜라이더 지름)에 맞추고, 긴 변은 그 비율대로 늘린다.
+    /// </summary>
+    private static void ApplyTierSprite(SpriteRenderer sr, Sprite sprite)
+    {
+        sr.sprite = sprite;
+        sr.color = Color.white;
+        var size = sprite.rect.size;
+        var body = Mathf.Min(size.x, size.y);
+        sr.drawMode = SpriteDrawMode.Sliced; // 테두리 없는 Sliced = 지정한 크기로 늘려 그림
+        sr.size = body > 0f ? size / body : Vector2.one;
     }
 
     /// <summary>들고 있는 상태(물리 꺼짐)로 둔다.</summary>

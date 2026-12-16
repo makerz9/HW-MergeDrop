@@ -16,34 +16,45 @@ MonoBehaviour:
   - radius: 0.3
     color: {r: 1, g: 0.88235295, b: 0.3019608, a: 1}
     innerRings: 0
+    sprite: {fileID: -372395067520658631, guid: 4751d0e21d4fbae4487d5e1c7f4936a7, type: 3}
   - radius: 0.42
     color: {r: 0.72156864, g: 1, b: 0.3019608, a: 1}
     innerRings: 0
+    sprite: {fileID: 7693166652659897363, guid: 4751d0e21d4fbae4487d5e1c7f4936a7, type: 3}
   - radius: 0.55
     color: {r: 0.3019608, g: 1, b: 0.53333336, a: 1}
     innerRings: 0
+    sprite: {fileID: -7442367130581289213, guid: 4751d0e21d4fbae4487d5e1c7f4936a7, type: 3}
   - radius: 0.68
     color: {r: 0.3019608, g: 1, b: 0.88235295, a: 1}
     innerRings: 0
+    sprite: {fileID: -105256310, guid: 4751d0e21d4fbae4487d5e1c7f4936a7, type: 3}
   - radius: 0.82
     color: {r: 0.3019608, g: 0.7647059, b: 1, a: 1}
     innerRings: 0
+    sprite: {fileID: 1478415536, guid: 4751d0e21d4fbae4487d5e1c7f4936a7, type: 3}
   - radius: 0.96
     color: {r: 0.3019608, g: 0.48235294, b: 1, a: 1}
     innerRings: 0
+    sprite: {fileID: 1736221337, guid: 4751d0e21d4fbae4487d5e1c7f4936a7, type: 3}
   - radius: 1.1
     color: {r: 0.5411765, g: 0.3019608, b: 1, a: 1}
     innerRings: 0
+    sprite: {fileID: -1565174420, guid: 4751d0e21d4fbae4487d5e1c7f4936a7, type: 3}
   - radius: 1.25
     color: {r: 0.8235294, g: 0.3019608, b: 1, a: 1}
     innerRings: 0
+    sprite: {fileID: -1790895593, guid: 4751d0e21d4fbae4487d5e1c7f4936a7, type: 3}
   - radius: 1.4
     color: {r: 1, g: 0.3019608, b: 0.8235294, a: 1}
     innerRings: 1
+    sprite: {fileID: 658488717, guid: 4751d0e21d4fbae4487d5e1c7f4936a7, type: 3}
   - radius: 1.58
     color: {r: 1, g: 1, b: 1, a: 1}
     innerRings: 1
+    sprite: {fileID: -1659804233, guid: 4751d0e21d4fbae4487d5e1c7f4936a7, type: 3}
   - radius: 1.78
     color: {r: 1, g: 0.72156864, b: 0.3019608, a: 1}
     innerRings: 2
+    sprite: {fileID: 0}
   dropTierCount: 5

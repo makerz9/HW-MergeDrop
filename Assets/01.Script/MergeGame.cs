@@ -90,7 +90,7 @@ public class MergeGame : MonoBehaviour
             if (resultPending && (gameOverEffect == null || !gameOverEffect.IsPlaying))
             {
                 resultPending = false;
-                hud.ShowResult(Score, BestScore);
+                hud.ShowScores(Score, BestScore);
             }
 
             var keyboard = Keyboard.current;
@@ -223,7 +223,7 @@ public class MergeGame : MonoBehaviour
 
     /// <summary>
     /// 게임오버. focus(원인 위치) 쪽으로 카메라가 줌되며 2초 동안 시간이 느려지다 멈추고,
-    /// 멈춘 뒤 결과 화면(어두워짐 + 점수·최고 점수 내려옴)이 나온다. 최고 점수는 여기서 저장한다.
+    /// 같은 2초 동안 화면이 어두워지고, 멈춘 뒤 점수·최고 점수가 내려온다. 최고 점수는 여기서 저장한다.
     /// 블럭·적을 바로 세우지 않고 시간 배율로 함께 느려지게 둔다 (점수·머지·체력 감소는 게임오버라 막힘).
     /// </summary>
     private void GameOver(Vector2 focus)
@@ -231,7 +231,8 @@ public class MergeGame : MonoBehaviour
         IsGameOver = true;
         dropOrbit.color = Color.red;
         SaveBestScore();
-        resultPending = true; // 연출이 끝나면 Update에서 결과를 띄운다
+        hud.StartDarken();     // 줌과 함께 2초 동안 어두워진다
+        resultPending = true;  // 시간이 멈추면 Update에서 점수·최고 점수를 내려보낸다
         if (gameOverEffect != null) gameOverEffect.Play(focus);
     }
 

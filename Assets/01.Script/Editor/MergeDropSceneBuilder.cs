@@ -513,7 +513,7 @@ public static class MergeDropSceneBuilder
         nextRt.sizeDelta = new Vector2(200f, 50f);
         next.text = "NEXT";
 
-        // 게임종료 결과 화면: 시간이 멈춘 뒤 2초 동안 어두워지고 점수·최고 점수가 차례로 위에서 내려온다 (GameHud가 움직임)
+        // 게임종료 결과 화면: 줌과 함께 2초 동안 어두워지고, 시간이 멈추면 점수·최고 점수(노란색)가 차례로 위에서 내려온다 (GameHud가 실제 시간으로 움직임)
         var panel = new GameObject("ResultPanel", typeof(RectTransform), typeof(Image));
         panel.transform.SetParent(canvasGo.transform, false);
         var panelRt = (RectTransform)panel.transform;
@@ -525,6 +525,7 @@ public static class MergeDropSceneBuilder
 
         var resultScore = CreateCenterText("ResultScore", panel.transform, font, 110, new Vector2(0f, 140f)); // 중앙보다 조금 위
         var resultBest = CreateCenterText("ResultBest", panel.transform, font, 64, new Vector2(0f, 10f));     // 지금 점수 아래
+        resultBest.color = new Color(1f, 0.85f, 0.2f); // 최고 점수는 노란색
         var restartHint = CreateCenterText("RestartHint", panel.transform, font, 40, new Vector2(0f, -300f));
         restartHint.text = "Press R to restart";
         panel.SetActive(false);

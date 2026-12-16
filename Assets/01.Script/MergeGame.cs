@@ -76,10 +76,10 @@ public class MergeGame : MonoBehaviour
         UpdateGameOverCheck();
     }
 
-    /// <summary>조각을 생성해 등록한다.</summary>
+    /// <summary>조각을 풀에서 꺼내 등록한다.</summary>
     public Piece SpawnPiece(int tier, Vector2 position)
     {
-        var piece = Instantiate(piecePrefab, position, Quaternion.identity, pieceRoot);
+        var piece = ObjectPool.Get(piecePrefab, position, Quaternion.identity, pieceRoot);
         piece.name = $"Piece_T{tier}";
         piece.Setup(this, tier, tierTable, ++pieceSerial);
         pieces.Add(piece);
@@ -139,9 +139,12 @@ public class MergeGame : MonoBehaviour
     public void Restart()
     {
         StopAllCoroutines();
+        // 화면의 블럭·투사체·이펙트를 모두 풀로 돌려놓는다 (적은 EnemySpawner가 돌려놓음)
         foreach (var p in pieces)
-            if (p != null) Destroy(p.gameObject);
+            if (p != null) ObjectPool.Release(p);
         pieces.Clear();
+        BlockProjectile.ReleaseAll();
+        MergeBurst.ReleaseAll();
 
         Score = 0;
         PlanetHealth = planetMaxHealth;
@@ -195,20 +198,24 @@ public class MergeGame : MonoBehaviour
     private void RemovePiece(Piece piece)
     {
         pieces.Remove(piece);
-        Destroy(piece.gameObject);
+        ObjectPool.Release(piece);
     }
 
     private IEnumerator Pop(Piece piece)
     {
+        // 커지는 도중 다시 머지돼 풀로 돌아가고 다른 조각으로 재사용되면 멈춘다
+        var serial = piece.Serial;
+        bool Same() => piece != null && piece.isActiveAndEnabled && piece.Serial == serial;
+
         var target = piece.transform.localScale;
         var t = 0f;
-        while (t < mergePopDuration && piece != null)
+        while (t < mergePopDuration && Same())
         {
             t += Time.deltaTime;
             var k = Mathf.Clamp01(t / mergePopDuration);
             piece.transform.localScale = target * Mathf.Lerp(0.7f, 1f, k * (2f - k));
             yield return null;
         }
-        if (piece != null) piece.transform.localScale = target;
+        if (Same()) piece.transform.localScale = target;
     }
 }

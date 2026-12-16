@@ -66,7 +66,15 @@ public class BlockAttack : MonoBehaviour
         sprite = GetComponent<SpriteRenderer>();
     }
 
-    private void OnEnable() => All.Add(this);
+    private void OnEnable()
+    {
+        All.Add(this);
+        // 풀에서 다시 꺼낸 블럭: 쿨다운·사정거리 원을 처음 상태로
+        cooldown = 0f;
+        appliedTier = -1;
+        if (rangeIndicator != null) rangeIndicator.enabled = false;
+    }
+
     private void OnDisable() => All.Remove(this);
 
     private void Update()

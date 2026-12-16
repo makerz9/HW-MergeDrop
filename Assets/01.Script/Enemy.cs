@@ -8,6 +8,7 @@ using UnityEngine;
 /// 콜라이더는 트리거라 블럭(조각)에 막히지 않고 통과한다.
 /// 행성 표면에 닿으면 알림(onReachPlanet)을 한 번 보내고, 처리(파괴·체력 감소)는 스포너가 한다.
 /// 블럭 공격(TakeDamage)으로 체력이 0이 되면 알림(onKilled)을 한 번 보내고, 파괴는 스포너가 한다.
+/// 스포너가 오브젝트 풀에서 꺼내 다시 쓰므로 Setup에서 체력·깜박임·색·체력 바·물리를 처음 상태로 되돌린다.
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
 public class Enemy : MonoBehaviour
@@ -19,6 +20,7 @@ public class Enemy : MonoBehaviour
     [SerializeField] private float hitFlashTime = 0.08f;
 
     private static readonly List<Enemy> active = new();
+    private static int spawnCounter;
 
     /// <summary>지금 살아 있는 적 전체. 블럭이 공격 대상을 고를 때 쓴다.</summary>
     public static IReadOnlyList<Enemy> Active => active;
@@ -32,7 +34,13 @@ public class Enemy : MonoBehaviour
     private SpriteRenderer sprite;
     private Color baseColor;
     private float flashTimer;
+    private EnemyHealthBar healthBar;
 
+    /// <summary>
+    /// Setup마다 바뀌는 번호. 풀에서 재사용된 적을 이전 적과 구분한다
+    /// (예: 투사체가 죽은 적 대신 같은 오브젝트로 다시 나온 새 적을 쫓지 않게).
+    /// </summary>
+    public int SpawnId { get; private set; }
     public int Health { get; private set; }
     public int MaxHealth => maxHealth;
     public float Speed => speed;
@@ -50,7 +58,15 @@ public class Enemy : MonoBehaviour
         body = GetComponent<Rigidbody2D>();
         sprite = GetComponent<SpriteRenderer>();
         if (sprite != null) baseColor = sprite.color;
+        healthBar = GetComponent<EnemyHealthBar>();
         Health = maxHealth;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        active.Clear();
+        spawnCounter = 0;
     }
 
     private void OnEnable() => active.Add(this);
@@ -65,6 +81,15 @@ public class Enemy : MonoBehaviour
         onKilled = killed;
         reached = false;
         Health = maxHealth;
+        SpawnId = ++spawnCounter;
+
+        // 풀에서 다시 꺼낸 경우: 깜박임·색·멈춤·남은 속도를 지운다
+        flashTimer = 0f;
+        if (sprite != null) sprite.color = baseColor;
+        body.simulated = true;
+        body.linearVelocity = Vector2.zero;
+        body.position = transform.position;
+        if (healthBar != null) healthBar.ResetBar();
     }
 
     /// <summary>피해를 입는다. 체력이 0이 되면 처치 알림을 한 번 보낸다.</summary>

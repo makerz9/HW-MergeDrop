@@ -27,12 +27,22 @@ public class Piece : MonoBehaviour
         Body = GetComponent<Rigidbody2D>();
     }
 
-    /// <summary>단계 데이터를 적용한다. 스프라이트·콜라이더는 지름 1 유닛 원 기준이고 스케일로 크기를 맞춘다.</summary>
+    /// <summary>
+    /// 단계 데이터를 적용한다. 스프라이트·콜라이더는 지름 1 유닛 원 기준이고 스케일로 크기를 맞춘다.
+    /// 풀에서 다시 꺼낸 조각도 이전 상태(머지 중, 떨어짐, 속도, 회전)를 지우고 처음 상태(물리 꺼짐)로 만든다.
+    /// </summary>
     public void Setup(MergeGame owner, int tier, PieceTierTable table, int serial = 0)
     {
         game = owner;
         Tier = tier;
         Serial = serial;
+        IsMerging = false;
+        IsDropped = false;
+        DroppedTime = 0f;
+        Body.simulated = false;
+        Body.linearVelocity = Vector2.zero;
+        Body.angularVelocity = 0f;
+        transform.rotation = Quaternion.identity;
         var data = table.Get(tier);
         Radius = data.radius;
         transform.localScale = Vector3.one * (data.radius * 2f);

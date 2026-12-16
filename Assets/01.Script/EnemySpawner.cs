@@ -9,6 +9,7 @@ using UnityEngine;
 /// 배율 때문에 화면 모서리 근처에서는 적이 화면 안쪽에서 나타날 수 있다.
 /// 적이 행성에 닿으면 그 적을 없애고 행성 체력을 1 줄인다. 블럭 공격으로 체력이 0이 된 적도 없앤다.
 /// 게임오버면 스폰을 멈추고 적을 정지시키며, 재시작하면 적을 모두 지운다.
+/// 적은 종류(프리팹)별 오브젝트 풀에서 꺼내고, 없앨 때는 풀로 돌려놓는다.
 /// </summary>
 public class EnemySpawner : MonoBehaviour
 {
@@ -112,7 +113,7 @@ public class EnemySpawner : MonoBehaviour
         if (prefab == null) return;
         var angle = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
         var position = Center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * SpawnRadius;
-        var enemy = Instantiate(prefab, position, Quaternion.identity, enemyRoot);
+        var enemy = ObjectPool.Get(prefab, position, Quaternion.identity, enemyRoot); // 종류(프리팹)별 풀
         enemy.name = prefab.name;
         enemy.Setup(Center, planetStopDistance, OnEnemyReachedPlanet, OnEnemyKilled);
         enemies.Add(enemy);
@@ -122,7 +123,7 @@ public class EnemySpawner : MonoBehaviour
     private void OnEnemyReachedPlanet(Enemy enemy)
     {
         enemies.Remove(enemy);
-        Destroy(enemy.gameObject);
+        ObjectPool.Release(enemy);
         if (game != null && !game.IsGameOver) game.DamagePlanet(1);
     }
 
@@ -130,7 +131,7 @@ public class EnemySpawner : MonoBehaviour
     private void OnEnemyKilled(Enemy enemy)
     {
         enemies.Remove(enemy);
-        Destroy(enemy.gameObject);
+        ObjectPool.Release(enemy);
         if (game != null && !game.IsGameOver) game.OnEnemyKilled();
     }
 
@@ -143,7 +144,7 @@ public class EnemySpawner : MonoBehaviour
     private void ClearAll()
     {
         foreach (var e in enemies)
-            if (e != null) Destroy(e.gameObject);
+            if (e != null) ObjectPool.Release(e);
         enemies.Clear();
         spawnTimer = 0f;
     }

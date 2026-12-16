@@ -31,7 +31,10 @@ public class EnemyHealthBar : MonoBehaviour
         width = front != null ? front.transform.localScale.x : 1f;
     }
 
-    private void OnEnable()
+    private void OnEnable() => ResetBar();
+
+    /// <summary>두 바를 지금 체력에 바로 맞춘다. 풀에서 다시 꺼낸 적의 Setup에서도 부른다.</summary>
+    public void ResetBar()
     {
         lastHealth = enemy.Health;
         frontRatio = trailRatio = trailFrom = Ratio(lastHealth);

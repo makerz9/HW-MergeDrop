@@ -14,6 +14,7 @@
 
 - 씬은 `MergeDrop > Build Scene` 메뉴(`Editor/MergeDropSceneBuilder.cs`)로 만든다. 값을 바꿀 땐 빌더 상수를 고치고 씬을 다시 만든다.
 - 드롭 위치에서 행성 표면까지 희미한 가이드 선이 보인다.
+- 행성 체력이 줄면 행성에 금이 간다(기준은 [시스템](system.md) 참고).
 
 ## 드롭 궤도 모양
 

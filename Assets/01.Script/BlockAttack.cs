@@ -34,7 +34,7 @@ public class BlockAttack : MonoBehaviour
     [Tooltip("발사 조각이 퍼지는 부채꼴 각도(도)")]
     [SerializeField] private float fireBurstSpread = 60f;
     [Tooltip("발사 조각이 사라지는 시간(초)")]
-    [SerializeField] private float fireBurstDuration = 0.25f;
+    [SerializeField] private float fireBurstDuration = 0.3f;
     [Tooltip("적이 맞을 때 피격 방향으로 튀는 조각 수 (0이면 끔)")]
     [SerializeField] private int hitBurstCount = 5;
     [Tooltip("피격 조각이 퍼지는 부채꼴 각도(도)")]
@@ -98,7 +98,7 @@ public class BlockAttack : MonoBehaviour
         if (fireBurstCount > 0)
         {
             // 블럭 가장자리(공격 방향 쪽)에서 튀어 나가게
-            MergeBurst.SpawnDirectional(sprite.sprite, sprite.color, origin + direction * piece.Radius,
+            MergeBurst.SpawnDirectional(piece.EffectSprite, sprite.color, origin + direction * piece.Radius,
                 piece.Radius, direction, fireBurstCount, fireBurstSpread, fireBurstDuration);
         }
 
@@ -110,7 +110,7 @@ public class BlockAttack : MonoBehaviour
             SelfCount = projectileBurstCount,
             SelfDuration = projectileBurstDuration,
         };
-        BlockProjectile.Spawn(sprite, origin, piece.Radius * 2f * projectileScale,
+        BlockProjectile.Spawn(sprite, piece.EffectSprite, origin, piece.Radius * 2f * projectileScale,
             target, Damage, projectileSpeed, hitEffect);
         cooldown = attackInterval;
     }

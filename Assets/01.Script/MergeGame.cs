@@ -137,7 +137,7 @@ public class MergeGame : MonoBehaviour
 
         // 합쳐지는 두 블럭 모양을 작게 줄인 조각들이 합친 자리에서 사방으로 터진다
         if (a.TryGetComponent(out SpriteRenderer sourceSprite))
-            MergeBurst.Spawn(sourceSprite, mid, a.Radius, mergeBurstCount, mergeBurstDuration);
+            MergeBurst.Spawn(a.EffectSprite, sourceSprite.color, mid, a.Radius, mergeBurstCount, mergeBurstDuration);
 
         RemovePiece(a);
         RemovePiece(b);

@@ -39,8 +39,13 @@ public class MergeBurst : MonoBehaviour
     /// <param name="radius">사라진 블럭의 반지름. 조각 크기와 퍼지는 거리가 이 값에 비례한다.</param>
     public static MergeBurst Spawn(SpriteRenderer source, Vector2 position, float radius,
         int count = 8, float duration = 0.45f)
+        => Spawn(source.sprite, source.color, position, radius, count, duration);
+
+    /// <summary>sprite 모양·color 색의 조각들을 position에서 사방으로 터뜨린다.</summary>
+    public static MergeBurst Spawn(Sprite sprite, Color color, Vector2 position, float radius,
+        int count = 8, float duration = 0.45f)
     {
-        return Create("MergeBurst", source.sprite, source.color, position, radius, count, duration,
+        return Create("MergeBurst", sprite, color, position, radius, count, duration,
             Vector2.right, 360f, radius * 1.6f + 0.6f); // 작은 블럭도 터지는 게 보이게 최소 거리
     }
 

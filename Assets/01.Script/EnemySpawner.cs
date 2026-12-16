@@ -8,7 +8,8 @@ using UnityEngine;
 /// 스폰 거리 = max(최소 반경, 카메라 화면 대각선 절반 + 여백) × 스폰 거리 배율(0.8).
 /// 배율 때문에 화면 모서리 근처에서는 적이 화면 안쪽에서 나타날 수 있다.
 /// 적이 행성에 닿으면 그 적을 없애고 행성 체력을 1 줄인다. 블럭 공격으로 체력이 0이 된 적도 없앤다.
-/// 게임오버면 스폰을 멈추고 적을 정지시키며, 재시작하면 적을 모두 지운다.
+/// 게임오버면 스폰을 멈춘다. 남은 적은 게임종료 연출의 시간 배율(1→0)에 따라 느려지다 멈추고,
+/// 재시작하면 적을 모두 지운다.
 /// 적은 종류(프리팹)별 오브젝트 풀에서 꺼내고, 없앨 때는 풀로 돌려놓는다.
 /// </summary>
 public class EnemySpawner : MonoBehaviour
@@ -55,8 +56,7 @@ public class EnemySpawner : MonoBehaviour
         var isGameOver = game != null && game.IsGameOver;
         if (isGameOver != wasGameOver)
         {
-            if (isGameOver) FreezeAll();
-            else ClearAll(); // 게임오버 → 재시작
+            if (!isGameOver) ClearAll(); // 게임오버 → 재시작
             wasGameOver = isGameOver;
         }
         if (isGameOver || spawnPerSecond <= 0f) return;
@@ -122,9 +122,10 @@ public class EnemySpawner : MonoBehaviour
     /// <summary>적이 행성에 닿음: 적 파괴, 행성 체력 -1.</summary>
     private void OnEnemyReachedPlanet(Enemy enemy)
     {
+        var hitPosition = enemy.Position;
         enemies.Remove(enemy);
         ObjectPool.Release(enemy);
-        if (game != null && !game.IsGameOver) game.DamagePlanet(1);
+        if (game != null && !game.IsGameOver) game.DamagePlanet(1, hitPosition);
     }
 
     /// <summary>블럭 공격으로 체력이 0이 된 적: 파괴, 처치 점수.</summary>
@@ -133,12 +134,6 @@ public class EnemySpawner : MonoBehaviour
         enemies.Remove(enemy);
         ObjectPool.Release(enemy);
         if (game != null && !game.IsGameOver) game.OnEnemyKilled();
-    }
-
-    private void FreezeAll()
-    {
-        foreach (var e in enemies)
-            if (e != null) e.SetFrozen(true);
     }
 
     private void ClearAll()

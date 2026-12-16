@@ -17,6 +17,8 @@ public class MergeGame : MonoBehaviour
     [SerializeField] private DropController dropController;
     [SerializeField] private GameHud hud;
     [SerializeField] private PlanetGravity gravity;
+    [Tooltip("게임종료 연출(원인 쪽 줌 + 슬로모션). 비우면 메인 카메라에서 찾거나 붙인다")]
+    [SerializeField] private GameOverEffect gameOverEffect;
 
     [Header("Planet")]
     [Tooltip("행성 시작 체력. 적이 닿을 때마다 1 줄고 0이면 게임오버")]
@@ -57,6 +59,16 @@ public class MergeGame : MonoBehaviour
     public float OrbitOverlapTime => orbitOverlapTimer;
 
     private Vector2 Center => gravity != null ? gravity.Center : Vector2.zero;
+
+    private void Awake()
+    {
+        if (gameOverEffect == null && Camera.main != null)
+        {
+            var cam = Camera.main;
+            if (!cam.TryGetComponent(out gameOverEffect))
+                gameOverEffect = cam.gameObject.AddComponent<GameOverEffect>();
+        }
+    }
 
     private void Start()
     {
@@ -127,13 +139,16 @@ public class MergeGame : MonoBehaviour
         hud.SetScore(Score);
     }
 
-    /// <summary>행성 체력을 줄이고, 0이 되면 게임오버.</summary>
-    public void DamagePlanet(int amount)
+    /// <summary>
+    /// 행성 체력을 줄이고, 0이 되면 게임오버.
+    /// hitPosition은 행성에 부딪힌 적의 위치로, 게임종료 연출에서 카메라가 그쪽으로 줌한다.
+    /// </summary>
+    public void DamagePlanet(int amount, Vector2 hitPosition)
     {
         if (IsGameOver || amount <= 0) return;
         PlanetHealth = Mathf.Max(0, PlanetHealth - amount);
         hud.SetPlanetHealth(PlanetHealth, planetMaxHealth);
-        if (PlanetHealth <= 0) GameOver();
+        if (PlanetHealth <= 0) GameOver(hitPosition);
     }
 
     public void Restart()
@@ -156,15 +171,21 @@ public class MergeGame : MonoBehaviour
         hud.SetPlanetHealth(PlanetHealth, planetMaxHealth);
         hud.SetGameOver(false, Score);
         dropController.ResetDrop();
+        if (gameOverEffect != null) gameOverEffect.ResetEffect();
     }
 
     private void UpdateGameOverCheck()
     {
-        var anyOverlap = false;
+        // 걸친 블럭 중 궤도 바깥으로 가장 많이 나간 블럭을 원인으로 본다 (게임종료 연출의 줌 위치)
+        Piece overlapping = null;
+        var maxReach = float.MinValue;
         foreach (var p in pieces)
         {
-            if (IsOverlappingOrbit(p)) { anyOverlap = true; break; }
+            if (!IsOverlappingOrbit(p)) continue;
+            var reach = Vector2.Distance(p.Body.position, Center) + p.Radius;
+            if (reach > maxReach) { maxReach = reach; overlapping = p; }
         }
+        var anyOverlap = overlapping != null;
 
         // 잠깐 스치면 다시 0부터: 계속 걸쳐 있는 시간만 잰다
         orbitOverlapTimer = anyOverlap ? orbitOverlapTimer + Time.deltaTime : 0f;
@@ -174,7 +195,7 @@ public class MergeGame : MonoBehaviour
             ? Color.Lerp(orbitColor, Color.red, Mathf.PingPong(Time.time * 4f, 1f))
             : orbitColor;
 
-        if (orbitOverlapTimer >= orbitOverlapLimit) GameOver();
+        if (orbitOverlapTimer >= orbitOverlapLimit) GameOver(overlapping.Body.position);
     }
 
     /// <summary>떨어진 조각의 바깥 끝이 드롭 궤도에 닿거나 넘었는지.</summary>
@@ -186,13 +207,16 @@ public class MergeGame : MonoBehaviour
         return distance + p.Radius >= dropController.OrbitRadius;
     }
 
-    private void GameOver()
+    /// <summary>
+    /// 게임오버. focus(원인 위치) 쪽으로 카메라가 줌되며 2초 동안 시간이 느려지다 멈춘다.
+    /// 블럭·적을 바로 세우지 않고 시간 배율로 함께 느려지게 둔다 (점수·머지·체력 감소는 게임오버라 막힘).
+    /// </summary>
+    private void GameOver(Vector2 focus)
     {
         IsGameOver = true;
         dropOrbit.color = Color.red;
-        foreach (var p in pieces)
-            if (p != null) p.Body.simulated = false;
         hud.SetGameOver(true, Score);
+        if (gameOverEffect != null) gameOverEffect.Play(focus);
     }
 
     private void RemovePiece(Piece piece)

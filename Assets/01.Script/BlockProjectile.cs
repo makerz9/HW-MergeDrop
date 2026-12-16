@@ -6,7 +6,7 @@ using UnityEngine;
 /// 적에 닿으면 데미지를 주고 사라지고, 목표가 먼저 죽거나 사라지면 그냥 사라진다.
 /// 맞으면 적 모양을 줄인 조각이 날아온 방향의 연장선 쪽으로 부채꼴로 튀고 (피격 이펙트),
 /// 투사체 자신도 머지처럼 사방으로 조각이 터지며 사라진다.
-/// 게임오버 중에는 제자리에 멈추고, 재시작 때 모두 풀로 돌아간다.
+/// 게임오버 때는 게임종료 연출의 시간 배율(1→0)에 따라 느려지다 멈추고, 재시작 때 모두 풀로 돌아간다.
 /// 프리팹 없이 실행 중에 만들고, 오브젝트 풀에서 꺼내 다시 쓴다 (사라질 때 풀로 돌려놓음).
 /// </summary>
 public class BlockProjectile : MonoBehaviour
@@ -15,7 +15,6 @@ public class BlockProjectile : MonoBehaviour
 
     private Enemy target;
     private int targetId;
-    private MergeGame game;
     private int damage;
     private float speed;
     private float hitDistance;
@@ -47,7 +46,7 @@ public class BlockProjectile : MonoBehaviour
 
     /// <summary>쏜 블럭의 스프라이트를 본뜬 투사체를 풀에서 꺼낸다. 위치·크기·모양·색·목표를 모두 새로 정한다.</summary>
     public static BlockProjectile Spawn(SpriteRenderer source, Vector2 position, float diameter,
-        Enemy target, MergeGame game, int damage, float speed, HitEffect hitEffect)
+        Enemy target, int damage, float speed, HitEffect hitEffect)
     {
         var p = ObjectPool.Get<BlockProjectile>(Create);
         var t = p.transform;
@@ -60,7 +59,6 @@ public class BlockProjectile : MonoBehaviour
 
         p.target = target;
         p.targetId = target != null ? target.SpawnId : 0;
-        p.game = game;
         p.damage = damage;
         p.speed = speed;
         p.hitDistance = diameter * 0.5f;
@@ -86,8 +84,6 @@ public class BlockProjectile : MonoBehaviour
             ObjectPool.Release(this);
             return;
         }
-        if (game != null && game.IsGameOver) return;
-
         var pos = (Vector2)transform.position;
         var toTarget = target.Position - pos;
         var step = speed * Time.deltaTime;

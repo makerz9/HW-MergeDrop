@@ -26,4 +26,4 @@
 | --- | --- | --- |
 | 색 | 연한 빨강 (1, 0.55, 0.55, 알파 0.45) | `MergeDropSceneBuilder.OrbitColor` |
 | 점선 | 72칸, 선 두께 약 0.06 유닛 (`OrbitDashedRing.png`) | `MergeDropSceneBuilder.OrbitDashCount` |
-| 회전 속도 | 초당 6도 (1분에 한 바퀴), 게임오버 중엔 멈춤 | `OrbitSpin.degreesPerSecond` |
+| 회전 속도 | 초당 6도 (1분에 한 바퀴), 게임오버 때는 시간 배율을 따라 느려지다 멈춤 | `OrbitSpin.degreesPerSecond` |

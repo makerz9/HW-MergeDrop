@@ -30,6 +30,9 @@ public class MergeGame : MonoBehaviour
     [Tooltip("블럭이 드롭 궤도에 이 시간 이상 걸쳐 있으면 게임오버")]
     [SerializeField] private float orbitOverlapLimit = 2f;
 
+    /// <summary>최고 점수 저장 키 (PlayerPrefs)</summary>
+    private const string BestScoreKey = "MergeDrop.BestScore";
+
     [Header("Merge")]
     [SerializeField] private float mergePopDuration = 0.12f;
     [Tooltip("머지할 때 터져 나가는 작은 조각 수")]
@@ -47,8 +50,10 @@ public class MergeGame : MonoBehaviour
     private Color orbitColor;
     private float orbitOverlapTimer;
     private int pieceSerial;
+    private bool resultPending;
 
     public int Score { get; private set; }
+    public int BestScore { get; private set; }
     public bool IsGameOver { get; private set; }
     public int PlanetHealth { get; private set; }
     public int PlanetMaxHealth => planetMaxHealth;
@@ -72,6 +77,7 @@ public class MergeGame : MonoBehaviour
 
     private void Start()
     {
+        BestScore = PlayerPrefs.GetInt(BestScoreKey, 0);
         orbitColor = dropOrbit.color;
         Restart();
     }
@@ -80,6 +86,13 @@ public class MergeGame : MonoBehaviour
     {
         if (IsGameOver)
         {
+            // 게임종료 연출(줌·슬로모션)이 끝나 시간이 멈추면 결과(점수·최고 점수)를 띄운다
+            if (resultPending && (gameOverEffect == null || !gameOverEffect.IsPlaying))
+            {
+                resultPending = false;
+                hud.ShowResult(Score, BestScore);
+            }
+
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.rKey.wasPressedThisFrame) Restart();
             return;
@@ -164,12 +177,13 @@ public class MergeGame : MonoBehaviour
         Score = 0;
         PlanetHealth = planetMaxHealth;
         IsGameOver = false;
+        resultPending = false;
         orbitOverlapTimer = 0f;
         dropOrbit.color = orbitColor;
 
         hud.SetScore(Score);
         hud.SetPlanetHealth(PlanetHealth, planetMaxHealth);
-        hud.SetGameOver(false, Score);
+        hud.HideResult();
         dropController.ResetDrop();
         if (gameOverEffect != null) gameOverEffect.ResetEffect();
     }
@@ -208,15 +222,26 @@ public class MergeGame : MonoBehaviour
     }
 
     /// <summary>
-    /// 게임오버. focus(원인 위치) 쪽으로 카메라가 줌되며 2초 동안 시간이 느려지다 멈춘다.
+    /// 게임오버. focus(원인 위치) 쪽으로 카메라가 줌되며 2초 동안 시간이 느려지다 멈추고,
+    /// 멈춘 뒤 결과 화면(어두워짐 + 점수·최고 점수 내려옴)이 나온다. 최고 점수는 여기서 저장한다.
     /// 블럭·적을 바로 세우지 않고 시간 배율로 함께 느려지게 둔다 (점수·머지·체력 감소는 게임오버라 막힘).
     /// </summary>
     private void GameOver(Vector2 focus)
     {
         IsGameOver = true;
         dropOrbit.color = Color.red;
-        hud.SetGameOver(true, Score);
+        SaveBestScore();
+        resultPending = true; // 연출이 끝나면 Update에서 결과를 띄운다
         if (gameOverEffect != null) gameOverEffect.Play(focus);
+    }
+
+    /// <summary>이번 점수가 최고 점수보다 높으면 갱신해 저장한다 (껐다 켜도 남음).</summary>
+    private void SaveBestScore()
+    {
+        if (Score <= BestScore) return;
+        BestScore = Score;
+        PlayerPrefs.SetInt(BestScoreKey, BestScore);
+        PlayerPrefs.Save();
     }
 
     private void RemovePiece(Piece piece)

@@ -203,7 +203,7 @@ Rigidbody2D:
   m_UseAutoMass: 0
   m_Mass: 1
   m_LinearDamping: 0
-  m_AngularDamping: 0.2
+  m_AngularDamping: 0.16
   m_GravityScale: 0
   m_Material: {fileID: 0}
   m_IncludeLayers:
@@ -282,3 +282,11 @@ MonoBehaviour:
   rangeIndicator: {fileID: 4138726472723602790}
   projectileSpeed: 10
   projectileScale: 0.3
+  fireBurstCount: 4
+  fireBurstSpread: 60
+  fireBurstDuration: 0.25
+  hitBurstCount: 5
+  hitBurstSpread: 80
+  hitBurstDuration: 0.3
+  projectileBurstCount: 6
+  projectileBurstDuration: 0.3

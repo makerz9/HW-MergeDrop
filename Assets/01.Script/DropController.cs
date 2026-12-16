@@ -21,11 +21,26 @@ public class DropController : MonoBehaviour
 
     [Header("Timing")]
     [SerializeField] private float dropCooldown = 0.5f;
+    [Tooltip("블럭이 궤도에 나온 뒤 이 시간(초) 안에 클릭하지 않으면 그 자리에서 강제로 떨어뜨린다")]
+    [SerializeField] private float autoDropDelay = 5f;
+
+    [Header("Auto Drop Gauge")]
+    [Tooltip("게이지와 블럭 가장자리 사이 간격")]
+    [SerializeField] private float gaugeGap = 0.2f;
+    [SerializeField] private float gaugeWidth = 0.12f;
+    [Tooltip("게이지 최소 높이 (작은 블럭에서도 잘 보이게)")]
+    [SerializeField] private float gaugeMinHeight = 0.8f;
+    [SerializeField] private Color gaugeBackColor = new Color(0f, 0f, 0f, 0.45f);
+    [SerializeField] private Color gaugeFullColor = new Color(1f, 1f, 1f, 0.95f);
+    [SerializeField] private Color gaugeEmptyColor = new Color(1f, 0.35f, 0.35f, 0.95f);
 
     private Piece held;
     private Piece nextPreview;
     private int nextTier;
     private float cooldownTimer;
+    private float holdTimer;
+    private SpriteRenderer gaugeBack;
+    private SpriteRenderer gaugeFill;
     // 궤도 위 위치: 행성 중심에서 본 방향 (단위 벡터). 처음엔 맨 위
     private Vector2 holdDirection = Vector2.up;
 
@@ -45,6 +60,7 @@ public class DropController : MonoBehaviour
         nextPreview = null;
         holdDirection = Vector2.up;
         cooldownTimer = 0f;
+        holdTimer = 0f;
         nextTier = game.TierTable.RandomDropTier();
         TakeNext();
     }
@@ -54,6 +70,7 @@ public class DropController : MonoBehaviour
         if (game.IsGameOver)
         {
             if (dropGuide != null) dropGuide.enabled = false;
+            SetGaugeVisible(false);
             return;
         }
 
@@ -64,11 +81,20 @@ public class DropController : MonoBehaviour
         }
 
         var mouse = Mouse.current;
-        if (mouse == null) return;
+        if (mouse != null)
+        {
+            Vector2 world = worldCamera.ScreenToWorldPoint(mouse.position.ReadValue());
+            AimAt(world);
+            if (mouse.leftButton.wasPressedThisFrame) DropHeld();
+        }
 
-        Vector2 world = worldCamera.ScreenToWorldPoint(mouse.position.ReadValue());
-        AimAt(world);
-        if (mouse.leftButton.wasPressedThisFrame) DropHeld();
+        // 클릭하지 않고 오래 들고 있으면 현재 궤도 위치에서 강제로 떨어뜨린다
+        if (held != null)
+        {
+            holdTimer += Time.deltaTime;
+            if (holdTimer >= autoDropDelay) DropHeld();
+        }
+        UpdateGauge();
     }
 
     /// <summary>행성 중심에서 point 쪽 방향의 궤도 위치로 옮긴다.</summary>
@@ -88,6 +114,7 @@ public class DropController : MonoBehaviour
         held = null;
         cooldownTimer = dropCooldown;
         if (dropGuide != null) dropGuide.enabled = false;
+        SetGaugeVisible(false);
         return true;
     }
 
@@ -119,10 +146,67 @@ public class DropController : MonoBehaviour
 
         held = game.SpawnPiece(nextTier, HoldPosition);
         held.Hold();
+        holdTimer = 0f;
         ApplyHoldPosition();
 
         nextTier = game.TierTable.RandomDropTier();
         nextPreview = CreatePreview(nextTier);
+    }
+
+    /// <summary>들고 있는 블럭 오른쪽에 남은 시간 게이지를 그린다. 아래쪽을 기준으로 위에서부터 줄어든다.</summary>
+    private void UpdateGauge()
+    {
+        if (held == null || autoDropDelay <= 0f)
+        {
+            SetGaugeVisible(false);
+            return;
+        }
+        if (!EnsureGauge()) return;
+
+        var remain = Mathf.Clamp01(1f - holdTimer / autoDropDelay);
+        var height = Mathf.Max(gaugeMinHeight, held.Radius * 2f);
+        Vector2 pos = held.transform.position;
+        var x = pos.x + held.Radius + gaugeGap + gaugeWidth * 0.5f;
+        var bottom = pos.y - height * 0.5f;
+
+        gaugeBack.transform.position = new Vector3(x, pos.y, 0f);
+        gaugeBack.transform.localScale = new Vector3(gaugeWidth, height, 1f);
+
+        var fillHeight = height * remain;
+        gaugeFill.transform.position = new Vector3(x, bottom + fillHeight * 0.5f, 0f);
+        gaugeFill.transform.localScale = new Vector3(gaugeWidth, fillHeight, 1f);
+        gaugeFill.color = Color.Lerp(gaugeEmptyColor, gaugeFullColor, remain);
+
+        SetGaugeVisible(true);
+    }
+
+    /// <summary>게이지는 씬에 두지 않고 처음 필요할 때 가이드선과 같은 사각형 스프라이트로 만든다.</summary>
+    private bool EnsureGauge()
+    {
+        if (gaugeBack != null && gaugeFill != null) return true;
+        if (dropGuide == null || dropGuide.sprite == null) return false;
+
+        gaugeBack = CreateGaugePart("AutoDropGauge_Back", gaugeBackColor, 30);
+        gaugeFill = CreateGaugePart("AutoDropGauge_Fill", gaugeFullColor, 31);
+        return true;
+    }
+
+    private SpriteRenderer CreateGaugePart(string partName, Color color, int order)
+    {
+        var go = new GameObject(partName);
+        go.transform.SetParent(transform, false);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = dropGuide.sprite; // 한 변 1 유닛 사각형
+        sr.color = color;
+        sr.sortingOrder = order; // 블럭(단계 0~10)·이펙트 위
+        sr.enabled = false;
+        return sr;
+    }
+
+    private void SetGaugeVisible(bool visible)
+    {
+        if (gaugeBack != null) gaugeBack.enabled = visible;
+        if (gaugeFill != null) gaugeFill.enabled = visible;
     }
 
     private Piece CreatePreview(int tier)

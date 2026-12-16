@@ -7,7 +7,8 @@ using UnityEngine;
 /// 적 종류(네모·세모)는 한 마리마다 종류별 확률(가중치)로 고른다. 기본은 네모 60%, 세모 40%.
 /// 스폰 거리 = max(최소 반경, 카메라 화면 대각선 절반 + 여백) × 스폰 거리 배율(0.8).
 /// 배율 때문에 화면 모서리 근처에서는 적이 화면 안쪽에서 나타날 수 있다.
-/// 적이 행성에 닿으면 그 적을 없애고 행성 체력을 1 줄인다. 블럭 공격으로 체력이 0이 된 적도 없앤다.
+/// 스폰 중심과 적이 향하는 행성은 지금은 첫 행성이다 (#99·#100에서 행성이 늘면 바뀜).
+/// 적이 행성에 닿으면 그 적을 없애고 그 행성 체력을 1 줄인다. 블럭 공격으로 체력이 0이 된 적도 없앤다.
 /// 게임오버면 스폰을 멈춘다. 남은 적은 게임종료 연출의 시간 배율(1→0)에 따라 느려지다 멈추고,
 /// 재시작하면 적을 모두 지운다.
 /// 적은 종류(프리팹)별 오브젝트 풀에서 꺼내고, 없앨 때는 풀로 돌려놓는다.
@@ -40,8 +41,8 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private float spawnDistanceScale = 0.8f;
     [Tooltip("배율을 곱한 스폰 거리에 더할 값(유닛)")]
     [SerializeField] private float spawnRadiusBonus = 1f;
-    [Tooltip("적이 행성에 닿았다고 볼 행성 중심과의 거리 (행성 반지름 + 적 크기 절반)")]
-    [SerializeField] private float planetStopDistance = 3.8f;
+    [Tooltip("적이 행성에 닿았다고 볼 거리 = 행성 반지름 + 이 값 (적 크기 절반)")]
+    [SerializeField] private float enemyReachMargin = 0.3f;
 
     private readonly List<Enemy> enemies = new();
     private float spawnTimer;
@@ -49,7 +50,10 @@ public class EnemySpawner : MonoBehaviour
 
     public IReadOnlyList<Enemy> Enemies => enemies;
 
-    private Vector2 Center => game != null && game.Gravity != null ? game.Gravity.Center : Vector2.zero;
+    /// <summary>적이 향할 행성. 지금은 첫 행성.</summary>
+    private Planet TargetPlanet => game != null ? game.FirstPlanet : null;
+    /// <summary>스폰 중심. 지금은 첫 행성 중심.</summary>
+    private Vector2 Center => TargetPlanet != null ? TargetPlanet.Center : Vector2.zero;
 
     private void Update()
     {
@@ -110,22 +114,23 @@ public class EnemySpawner : MonoBehaviour
     private void Spawn()
     {
         var prefab = PickEnemyPrefab();
-        if (prefab == null) return;
+        var planet = TargetPlanet;
+        if (prefab == null || planet == null) return;
         var angle = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
         var position = Center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * SpawnRadius;
         var enemy = ObjectPool.Get(prefab, position, Quaternion.identity, enemyRoot); // 종류(프리팹)별 풀
         enemy.name = prefab.name;
-        enemy.Setup(Center, planetStopDistance, OnEnemyReachedPlanet, OnEnemyKilled);
+        enemy.Setup(planet.Center, planet.Radius + enemyReachMargin, e => OnEnemyReachedPlanet(e, planet), OnEnemyKilled);
         enemies.Add(enemy);
     }
 
-    /// <summary>적이 행성에 닿음: 적 파괴, 행성 체력 -1.</summary>
-    private void OnEnemyReachedPlanet(Enemy enemy)
+    /// <summary>적이 행성에 닿음: 적 파괴, 그 행성 체력 -1.</summary>
+    private void OnEnemyReachedPlanet(Enemy enemy, Planet planet)
     {
         var hitPosition = enemy.Position;
         enemies.Remove(enemy);
         ObjectPool.Release(enemy);
-        if (game != null && !game.IsGameOver) game.DamagePlanet(1, hitPosition);
+        if (game != null && !game.IsGameOver) game.DamagePlanet(planet, 1, hitPosition);
     }
 
     /// <summary>블럭 공격으로 체력이 0이 된 적: 파괴, 처치 점수.</summary>

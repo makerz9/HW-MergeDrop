@@ -20,6 +20,9 @@ public class Piece : MonoBehaviour
     /// <summary>이 조각이 속한 판. 다음 조각 미리보기는 null.</summary>
     public MergeGame Game => game;
 
+    /// <summary>이 조각이 속한 행성. 이 행성의 중력만 받는다. 미리보기는 null.</summary>
+    public Planet Planet => planet;
+
     [Tooltip("안쪽 링 수별 스프라이트 (0: 링 없음, 1: 링 하나, 2: 링 둘). 비어 있으면 기본 스프라이트 유지")]
     [SerializeField] private Sprite[] ringSprites;
 
@@ -27,6 +30,7 @@ public class Piece : MonoBehaviour
     [SerializeField] private Sprite effectSprite;
 
     private MergeGame game;
+    private Planet planet;
 
     /// <summary>이펙트(투사체·조각)에 쓸 모양.</summary>
     public Sprite EffectSprite => effectSprite != null ? effectSprite : GetComponent<SpriteRenderer>().sprite;
@@ -40,9 +44,10 @@ public class Piece : MonoBehaviour
     /// 단계 데이터를 적용한다. 스프라이트·콜라이더는 지름 1 유닛 원 기준이고 스케일로 크기를 맞춘다.
     /// 풀에서 다시 꺼낸 조각도 이전 상태(머지 중, 떨어짐, 속도, 회전)를 지우고 처음 상태(물리 꺼짐)로 만든다.
     /// </summary>
-    public void Setup(MergeGame owner, int tier, PieceTierTable table, int serial = 0)
+    public void Setup(MergeGame owner, Planet home, int tier, PieceTierTable table, int serial = 0)
     {
         game = owner;
+        planet = home;
         Tier = tier;
         Serial = serial;
         IsMerging = false;
@@ -84,8 +89,8 @@ public class Piece : MonoBehaviour
     private void FixedUpdate()
     {
         // 행성 중심 쪽으로 끌어당긴다 (들고 있는 조각·미리보기는 물리가 꺼져 있어 제외)
-        if (game == null || !Body.simulated || game.Gravity == null) return;
-        game.Gravity.Apply(Body);
+        if (game == null || !Body.simulated || planet == null || planet.Gravity == null) return;
+        planet.Gravity.Apply(Body);
     }
 
     private void OnCollisionEnter2D(Collision2D collision) => TryMerge(collision);

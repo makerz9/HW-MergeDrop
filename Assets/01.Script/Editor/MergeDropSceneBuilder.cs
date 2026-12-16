@@ -37,10 +37,13 @@ public static class MergeDropSceneBuilder
     private const string EnemyPrefabPath = PrefabDir + "/Enemy.prefab";
     private const string TriangleEnemyPrefabPath = PrefabDir + "/EnemyTriangle.prefab";
 
-    // 행성 레이아웃 (월드 단위, 행성 중심 = 원점)
+    // 행성 레이아웃 (월드 단위, 첫 행성 중심 = 원점)
     private const float PlanetRadius = 3.5f;
     // 드롭 궤도 반지름: 들고 있는 조각의 중심이 이 원 위를 돈다. 카메라 크기의 기준
     private const float DropOrbitRadius = 6.5f;
+    // 행성 자리 (최대 3개). 0번이 첫 행성(화면 중앙), 1번 오른쪽, 2번 왼쪽.
+    // 중심 사이 15 > 궤도 지름 13이라 궤도끼리 2 유닛 떨어진다. 지금은 첫 자리에만 행성을 만든다
+    private static readonly Vector2[] PlanetSlots = { new(0f, 0f), new(15f, 0f), new(-15f, 0f) };
     // 링 텍스처 크기와 선 두께(px)
     private const int RingTextureSize = 512;
     private const float RingThicknessPx = 3f;
@@ -483,14 +486,14 @@ public static class MergeDropSceneBuilder
         CreateStars(root.transform, circle);
         CreateBloomVolume(root.transform);
 
-        // 행성: 화면 중앙의 원형 지형 (블럭이 쌓이는 바닥)
-        var gravity = CreatePlanet(root.transform, circle, planetOutline);
+        // 행성: 첫 자리(화면 중앙)의 원형 지형 (블럭이 쌓이는 바닥)
+        var firstSlot = (Vector3)PlanetSlots[0];
 
         // 드롭 궤도: 행성 바깥을 두르는 연한 빨강 점선 원(천천히 회전). 다음 조각이 이 위를
-        // 마우스 방향으로 돌고, 떨어진 블럭이 2초 이상 걸치면 게임오버 (MergeGame이 판정·경고 깜박임)
+        // 마우스 방향으로 돌고, 떨어진 블럭이 2초 이상 걸치면 게임오버 (MergeGame이 행성별로 판정·경고 깜박임)
         var orbit = new GameObject("DropOrbit");
         orbit.transform.SetParent(root.transform);
-        orbit.transform.position = Vector3.zero;
+        orbit.transform.position = firstSlot;
         orbit.transform.localScale = new Vector3(DropOrbitRadius * 2f, DropOrbitRadius * 2f, 1f);
         var orbitSr = orbit.AddComponent<SpriteRenderer>();
         orbitSr.sprite = ring;
@@ -498,11 +501,13 @@ public static class MergeDropSceneBuilder
         orbitSr.sortingOrder = -10;
         var orbitSpin = orbit.AddComponent<OrbitSpin>();
 
+        var planet = CreatePlanet(root.transform, firstSlot, circle, planetOutline, orbitSr);
+
         // 드롭 위치 가이드선: 들고 있는 조각에서 행성 표면까지 (위치·회전은 DropController가 맞춘다)
         var guide = new GameObject("DropGuide");
         guide.transform.SetParent(root.transform);
         var guideLength = DropOrbitRadius - PlanetRadius;
-        guide.transform.position = new Vector3(0f, PlanetRadius + guideLength * 0.5f, 0f);
+        guide.transform.position = firstSlot + new Vector3(0f, PlanetRadius + guideLength * 0.5f, 0f);
         guide.transform.localScale = new Vector3(0.03f, guideLength, 1f);
         var guideSr = guide.AddComponent<SpriteRenderer>();
         guideSr.sprite = square;
@@ -532,21 +537,23 @@ public static class MergeDropSceneBuilder
             ("tierTable", table),
             ("piecePrefab", piecePrefab),
             ("pieceRoot", pieces.transform),
-            ("dropOrbit", orbitSr),
             ("dropController", drop),
             ("hud", hud),
-            ("gravity", gravity),
-            ("gameOverEffect", gameOverEffect),
-            ("planetCracks", gravity.GetComponent<PlanetCracks>()));
+            ("gameOverEffect", gameOverEffect));
         var gameSo = new SerializedObject(game);
         gameSo.FindProperty("orbitDangerColor").colorValue = DangerColor;
+        var planetsProp = gameSo.FindProperty("planets");
+        planetsProp.arraySize = 1;
+        planetsProp.GetArrayElementAtIndex(0).objectReferenceValue = planet;
+        var slotsProp = gameSo.FindProperty("planetSlots");
+        slotsProp.arraySize = PlanetSlots.Length;
+        for (var i = 0; i < PlanetSlots.Length; i++)
+            slotsProp.GetArrayElementAtIndex(i).vector2Value = PlanetSlots[i];
         gameSo.ApplyModifiedPropertiesWithoutUndo();
 
         var so = new SerializedObject(drop);
         so.FindProperty("game").objectReferenceValue = game;
         so.FindProperty("worldCamera").objectReferenceValue = cam;
-        so.FindProperty("orbitRadius").floatValue = DropOrbitRadius;
-        so.FindProperty("guideInnerRadius").floatValue = PlanetRadius;
         so.FindProperty("nextPreviewAnchor").objectReferenceValue = previewAnchor.transform;
         so.FindProperty("dropGuide").objectReferenceValue = guideSr;
         so.ApplyModifiedPropertiesWithoutUndo();
@@ -567,7 +574,7 @@ public static class MergeDropSceneBuilder
         types.GetArrayElementAtIndex(0).FindPropertyRelative("weight").floatValue = SquareEnemyWeight;
         types.GetArrayElementAtIndex(1).FindPropertyRelative("prefab").objectReferenceValue = triangleEnemyPrefab;
         types.GetArrayElementAtIndex(1).FindPropertyRelative("weight").floatValue = TriangleEnemyWeight;
-        spawnerSo.FindProperty("planetStopDistance").floatValue = PlanetRadius + EnemySize * 0.5f;
+        spawnerSo.FindProperty("enemyReachMargin").floatValue = EnemySize * 0.5f;
         spawnerSo.ApplyModifiedPropertiesWithoutUndo();
 
         EditorSceneManager.MarkSceneDirty(scene);
@@ -626,11 +633,15 @@ public static class MergeDropSceneBuilder
         volume.sharedProfile = profile;
     }
 
-    private static PlanetGravity CreatePlanet(Transform parent, Sprite circle, Sprite outline)
+    /// <summary>
+    /// 행성 하나: 원형 지형 + 외곽선 + 금 + 중력 + Planet(체력·궤도·블럭 목록).
+    /// 궤도는 행성 스케일·흔들림을 따라가지 않도록 따로 만든 것을 참조로 넘긴다.
+    /// </summary>
+    private static Planet CreatePlanet(Transform parent, Vector3 position, Sprite circle, Sprite outline, SpriteRenderer orbit)
     {
         var go = new GameObject("Planet");
         go.transform.SetParent(parent);
-        go.transform.position = Vector3.zero;
+        go.transform.position = position;
         // Circle 스프라이트는 지름 1 유닛
         go.transform.localScale = new Vector3(PlanetRadius * 2f, PlanetRadius * 2f, 1f);
         var sr = go.AddComponent<SpriteRenderer>();
@@ -652,7 +663,15 @@ public static class MergeDropSceneBuilder
         var cracksSo = new SerializedObject(cracks);
         cracksSo.FindProperty("crackColor").colorValue = PlanetOutlineColor;
         cracksSo.ApplyModifiedPropertiesWithoutUndo();
-        return go.AddComponent<PlanetGravity>();
+        go.AddComponent<PlanetGravity>();
+
+        var planet = go.AddComponent<Planet>();
+        var planetSo = new SerializedObject(planet);
+        planetSo.FindProperty("radius").floatValue = PlanetRadius;
+        planetSo.FindProperty("orbitRadius").floatValue = DropOrbitRadius;
+        planetSo.FindProperty("orbit").objectReferenceValue = orbit;
+        planetSo.ApplyModifiedPropertiesWithoutUndo();
+        return planet;
     }
 
     private static GameHud BuildHud()

@@ -48,6 +48,10 @@ public class MergeGame : MonoBehaviour
     [Tooltip("적 하나를 처치할 때 얻는 점수")]
     [SerializeField] private int enemyKillScore = 5;
 
+    [Header("Colors")]
+    [Tooltip("궤도 걸침 경고 깜박임·게임오버 때 궤도 색 (아트 가이드 위험 색)")]
+    [SerializeField] private Color orbitDangerColor = new(1f, 0.231f, 0.231f, 1f); // #FF3B3B
+
     private readonly List<Piece> pieces = new();
     private Color orbitColor;
     private float orbitOverlapTimer;
@@ -214,7 +218,7 @@ public class MergeGame : MonoBehaviour
 
         // 경고: 걸쳐 있는 동안 궤도를 붉게 깜박임
         dropOrbit.color = anyOverlap
-            ? Color.Lerp(orbitColor, Color.red, Mathf.PingPong(Time.time * 4f, 1f))
+            ? Color.Lerp(orbitColor, orbitDangerColor, Mathf.PingPong(Time.time * 4f, 1f))
             : orbitColor;
 
         if (orbitOverlapTimer >= orbitOverlapLimit) GameOver(overlapping.Body.position);
@@ -237,7 +241,7 @@ public class MergeGame : MonoBehaviour
     private void GameOver(Vector2 focus)
     {
         IsGameOver = true;
-        dropOrbit.color = Color.red;
+        dropOrbit.color = orbitDangerColor;
         SaveBestScore();
         hud.StartDarken();     // 줌과 함께 2초 동안 어두워진다
         resultPending = true;  // 시간이 멈추면 Update에서 점수·최고 점수를 내려보낸다

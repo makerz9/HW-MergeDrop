@@ -17,9 +17,15 @@ public static class MergeDropSceneBuilder
 
     private const string CirclePath = ArtDir + "/Circle.png";
     private const string SquarePath = ArtDir + "/Square.png";
-    private const string TrianglePath = ArtDir + "/Triangle.png";
     private const string OrbitRingPath = ArtDir + "/OrbitDashedRing.png";
     private const string DashedRingPath = ArtDir + "/DashedRing.png";
+    // 네온 스타일 스프라이트: 같은 색 외곽선(지름·한 변의 8%) + 속 알파 18% (docs/art-style.md)
+    private const string NeonCirclePath = ArtDir + "/NeonCircle.png";
+    private const string NeonCircleRing1Path = ArtDir + "/NeonCircleRing1.png";
+    private const string NeonCircleRing2Path = ArtDir + "/NeonCircleRing2.png";
+    private const string NeonSquarePath = ArtDir + "/NeonSquare.png";
+    private const string NeonTrianglePath = ArtDir + "/NeonTriangle.png";
+    private const string PlanetOutlinePath = ArtDir + "/PlanetOutline.png";
     private const string TierTablePath = DataDir + "/PieceTierTable.asset";
     private const string PhysicsMaterialPath = DataDir + "/Piece.physicsMaterial2D";
     private const string PiecePrefabPath = PrefabDir + "/Piece.prefab";
@@ -56,15 +62,29 @@ public static class MergeDropSceneBuilder
     private const float HealthBarHeight = 0.08f;
     private const float HealthBarOffset = 0.48f;
 
-    private static readonly Color BackgroundColor = new(0.11f, 0.12f, 0.16f);
-    private static readonly Color PlanetColor = new(0.36f, 0.38f, 0.46f);
-    // 연한 빨강. 걸침 경고 땐 MergeGame이 이 색과 빨강 사이로 깜박인다
-    private static readonly Color OrbitColor = new(1f, 0.55f, 0.55f, 0.45f);
-    private static readonly Color EnemyColor = new(0.92f, 0.33f, 0.33f);
-    private static readonly Color RangeColor = new(1f, 1f, 1f, 0.12f);
-    private static readonly Color HealthBarBackColor = new(0f, 0f, 0f, 0.6f);
-    private static readonly Color HealthBarTrailColor = new(1f, 0.85f, 0.4f);
-    private static readonly Color HealthBarFrontColor = new(0.4f, 0.9f, 0.45f);
+    // 네온 스프라이트 텍스처 크기(px)와 외곽선·속 규칙
+    private const int NeonTextureSize = 256;
+    private const float NeonOutlineRatio = 0.08f;  // 외곽선 두께 = 지름(한 변)의 8%
+    private const float NeonFillAlpha = 0.18f;     // 속 = 같은 색 알파 18%
+    private const float NeonInnerRingRatio = 0.03f; // 9단계부터 안쪽 링 두께 = 지름의 3%
+    // 행성 외곽선: 블럭 1단계(지름 0.6) 외곽선 두께 0.048 유닛 정도로 얇게 고정
+    private const int PlanetOutlineTextureSize = 1024;
+    private const float PlanetOutlineWorld = 0.048f;
+
+    // 팔레트 (docs/art-style.md 표에 있는 색만 쓴다)
+    private static readonly Color BackgroundColor = Hex("#070A16");
+    private static readonly Color PlanetColor = Hex("#141B33");
+    private static readonly Color PlanetOutlineColor = Hex("#7FA8FF");
+    // 드롭 궤도 #FF5C8A 50%. 걸침 경고 땐 MergeGame이 이 색과 #FF3B3B 사이로 깜박인다
+    private static readonly Color OrbitColor = Hex("#FF5C8A", 0.5f);
+    private static readonly Color DangerColor = Hex("#FF3B3B");
+    private static readonly Color SquareEnemyColor = Hex("#FF3B3B");
+    private static readonly Color TriangleEnemyColor = Hex("#FF7A2E");
+    private static readonly Color RangeColor = Hex("#E8F1FF", 0.2f);
+    private static readonly Color GuideColor = Hex("#E8F1FF", 0.15f);
+    private static readonly Color HealthBarBackColor = Hex("#000000", 0.6f);
+    private static readonly Color HealthBarTrailColor = Hex("#FFE14D");
+    private static readonly Color HealthBarFrontColor = Hex("#4DFF88");
 
     [MenuItem("MergeDrop/Build Scene")]
     public static void Build()
@@ -77,16 +97,25 @@ public static class MergeDropSceneBuilder
         var square = CreateSprite(SquarePath, 4, false);
         var orbitRing = CreateRingSprite(OrbitRingPath, OrbitTextureSize, OrbitThicknessPx, OrbitDashCount);
         var dashedRing = CreateRingSprite(DashedRingPath, RingTextureSize, RingThicknessPx, DashCount);
+        var planetOutline = CreateRingSprite(PlanetOutlinePath, PlanetOutlineTextureSize,
+            PlanetOutlineTextureSize * PlanetOutlineWorld / (PlanetRadius * 2f));
+        var neonCircles = new[]
+        {
+            CreateNeonSprite(NeonCirclePath, NeonShape.Circle, 0),
+            CreateNeonSprite(NeonCircleRing1Path, NeonShape.Circle, 1),
+            CreateNeonSprite(NeonCircleRing2Path, NeonShape.Circle, 2),
+        };
+        var neonSquare = CreateNeonSprite(NeonSquarePath, NeonShape.Square, 0);
+        var neonTriangle = CreateNeonSprite(NeonTrianglePath, NeonShape.Triangle, 0);
         CreateTierTable();
         var material = CreatePhysicsMaterial();
-        CreatePiecePrefab(circle, dashedRing, material);
-        var triangle = CreateTriangleSprite(TrianglePath, 128);
-        CreateEnemyPrefab(EnemyPrefabPath, "Enemy", square, false, EnemyHealth, EnemySpeed, square);
-        CreateEnemyPrefab(TriangleEnemyPrefabPath, "EnemyTriangle", triangle, true,
+        CreatePiecePrefab(neonCircles, dashedRing, material);
+        CreateEnemyPrefab(EnemyPrefabPath, "Enemy", neonSquare, SquareEnemyColor, false, EnemyHealth, EnemySpeed, square);
+        CreateEnemyPrefab(TriangleEnemyPrefabPath, "EnemyTriangle", neonTriangle, TriangleEnemyColor, true,
             Mathf.Max(1, EnemyHealth / 2), EnemySpeed * 2f, square);
         AssetDatabase.SaveAssets();
 
-        BuildScene(square, circle, orbitRing);
+        BuildScene(square, circle, planetOutline, orbitRing);
         Debug.Log("[MergeDrop] Scene built: " + ScenePath);
     }
 
@@ -130,49 +159,6 @@ public static class MergeDropSceneBuilder
         importer.spritePixelsPerUnit = size;
         importer.mipmapEnabled = false;
         importer.filterMode = circle ? FilterMode.Bilinear : FilterMode.Point;
-        importer.alphaIsTransparency = true;
-        importer.SaveAndReimport();
-        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
-    }
-
-    /// <summary>
-    /// 위를 가리키는 흰색 정삼각형 PNG를 만들어 1 유닛 칸 Sprite로 가져온다 (밑변 1 유닛, 세로 가운데 정렬).
-    /// </summary>
-    private static Sprite CreateTriangleSprite(string path, int size)
-    {
-        if (!File.Exists(path))
-        {
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            var height = size * Mathf.Sqrt(3f) * 0.5f;
-            var bottom = (size - height) * 0.5f;
-            var top = bottom + height;
-            var half = size * 0.5f;
-            for (var y = 0; y < size; y++)
-            for (var x = 0; x < size; x++)
-            {
-                // 픽셀 중심 기준. 높이 비율만큼 좌우 폭이 줄어든다
-                var py = y + 0.5f;
-                var px = x + 0.5f;
-                var a = 0f;
-                if (py >= bottom && py <= top)
-                {
-                    var halfWidth = half * (top - py) / height;
-                    a = Mathf.Clamp01(halfWidth - Mathf.Abs(px - half) + 0.5f); // 빗변 1px 안티에일리어싱
-                }
-                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
-            }
-            tex.Apply();
-            File.WriteAllBytes(path, tex.EncodeToPNG());
-            Object.DestroyImmediate(tex);
-            AssetDatabase.ImportAsset(path);
-        }
-
-        var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-        importer.textureType = TextureImporterType.Sprite;
-        importer.spriteImportMode = SpriteImportMode.Single;
-        importer.spritePixelsPerUnit = size;
-        importer.mipmapEnabled = false;
-        importer.filterMode = FilterMode.Bilinear;
         importer.alphaIsTransparency = true;
         importer.SaveAndReimport();
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
@@ -225,15 +211,97 @@ public static class MergeDropSceneBuilder
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
+    private enum NeonShape { Circle, Square, Triangle }
+
+    /// <summary>
+    /// 네온 스타일 흰색 PNG를 만들어 1 유닛 칸 Sprite로 가져온다. 색은 SpriteRenderer.color로 곱해진다.
+    /// 가장자리 외곽선(지름·한 변의 8%)은 알파 1, 속은 알파 18%. 원은 innerRings만큼 안쪽에 얇은 링을 더 그린다.
+    /// 세모는 기존 Triangle과 같은 위를 가리키는 정삼각형(밑변 1 유닛, 세로 가운데 정렬).
+    /// </summary>
+    private static Sprite CreateNeonSprite(string path, NeonShape shape, int innerRings)
+    {
+        var size = NeonTextureSize;
+        if (!File.Exists(path))
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            var half = size * 0.5f;
+            var outline = size * NeonOutlineRatio;
+            var ringHalf = size * NeonInnerRingRatio * 0.5f;
+            // 안쪽 링 중심 반지름(px): 외곽선 안쪽 속에 고르게
+            var ringRadii = innerRings == 2 ? new[] { half * 0.68f, half * 0.42f }
+                : innerRings == 1 ? new[] { half * 0.6f } : new float[0];
+            var triHeight = size * Mathf.Sqrt(3f) * 0.5f;
+            var triBottom = (size - triHeight) * 0.5f;
+            var triTop = triBottom + triHeight;
+            for (var y = 0; y < size; y++)
+            for (var x = 0; x < size; x++)
+            {
+                var px = x + 0.5f;
+                var py = y + 0.5f;
+                // 안쪽 양수인 가장자리까지 거리(px)
+                float inside;
+                var dist = Mathf.Sqrt((px - half) * (px - half) + (py - half) * (py - half));
+                switch (shape)
+                {
+                    case NeonShape.Circle:
+                        inside = half - dist;
+                        break;
+                    case NeonShape.Square:
+                        inside = Mathf.Min(half - Mathf.Abs(px - half), half - Mathf.Abs(py - half));
+                        break;
+                    default:
+                        // 밑변, 두 빗변(바깥 법선 방향 거리)
+                        var bottom = py - triBottom;
+                        var cos30 = Mathf.Sqrt(3f) * 0.5f;
+                        var slope = ((triTop - py) * 0.5f - Mathf.Abs(px - half) * cos30); // 빗변까지 수직 거리
+                        inside = Mathf.Min(bottom, slope);
+                        break;
+                }
+                var coverage = Mathf.Clamp01(inside + 0.5f);                 // 바깥 가장자리 1px 안티에일리어싱
+                var edge = Mathf.Clamp01(outline - inside + 0.5f);           // 외곽선 안쪽 경계 1px 안티에일리어싱
+                var a = Mathf.Lerp(NeonFillAlpha, 1f, edge);
+                foreach (var r in ringRadii)
+                    a = Mathf.Max(a, Mathf.Clamp01(ringHalf + 0.5f - Mathf.Abs(dist - r)));
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a * coverage));
+            }
+            tex.Apply();
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(path);
+        }
+
+        var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.spritePixelsPerUnit = size;
+        importer.mipmapEnabled = false;
+        importer.filterMode = FilterMode.Bilinear;
+        importer.alphaIsTransparency = true;
+        importer.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+    }
+
     private static void CreateTierTable()
     {
         var table = AssetDatabase.LoadAssetAtPath<PieceTierTable>(TierTablePath);
-        if (table != null) return; // 이미 조정한 값이 있으면 유지
+        if (table == null)
+        {
+            table = ScriptableObject.CreateInstance<PieceTierTable>();
+            Unsupported.SmartReset(table); // Reset()이 기본 단계 값을 채운다
+            table.name = "PieceTierTable";
+            AssetDatabase.CreateAsset(table, TierTablePath);
+        }
 
-        table = ScriptableObject.CreateInstance<PieceTierTable>();
-        Unsupported.SmartReset(table); // Reset()이 기본 단계 값을 채운다
-        table.name = "PieceTierTable";
-        AssetDatabase.CreateAsset(table, TierTablePath);
+        // 색·안쪽 링 수는 아트 가이드 팔레트로 맞춘다 (크기 등 조정한 값은 유지)
+        var so = new SerializedObject(table);
+        var tiers = so.FindProperty("tiers");
+        for (var i = 0; i < tiers.arraySize && i < PieceTierTable.DefaultColors.Length; i++)
+        {
+            var tier = tiers.GetArrayElementAtIndex(i);
+            tier.FindPropertyRelative("color").colorValue = PieceTierTable.Hex(PieceTierTable.DefaultColors[i]);
+            tier.FindPropertyRelative("innerRings").intValue = PieceTierTable.DefaultInnerRings(i);
+        }
+        so.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(table);
     }
 
@@ -251,11 +319,11 @@ public static class MergeDropSceneBuilder
         return mat;
     }
 
-    private static void CreatePiecePrefab(Sprite circle, Sprite dashedRing, PhysicsMaterial2D material)
+    private static void CreatePiecePrefab(Sprite[] neonCircles, Sprite dashedRing, PhysicsMaterial2D material)
     {
         var go = new GameObject("Piece");
         var sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = circle;
+        sr.sprite = neonCircles[0];
         var rb = go.AddComponent<Rigidbody2D>();
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         rb.interpolation = RigidbodyInterpolation2D.Interpolate;
@@ -264,7 +332,14 @@ public static class MergeDropSceneBuilder
         var col = go.AddComponent<CircleCollider2D>();
         col.radius = 0.5f;
         col.sharedMaterial = material;
-        go.AddComponent<Piece>();
+        var piece = go.AddComponent<Piece>();
+        // 단계의 안쪽 링 수(0~2)에 맞는 스프라이트를 Piece.Setup이 고른다
+        var pieceSo = new SerializedObject(piece);
+        var ringSprites = pieceSo.FindProperty("ringSprites");
+        ringSprites.arraySize = neonCircles.Length;
+        for (var i = 0; i < neonCircles.Length; i++)
+            ringSprites.GetArrayElementAtIndex(i).objectReferenceValue = neonCircles[i];
+        pieceSo.ApplyModifiedPropertiesWithoutUndo();
 
         // 사정거리 점선 원: 블럭의 자식. 크기는 BlockAttack이 단계에 맞춰 정한다
         var range = new GameObject("RangeIndicator");
@@ -284,14 +359,14 @@ public static class MergeDropSceneBuilder
     /// 적 프리팹(네모·세모). 키네마틱 + 트리거 콜라이더라 블럭을 밀거나 막히지 않고 통과한다.
     /// 모양 스프라이트는 1 유닛 칸 크기, 체력 바는 Square 스프라이트로 그린다.
     /// </summary>
-    private static void CreateEnemyPrefab(string path, string name, Sprite shape, bool triangle,
+    private static void CreateEnemyPrefab(string path, string name, Sprite shape, Color color, bool triangle,
         int health, float speed, Sprite square)
     {
         var go = new GameObject(name);
         go.transform.localScale = new Vector3(EnemySize, EnemySize, 1f);
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = shape;
-        sr.color = EnemyColor;
+        sr.color = color;
         sr.sortingOrder = 5;
         var rb = go.AddComponent<Rigidbody2D>();
         rb.bodyType = RigidbodyType2D.Kinematic;
@@ -346,7 +421,7 @@ public static class MergeDropSceneBuilder
 
     // ---------- Scene ----------
 
-    private static void BuildScene(Sprite square, Sprite circle, Sprite ring)
+    private static void BuildScene(Sprite square, Sprite circle, Sprite planetOutline, Sprite ring)
     {
         var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
         // 씬을 연 뒤에 에셋을 불러와야 씬 참조가 끊기지 않는다
@@ -380,7 +455,7 @@ public static class MergeDropSceneBuilder
         var root = new GameObject("MergeDrop");
 
         // 행성: 화면 중앙의 원형 지형 (블럭이 쌓이는 바닥)
-        var gravity = CreatePlanet(root.transform, circle);
+        var gravity = CreatePlanet(root.transform, circle, planetOutline);
 
         // 드롭 궤도: 행성 바깥을 두르는 연한 빨강 점선 원(천천히 회전). 다음 조각이 이 위를
         // 마우스 방향으로 돌고, 떨어진 블럭이 2초 이상 걸치면 게임오버 (MergeGame이 판정·경고 깜박임)
@@ -402,7 +477,7 @@ public static class MergeDropSceneBuilder
         guide.transform.localScale = new Vector3(0.03f, guideLength, 1f);
         var guideSr = guide.AddComponent<SpriteRenderer>();
         guideSr.sprite = square;
-        guideSr.color = new Color(1f, 1f, 1f, 0.15f);
+        guideSr.color = GuideColor;
         guideSr.sortingOrder = -10;
 
         var pieces = new GameObject("Pieces");
@@ -434,6 +509,9 @@ public static class MergeDropSceneBuilder
             ("gravity", gravity),
             ("gameOverEffect", gameOverEffect),
             ("planetCracks", gravity.GetComponent<PlanetCracks>()));
+        var gameSo = new SerializedObject(game);
+        gameSo.FindProperty("orbitDangerColor").colorValue = DangerColor;
+        gameSo.ApplyModifiedPropertiesWithoutUndo();
 
         var so = new SerializedObject(drop);
         so.FindProperty("game").objectReferenceValue = game;
@@ -467,7 +545,7 @@ public static class MergeDropSceneBuilder
         EditorSceneManager.SaveScene(scene);
     }
 
-    private static PlanetGravity CreatePlanet(Transform parent, Sprite circle)
+    private static PlanetGravity CreatePlanet(Transform parent, Sprite circle, Sprite outline)
     {
         var go = new GameObject("Planet");
         go.transform.SetParent(parent);
@@ -479,8 +557,20 @@ public static class MergeDropSceneBuilder
         sr.color = PlanetColor;
         sr.sortingOrder = -5;
         go.AddComponent<CircleCollider2D>().radius = 0.5f;
-        // 행성 체력이 줄면 금이 간다 (MergeGame이 체력 바뀔 때·재시작 때 부름)
-        go.AddComponent<PlanetCracks>();
+
+        // 얇은 네온 외곽선: 행성 자식(같은 지름). 금(-4) 위에 그린다
+        var outlineGo = new GameObject("Outline");
+        outlineGo.transform.SetParent(go.transform, false);
+        var outlineSr = outlineGo.AddComponent<SpriteRenderer>();
+        outlineSr.sprite = outline;
+        outlineSr.color = PlanetOutlineColor;
+        outlineSr.sortingOrder = -3;
+
+        // 행성 체력이 줄면 금이 간다 (MergeGame이 체력 바뀔 때·재시작 때 부름). 금은 외곽선 색
+        var cracks = go.AddComponent<PlanetCracks>();
+        var cracksSo = new SerializedObject(cracks);
+        cracksSo.FindProperty("crackColor").colorValue = PlanetOutlineColor;
+        cracksSo.ApplyModifiedPropertiesWithoutUndo();
         return go.AddComponent<PlanetGravity>();
     }
 
@@ -566,6 +656,13 @@ public static class MergeDropSceneBuilder
         text.verticalOverflow = VerticalWrapMode.Overflow;
         text.raycastTarget = false;
         return text;
+    }
+
+    private static Color Hex(string hex, float alpha = 1f)
+    {
+        var c = PieceTierTable.Hex(hex);
+        c.a = alpha;
+        return c;
     }
 
     private static void SetRefs(Object target, params (string name, Object value)[] fields)

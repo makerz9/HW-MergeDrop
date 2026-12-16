@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 네모 적. 행성 중심을 향해 일정 속도로 다가온다.
+/// 적(네모·세모 공용). 행성 중심을 향해 일정 속도로 다가온다.
+/// 종류별 체력·속도는 프리팹 값으로 정한다 (네모 체력 10·속도 0.5, 세모는 체력 절반·속도 두 배).
 /// 콜라이더는 트리거라 블럭(조각)에 막히지 않고 통과한다.
 /// 행성 표면에 닿으면 알림(onReachPlanet)을 한 번 보내고, 처리(파괴·체력 감소)는 스포너가 한다.
 /// 블럭 공격(TakeDamage)으로 체력이 0이 되면 알림(onKilled)을 한 번 보내고, 파괴는 스포너가 한다.
@@ -11,9 +12,9 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody2D))]
 public class Enemy : MonoBehaviour
 {
-    [SerializeField] private int maxHealth = 20;
+    [SerializeField] private int maxHealth = 10;
     [Tooltip("초당 이동 거리(유닛)")]
-    [SerializeField] private float speed = 1f;
+    [SerializeField] private float speed = 0.5f;
     [Tooltip("맞았을 때 하얗게 번쩍이는 시간(초)")]
     [SerializeField] private float hitFlashTime = 0.08f;
 

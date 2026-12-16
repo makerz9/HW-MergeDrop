@@ -17,12 +17,14 @@ public static class MergeDropSceneBuilder
 
     private const string CirclePath = ArtDir + "/Circle.png";
     private const string SquarePath = ArtDir + "/Square.png";
+    private const string TrianglePath = ArtDir + "/Triangle.png";
     private const string OrbitRingPath = ArtDir + "/OrbitDashedRing.png";
     private const string DashedRingPath = ArtDir + "/DashedRing.png";
     private const string TierTablePath = DataDir + "/PieceTierTable.asset";
     private const string PhysicsMaterialPath = DataDir + "/Piece.physicsMaterial2D";
     private const string PiecePrefabPath = PrefabDir + "/Piece.prefab";
     private const string EnemyPrefabPath = PrefabDir + "/Enemy.prefab";
+    private const string TriangleEnemyPrefabPath = PrefabDir + "/EnemyTriangle.prefab";
 
     // 행성 레이아웃 (월드 단위, 행성 중심 = 원점)
     private const float PlanetRadius = 3.5f;
@@ -41,8 +43,14 @@ public static class MergeDropSceneBuilder
     private const int DashCount = 48;
     // 궤도 바깥으로 가장 큰 조각(반지름 1.78)이 보일 만큼의 여백
     private const float CameraMargin = 1f;
-    // 적: 네모 한 변 길이(유닛). 행성 표면에서 멈추는 거리 = 행성 반지름 + 한 변 절반
+    // 적: 네모 한 변(세모 밑변) 길이(유닛). 행성 표면에서 멈추는 거리 = 행성 반지름 + 한 변 절반
     private const float EnemySize = 0.6f;
+    // 네모 적 체력·속도(초당 유닛). 세모 적은 체력 절반, 속도 두 배
+    private const int EnemyHealth = 10;
+    private const float EnemySpeed = 0.5f;
+    // 한 마리마다 종류를 고르는 가중치: 네모 60%, 세모 40%
+    private const float SquareEnemyWeight = 60f;
+    private const float TriangleEnemyWeight = 40f;
     // 적 체력 바(월드 단위): 가로·세로 길이, 적 중심에서 바 중심까지 높이
     private const float HealthBarWidth = 0.7f;
     private const float HealthBarHeight = 0.08f;
@@ -72,7 +80,10 @@ public static class MergeDropSceneBuilder
         CreateTierTable();
         var material = CreatePhysicsMaterial();
         CreatePiecePrefab(circle, dashedRing, material);
-        CreateEnemyPrefab(square);
+        var triangle = CreateTriangleSprite(TrianglePath, 128);
+        CreateEnemyPrefab(EnemyPrefabPath, "Enemy", square, false, EnemyHealth, EnemySpeed, square);
+        CreateEnemyPrefab(TriangleEnemyPrefabPath, "EnemyTriangle", triangle, true,
+            Mathf.Max(1, EnemyHealth / 2), EnemySpeed * 2f, square);
         AssetDatabase.SaveAssets();
 
         BuildScene(square, circle, orbitRing);
@@ -119,6 +130,49 @@ public static class MergeDropSceneBuilder
         importer.spritePixelsPerUnit = size;
         importer.mipmapEnabled = false;
         importer.filterMode = circle ? FilterMode.Bilinear : FilterMode.Point;
+        importer.alphaIsTransparency = true;
+        importer.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+    }
+
+    /// <summary>
+    /// 위를 가리키는 흰색 정삼각형 PNG를 만들어 1 유닛 칸 Sprite로 가져온다 (밑변 1 유닛, 세로 가운데 정렬).
+    /// </summary>
+    private static Sprite CreateTriangleSprite(string path, int size)
+    {
+        if (!File.Exists(path))
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            var height = size * Mathf.Sqrt(3f) * 0.5f;
+            var bottom = (size - height) * 0.5f;
+            var top = bottom + height;
+            var half = size * 0.5f;
+            for (var y = 0; y < size; y++)
+            for (var x = 0; x < size; x++)
+            {
+                // 픽셀 중심 기준. 높이 비율만큼 좌우 폭이 줄어든다
+                var py = y + 0.5f;
+                var px = x + 0.5f;
+                var a = 0f;
+                if (py >= bottom && py <= top)
+                {
+                    var halfWidth = half * (top - py) / height;
+                    a = Mathf.Clamp01(halfWidth - Mathf.Abs(px - half) + 0.5f); // 빗변 1px 안티에일리어싱
+                }
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+            tex.Apply();
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(path);
+        }
+
+        var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.spritePixelsPerUnit = size;
+        importer.mipmapEnabled = false;
+        importer.filterMode = FilterMode.Bilinear;
         importer.alphaIsTransparency = true;
         importer.SaveAndReimport();
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
@@ -226,22 +280,41 @@ public static class MergeDropSceneBuilder
         Object.DestroyImmediate(go);
     }
 
-    /// <summary>네모 적 프리팹. 키네마틱 + 트리거 콜라이더라 블럭을 밀거나 막히지 않고 통과한다.</summary>
-    private static void CreateEnemyPrefab(Sprite square)
+    /// <summary>
+    /// 적 프리팹(네모·세모). 키네마틱 + 트리거 콜라이더라 블럭을 밀거나 막히지 않고 통과한다.
+    /// 모양 스프라이트는 1 유닛 칸 크기, 체력 바는 Square 스프라이트로 그린다.
+    /// </summary>
+    private static void CreateEnemyPrefab(string path, string name, Sprite shape, bool triangle,
+        int health, float speed, Sprite square)
     {
-        var go = new GameObject("Enemy");
+        var go = new GameObject(name);
         go.transform.localScale = new Vector3(EnemySize, EnemySize, 1f);
         var sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = square; // Square 스프라이트는 한 변 1 유닛
+        sr.sprite = shape;
         sr.color = EnemyColor;
         sr.sortingOrder = 5;
         var rb = go.AddComponent<Rigidbody2D>();
         rb.bodyType = RigidbodyType2D.Kinematic;
         rb.interpolation = RigidbodyInterpolation2D.Interpolate;
-        var col = go.AddComponent<BoxCollider2D>();
-        col.size = Vector2.one;
-        col.isTrigger = true;
-        go.AddComponent<Enemy>();
+        if (triangle)
+        {
+            // 위를 가리키는 정삼각형 (스프라이트와 같은 모양)
+            var h = Mathf.Sqrt(3f) * 0.5f;
+            var poly = go.AddComponent<PolygonCollider2D>();
+            poly.points = new[] { new Vector2(0f, h * 0.5f), new Vector2(-0.5f, -h * 0.5f), new Vector2(0.5f, -h * 0.5f) };
+            poly.isTrigger = true;
+        }
+        else
+        {
+            var col = go.AddComponent<BoxCollider2D>();
+            col.size = Vector2.one;
+            col.isTrigger = true;
+        }
+        var enemy = go.AddComponent<Enemy>();
+        var enemySo = new SerializedObject(enemy);
+        enemySo.FindProperty("maxHealth").intValue = health;
+        enemySo.FindProperty("speed").floatValue = speed;
+        enemySo.ApplyModifiedPropertiesWithoutUndo();
 
         // 체력 바: 적의 자식. 적 크기(EnemySize)로 스케일돼 있으니 월드 길이를 나눠서 넣는다
         var bar = new GameObject("HealthBar");
@@ -254,7 +327,7 @@ public static class MergeDropSceneBuilder
         var healthBar = go.AddComponent<EnemyHealthBar>();
         SetRefs(healthBar, ("front", front), ("trail", trail));
 
-        PrefabUtility.SaveAsPrefabAsset(go, EnemyPrefabPath);
+        PrefabUtility.SaveAsPrefabAsset(go, path);
         Object.DestroyImmediate(go);
     }
 
@@ -280,6 +353,7 @@ public static class MergeDropSceneBuilder
         var table = AssetDatabase.LoadAssetAtPath<PieceTierTable>(TierTablePath);
         var piecePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PiecePrefabPath).GetComponent<Piece>();
         var enemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath).GetComponent<Enemy>();
+        var triangleEnemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(TriangleEnemyPrefabPath).GetComponent<Enemy>();
 
         foreach (var name in new[] { "MergeDrop", "HUD" })
         {
@@ -370,13 +444,18 @@ public static class MergeDropSceneBuilder
         spinSo.FindProperty("game").objectReferenceValue = game;
         spinSo.ApplyModifiedPropertiesWithoutUndo();
 
-        // 적 스폰: 행성 중심 반경 10 밖, 화면 바깥 사방에서 1초에 2마리. 행성에 닿으면 파괴·체력 -1
+        // 적 스폰: 화면 바깥 사방에서 1초에 1마리, 종류는 네모 60% / 세모 40%. 행성에 닿으면 파괴·체력 -1
         SetRefs(spawner,
             ("game", game),
-            ("enemyPrefab", enemyPrefab),
             ("enemyRoot", enemies.transform),
             ("worldCamera", cam));
         var spawnerSo = new SerializedObject(spawner);
+        var types = spawnerSo.FindProperty("enemyTypes");
+        types.arraySize = 2;
+        types.GetArrayElementAtIndex(0).FindPropertyRelative("prefab").objectReferenceValue = enemyPrefab;
+        types.GetArrayElementAtIndex(0).FindPropertyRelative("weight").floatValue = SquareEnemyWeight;
+        types.GetArrayElementAtIndex(1).FindPropertyRelative("prefab").objectReferenceValue = triangleEnemyPrefab;
+        types.GetArrayElementAtIndex(1).FindPropertyRelative("weight").floatValue = TriangleEnemyWeight;
         spawnerSo.FindProperty("planetStopDistance").floatValue = PlanetRadius + EnemySize * 0.5f;
         spawnerSo.ApplyModifiedPropertiesWithoutUndo();
 

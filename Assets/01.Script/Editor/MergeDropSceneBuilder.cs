@@ -18,6 +18,19 @@ public static class MergeDropSceneBuilder
     private const string ArtDir = "Assets/02.Art";
     private const string DataDir = "Assets/03.Data";
     private const string PrefabDir = "Assets/04.Prefab";
+    private const string SoundDir = "Assets/05.Sound";
+
+    // 효과음 (#113): 종류, 파일 이름, 볼륨, 같은 소리 최소 간격(초).
+    // 발사·명중은 블럭 여러 개가 한꺼번에 내므로 볼륨을 낮추고 간격을 둔다
+    private static readonly (SoundManager.Kind kind, string file, float volume, float minInterval)[] Sounds =
+    {
+        (SoundManager.Kind.Drop, "falling-planetspawn.wav", 1f, 0f),
+        (SoundManager.Kind.Merge, "mergepop.wav", 1f, 0.03f),
+        (SoundManager.Kind.Fire, "attackfirebullet.wav", 0.5f, 0.06f),
+        (SoundManager.Kind.Hit, "attackhit.flac", 0.6f, 0.06f),
+        (SoundManager.Kind.EnemyDie, "enemydie.wav", 0.8f, 0.05f),
+        (SoundManager.Kind.PlanetHit, "hitplanet.ogg", 1f, 0.05f),
+    };
 
     private const string CirclePath = ArtDir + "/Circle.png";
     private const string SquarePath = ArtDir + "/Square.png";
@@ -616,6 +629,8 @@ public static class MergeDropSceneBuilder
         var game = gameGo.AddComponent<MergeGame>();
         var drop = gameGo.AddComponent<DropController>();
         var spawner = gameGo.AddComponent<EnemySpawner>();
+        var sound = gameGo.AddComponent<SoundManager>(); // AudioSource는 RequireComponent로 함께 붙는다
+        SetupSounds(sound);
 
         SetRefs(game,
             ("tierTable", table),
@@ -663,6 +678,27 @@ public static class MergeDropSceneBuilder
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
+    }
+
+    /// <summary>SoundManager에 Assets/05.Sound의 클립을 넣는다. 파일이 없으면 경고만 하고 비워 둔다.</summary>
+    private static void SetupSounds(SoundManager sound)
+    {
+        var so = new SerializedObject(sound);
+        var entries = so.FindProperty("entries");
+        entries.arraySize = Sounds.Length;
+        for (var i = 0; i < Sounds.Length; i++)
+        {
+            var (kind, file, volume, minInterval) = Sounds[i];
+            var path = SoundDir + "/" + file;
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+            if (clip == null) Debug.LogWarning("[MergeDrop] Sound not found: " + path);
+            var e = entries.GetArrayElementAtIndex(i);
+            e.FindPropertyRelative("kind").enumValueIndex = (int)kind;
+            e.FindPropertyRelative("clip").objectReferenceValue = clip;
+            e.FindPropertyRelative("volume").floatValue = volume;
+            e.FindPropertyRelative("minInterval").floatValue = minInterval;
+        }
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     /// <summary>배경 별: 작은 흰 점을 고정 씨앗으로 흩뿌린다 (단색 우주 + 별, 성운·그라데이션 없음).</summary>

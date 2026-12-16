@@ -128,6 +128,7 @@ public class EnemySpawner : MonoBehaviour
     private void OnEnemyReachedPlanet(Enemy enemy, Planet planet)
     {
         var hitPosition = enemy.Position;
+        SoundManager.Play(SoundManager.Kind.PlanetHit);
         enemies.Remove(enemy);
         ObjectPool.Release(enemy);
         if (game != null && !game.IsGameOver) game.DamagePlanet(planet, 1, hitPosition);
@@ -138,6 +139,7 @@ public class EnemySpawner : MonoBehaviour
     {
         enemies.Remove(enemy);
         ObjectPool.Release(enemy);
+        SoundManager.Play(SoundManager.Kind.EnemyDie);
         if (game != null && !game.IsGameOver) game.OnEnemyKilled();
     }
 

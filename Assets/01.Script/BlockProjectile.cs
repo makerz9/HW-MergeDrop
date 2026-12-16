@@ -129,6 +129,7 @@ public class BlockProjectile : MonoBehaviour
             if (hitEffect.SelfCount > 0)
                 MergeBurst.Spawn(sprite, target.Position - toTarget.normalized * target.Radius,
                     hitDistance, hitEffect.SelfCount, hitEffect.SelfDuration);
+            SoundManager.Play(SoundManager.Kind.Hit);
             target.TakeDamage(damage);
             ObjectPool.Release(this);
             return;

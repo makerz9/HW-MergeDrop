@@ -19,6 +19,68 @@
 - 자주 나는 소리(발사·명중)는 작게, 드문 소리(머지·처치·피격)는 크게 해서 중요한 소리가 묻히지 않게 한다
 - 파일은 `Assets/05.Sound`에 둔다
 
+## 사운드 매니저 (SoundManager)
+
+### 하는 일
+게임의 모든 효과음을 한 곳에서 재생한다. 씬의 `Game` 오브젝트에 하나 붙어 있고, 소리는 같이 붙은 `AudioSource`의 `PlayOneShot`으로 낸다.
+
+### 쓰는 법
+소리를 낼 곳에서 한 줄만 부른다. 참조 연결이나 `GetComponent`는 필요 없다.
+
+```csharp
+SoundManager.Play(SoundManager.Kind.Merge);
+```
+
+- `Play`는 `static` 함수라 클래스 이름으로 바로 부른다
+- SoundManager가 `Awake`에서 자기 자신을 `instance`에 저장하고, `Play`는 그 instance로 소리를 낸다
+- 부르는 쪽은 종류(`Kind`)만 넘긴다. 어떤 파일을 어떤 볼륨으로 낼지는 SoundManager가 정한다
+
+### 지금 연결된 곳
+
+| 종류 | 부르는 곳 | 순간 | 파일 | 볼륨 | 최소 간격(초) |
+| --- | --- | --- | --- | --- | --- |
+| `Drop` | `DropController` | 블럭을 떨어뜨릴 때 | `falling-planetspawn.wav` | 1 | 0 |
+| `Merge` | `MergeGame` | 블럭이 합쳐질 때 | `mergepop.wav` | 1 | 0.03 |
+| `Fire` | `BlockAttack` | 블럭이 쏠 때 | `attackfirebullet.wav` | 0.5 | 0.06 |
+| `Hit` | `BlockProjectile` | 투사체가 적에 맞을 때 | `attackhit.flac` | 0.6 | 0.06 |
+| `EnemyDie` | `EnemySpawner` | 적을 처치할 때 | `enemydie.wav` | 0.8 | 0.05 |
+| `PlanetHit` | `EnemySpawner` | 적이 행성에 닿을 때 | `hitplanet.ogg` | 1 | 0.05 |
+
+### 겹침 방지
+소리마다 최소 간격이 있다. 블럭 여러 개가 동시에 쏴도 간격 안의 같은 소리는 한 번만 난다. 간격은 슬로모션에도 같게 실제 시간(`Time.unscaledTime`)으로 잰다.
+
+### 값 바꾸기
+파일·볼륨·간격은 `MergeDropSceneBuilder`의 `Sounds` 표에서 바꾸고 Build Scene을 실행한다. 인스펙터에서 바꾼 값은 Build Scene을 다시 하면 덮어써진다.
+
+### 새 소리 넣는 법
+1. 파일을 `Assets/05.Sound`에 넣는다
+2. `SoundManager.Kind`에 이름을 추가한다 (예: `GameOver`)
+3. `MergeDropSceneBuilder`의 `Sounds` 표에 파일·볼륨·간격을 적는다
+4. 소리 낼 곳에서 `SoundManager.Play(SoundManager.Kind.GameOver);`를 부른다
+5. Build Scene을 실행한다
+
+### 왜 싱글톤으로 만들었나
+- 스태틱 클래스는 씬에 붙일 수 없어 `AudioSource`와 인스펙터의 클립을 쓸 수 없다
+- 이벤트는 소리 6개마다 이벤트와 구독·해제 코드가 생겨, 소리만 반응하는 지금은 과하다
+- 싱글톤은 씬에 붙어 인스펙터를 쓰고, 부르는 쪽은 한 줄이면 된다
+- SoundManager가 씬에 없거나 파일이 빠져도 에러 없이 소리만 안 난다
+
+고르는 기준: 그 순간에 소리만 반응하면 직접 호출, 소리·UI·연출 등 여러 개가 같이 반응하면 이벤트.
+
+### 이벤트로 바꿀 때 (예시)
+SoundManager는 그대로 하나이고 `Play`도 하나다. 이벤트는 `Play`를 부르는 또 다른 입구일 뿐이다.
+
+```csharp
+// MergeGame.cs: 방송만 한다 (SoundManager를 모름)
+public static event System.Action OnGameOver;
+OnGameOver?.Invoke();
+
+// SoundManager.cs: 방송을 듣고 자기 Play를 부른다
+void OnEnable()  => MergeGame.OnGameOver += HandleGameOver;
+void OnDisable() => MergeGame.OnGameOver -= HandleGameOver;
+void HandleGameOver() => Play(Kind.GameOver);
+```
+
 ## 아직 없는 소리 (예정)
 
 | 순간 | 톤 규칙 |

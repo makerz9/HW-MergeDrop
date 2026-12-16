@@ -14,6 +14,12 @@ public class GameHud : MonoBehaviour
     [SerializeField] private Text scoreText;
     [SerializeField] private Text planetHealthText;
 
+    [Header("Accent")]
+    [Tooltip("점수가 오를 때 잠깐 바뀌는 강조색 (아트 가이드 #FFE14D)")]
+    [SerializeField] private Color accentColor = new(1f, 0.882f, 0.302f, 1f);
+    [Tooltip("점수 강조색이 원래 글자색으로 돌아오는 시간(초)")]
+    [SerializeField] private float scoreAccentDuration = 0.4f;
+
     [Header("Result")]
     [Tooltip("결과 화면 배경. 검은색이 투명에서 resultDarkAlpha까지 짙어진다")]
     [SerializeField] private Image resultPanel;
@@ -42,10 +48,30 @@ public class GameHud : MonoBehaviour
     private Vector2 scoreHome;
     private Vector2 bestHome;
     private bool homesCaptured;
+    private int lastScore;
+    private float scoreAccentTimer;
+    private Color scoreBaseColor;
+
+    private void Awake()
+    {
+        if (scoreText != null) scoreBaseColor = scoreText.color;
+    }
 
     public void SetScore(int score)
     {
-        if (scoreText != null) scoreText.text = $"SCORE  {score}";
+        if (scoreText == null) return;
+        scoreText.text = $"SCORE  {score}";
+        // 점수가 오르면 강조색으로 바뀌었다가 원래 색으로 돌아온다 (재시작으로 줄면 바로 원래 색)
+        scoreAccentTimer = score > lastScore ? scoreAccentDuration : 0f;
+        lastScore = score;
+        ApplyScoreAccent();
+    }
+
+    private void ApplyScoreAccent()
+    {
+        if (scoreText == null) return;
+        var k = scoreAccentDuration > 0f ? Mathf.Clamp01(scoreAccentTimer / scoreAccentDuration) : 0f;
+        scoreText.color = Color.Lerp(scoreBaseColor, accentColor, k);
     }
 
     public void SetPlanetHealth(int health, int maxHealth)
@@ -98,6 +124,11 @@ public class GameHud : MonoBehaviour
     {
         // 시간 배율이 0이어도 움직이도록 실제 시간으로 진행한다
         var dt = Time.unscaledDeltaTime;
+        if (scoreAccentTimer > 0f)
+        {
+            scoreAccentTimer = Mathf.Max(0f, scoreAccentTimer - dt);
+            ApplyScoreAccent();
+        }
         if (darkening)
         {
             darkElapsed += dt;

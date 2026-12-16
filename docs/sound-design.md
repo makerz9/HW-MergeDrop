@@ -39,12 +39,12 @@ SoundManager.Play(SoundManager.Kind.Merge);
 
 | 종류 | 부르는 곳 | 순간 | 파일 | 볼륨 | 최소 간격(초) |
 | --- | --- | --- | --- | --- | --- |
-| `Drop` | `DropController` | 블럭을 떨어뜨릴 때 | `falling-planetspawn.wav` | 1 | 0 |
-| `Merge` | `MergeGame` | 블럭이 합쳐질 때 | `mergepop.wav` | 1 | 0.03 |
-| `Fire` | `BlockAttack` | 블럭이 쏠 때 | `attackfirebullet.wav` | 0.5 | 0.06 |
-| `Hit` | `BlockProjectile` | 투사체가 적에 맞을 때 | `attackhit.flac` | 0.6 | 0.06 |
-| `EnemyDie` | `EnemySpawner` | 적을 처치할 때 | `enemydie.wav` | 0.8 | 0.05 |
-| `PlanetHit` | `EnemySpawner` | 적이 행성에 닿을 때 | `hitplanet.ogg` | 1 | 0.05 |
+| `Drop` | `DropController` | 블럭을 떨어뜨릴 때 | `falling-planetspawn.wav` | 0.5 | 0 |
+| `Merge` | `MergeGame` | 블럭이 합쳐질 때 | `mergepop.wav` | 0.5 | 0.03 |
+| `Fire` | `BlockAttack` | 블럭이 쏠 때 | `attackfirebullet.wav` | 0.25 | 0.06 |
+| `Hit` | `BlockProjectile` | 투사체가 적에 맞을 때 | `attackhit.flac` | 0.3 | 0.06 |
+| `EnemyDie` | `EnemySpawner` | 적을 처치할 때 | `enemydie.wav` | 0.4 | 0.05 |
+| `PlanetHit` | `EnemySpawner` | 적이 행성에 닿을 때 | `hitplanet.ogg` | 0.5 | 0.05 |
 
 ### 겹침 방지
 소리마다 최소 간격이 있다. 블럭 여러 개가 동시에 쏴도 간격 안의 같은 소리는 한 번만 난다. 간격은 슬로모션에도 같게 실제 시간(`Time.unscaledTime`)으로 잰다.
@@ -90,10 +90,22 @@ void HandleGameOver() => Play(Kind.GameOver);
 | 버튼 | 아주 짧은 클릭 |
 | 머지 단계별 음높이 | 단계가 오를수록 음이 높아짐 |
 
-## BGM (예정)
+## BGM
+
+| 곡 | 파일 | 볼륨 | 재생 |
+| --- | --- | --- | --- |
+| Moonbeam | `Waterflame x F-777 - Moonbeam.mp3` | 0.6 | 씬 시작부터 반복 |
 
 - 느긋한 템포, 밝은 장조, 끊김 없이 반복 재생
-- 효과음을 가리지 않게 작게
+- 효과음을 가리지 않게 작게 (효과음 볼륨 0.25~0.5와 비슷하게)
+- R 재시작·게임오버에도 멈추지 않고 이어서 재생한다
+- 파일은 효과음과 같이 `Assets/05.Sound`에 둔다
+
+### 사운드 매니저에서 BGM 재생
+- SoundManager에 BGM 전용 `AudioSource`를 하나 더 둔다. 효과음은 기존 `AudioSource`의 `PlayOneShot`, BGM은 새 `AudioSource`의 `loop` 재생으로 나눠서 서로 끊지 않게 한다
+- 부르는 쪽 코드는 없다. SoundManager가 시작할 때 스스로 재생한다
+- BGM 볼륨에도 `masterVolume`을 곱한다
+- 클립·볼륨은 `MergeDropSceneBuilder`에서 효과음 `Sounds` 표처럼 연결하고 Build Scene을 실행한다
 
 ## 출처
 
@@ -105,3 +117,4 @@ void HandleGameOver() => Play(Kind.GameOver);
 | `attackhit.flac` | - | - |
 | `enemydie.wav` | - | - |
 | `hitplanet.ogg` | - | - |
+| `Waterflame x F-777 - Moonbeam.mp3` | Waterflame x F-777 | - |

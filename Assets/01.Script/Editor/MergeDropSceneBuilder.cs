@@ -24,13 +24,17 @@ public static class MergeDropSceneBuilder
     // 발사·명중은 블럭 여러 개가 한꺼번에 내므로 볼륨을 낮추고 간격을 둔다
     private static readonly (SoundManager.Kind kind, string file, float volume, float minInterval)[] Sounds =
     {
-        (SoundManager.Kind.Drop, "falling-planetspawn.wav", 1f, 0f),
-        (SoundManager.Kind.Merge, "mergepop.wav", 1f, 0.03f),
-        (SoundManager.Kind.Fire, "attackfirebullet.wav", 0.5f, 0.06f),
-        (SoundManager.Kind.Hit, "attackhit.flac", 0.6f, 0.06f),
-        (SoundManager.Kind.EnemyDie, "enemydie.wav", 0.8f, 0.05f),
-        (SoundManager.Kind.PlanetHit, "hitplanet.ogg", 1f, 0.05f),
+        (SoundManager.Kind.Drop, "falling-planetspawn.wav", 0.5f, 0f),
+        (SoundManager.Kind.Merge, "mergepop.wav", 0.5f, 0.03f),
+        (SoundManager.Kind.Fire, "attackfirebullet.wav", 0.25f, 0.06f),
+        (SoundManager.Kind.Hit, "attackhit.flac", 0.3f, 0.06f),
+        (SoundManager.Kind.EnemyDie, "enemydie.wav", 0.4f, 0.05f),
+        (SoundManager.Kind.PlanetHit, "hitplanet.ogg", 0.5f, 0.05f),
     };
+
+    // 배경음악: 씬 시작부터 반복 재생, 효과음보다 작게
+    private const string BgmFile = "Waterflame x F-777 - Moonbeam.mp3";
+    private const float BgmVolume = 0.6f;
 
     private const string CirclePath = ArtDir + "/Circle.png";
     private const string SquarePath = ArtDir + "/Square.png";
@@ -698,6 +702,12 @@ public static class MergeDropSceneBuilder
             e.FindPropertyRelative("volume").floatValue = volume;
             e.FindPropertyRelative("minInterval").floatValue = minInterval;
         }
+
+        var bgmPath = SoundDir + "/" + BgmFile;
+        var bgm = AssetDatabase.LoadAssetAtPath<AudioClip>(bgmPath);
+        if (bgm == null) Debug.LogWarning("[MergeDrop] BGM not found: " + bgmPath);
+        so.FindProperty("bgmClip").objectReferenceValue = bgm;
+        so.FindProperty("bgmVolume").floatValue = BgmVolume;
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 

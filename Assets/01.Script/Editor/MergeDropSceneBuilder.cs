@@ -32,6 +32,9 @@ public static class MergeDropSceneBuilder
     private const string SolidTrianglePath = ArtDir + "/Triangle.png";
     private const string NeonTrianglePath = ArtDir + "/NeonTriangle.png";
     private const string PlanetOutlinePath = ArtDir + "/PlanetOutline.png";
+    // 블럭 얼굴: face.png가 face_0~face_9로 잘려 있고, 기본 얼굴은 face_6
+    private const string FaceSheetPath = ArtDir + "/face.png";
+    private const string DefaultFaceName = "face_6";
     private const string TierTablePath = DataDir + "/PieceTierTable.asset";
     private const string VolumeProfilePath = DataDir + "/NeonVolumeProfile.asset";
     private const string PhysicsMaterialPath = DataDir + "/Piece.physicsMaterial2D";
@@ -136,7 +139,7 @@ public static class MergeDropSceneBuilder
         var material = CreatePhysicsMaterial();
         // 투사체·조각은 작아서 속 빈 네온 모양 대신 꽉 찬 같은 도형을 쓴다 (Bloom으로 빛남)
         var solidTriangle = AssetDatabase.LoadAssetAtPath<Sprite>(SolidTrianglePath);
-        CreatePiecePrefab(neonCircles, circle, dashedRing, material);
+        CreatePiecePrefab(neonCircles, circle, dashedRing, LoadDefaultFace(), material);
         CreateEnemyPrefab(EnemyPrefabPath, "Enemy", neonSquare, square, SquareEnemyColor, false, EnemyHealth, EnemySpeed, square);
         CreateEnemyPrefab(TriangleEnemyPrefabPath, "EnemyTriangle", neonTriangle, solidTriangle, TriangleEnemyColor, true,
             Mathf.Max(1, EnemyHealth / 2), EnemySpeed * 2f, square);
@@ -379,7 +382,17 @@ public static class MergeDropSceneBuilder
         return mat;
     }
 
-    private static void CreatePiecePrefab(Sprite[] neonCircles, Sprite effectSprite, Sprite dashedRing, PhysicsMaterial2D material)
+    /// <summary>얼굴 텍스처에서 기본 얼굴(face_6) 스프라이트를 찾는다. 텍스처나 그 이름이 없으면 null(얼굴 없음).</summary>
+    private static Sprite LoadDefaultFace()
+    {
+        var face = AssetDatabase.LoadAllAssetsAtPath(FaceSheetPath).OfType<Sprite>()
+            .FirstOrDefault(s => s.name == DefaultFaceName);
+        if (face == null) Debug.LogWarning($"[MergeDrop] {FaceSheetPath}에 {DefaultFaceName} 스프라이트가 없어 블럭 얼굴을 넣지 않습니다.");
+        return face;
+    }
+
+    private static void CreatePiecePrefab(Sprite[] neonCircles, Sprite effectSprite, Sprite dashedRing, Sprite faceSprite,
+        PhysicsMaterial2D material)
     {
         var go = new GameObject("Piece");
         var sr = go.AddComponent<SpriteRenderer>();
@@ -411,6 +424,16 @@ public static class MergeDropSceneBuilder
         rangeSr.sortingOrder = -9; // 궤도(-10) 위, 행성(-5)·블럭 뒤
         var attack = go.AddComponent<BlockAttack>();
         SetRefs(attack, ("rangeIndicator", rangeSr));
+
+        // 얼굴: 블럭의 자식. 크기·위치(적 바라보기)·그리는 순서는 BlockFace가 정한다
+        if (faceSprite != null)
+        {
+            var faceGo = new GameObject("Face");
+            faceGo.transform.SetParent(go.transform, false);
+            var faceSr = faceGo.AddComponent<SpriteRenderer>();
+            faceSr.sprite = faceSprite;
+            faceGo.AddComponent<BlockFace>();
+        }
 
         PrefabUtility.SaveAsPrefabAsset(go, PiecePrefabPath);
         Object.DestroyImmediate(go);

@@ -26,7 +26,7 @@ public static class MergeDropSceneBuilder
     {
         (SoundManager.Kind.Drop, "falling-planetspawn.wav", 1f, 0f),
         (SoundManager.Kind.Merge, "mergepop.wav", 1f, 0.03f),
-        (SoundManager.Kind.Fire, "firebullet.wav", 0.5f, 0.06f),
+        (SoundManager.Kind.Fire, "attackfirebullet.wav", 0.5f, 0.06f),
         (SoundManager.Kind.Hit, "attackhit.flac", 0.6f, 0.06f),
         (SoundManager.Kind.EnemyDie, "enemydie.wav", 0.8f, 0.05f),
         (SoundManager.Kind.PlanetHit, "hitplanet.ogg", 1f, 0.05f),

@@ -2,6 +2,8 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
 /// <summary>
@@ -27,6 +29,7 @@ public static class MergeDropSceneBuilder
     private const string NeonTrianglePath = ArtDir + "/NeonTriangle.png";
     private const string PlanetOutlinePath = ArtDir + "/PlanetOutline.png";
     private const string TierTablePath = DataDir + "/PieceTierTable.asset";
+    private const string VolumeProfilePath = DataDir + "/NeonVolumeProfile.asset";
     private const string PhysicsMaterialPath = DataDir + "/Piece.physicsMaterial2D";
     private const string PiecePrefabPath = PrefabDir + "/Piece.prefab";
     private const string EnemyPrefabPath = PrefabDir + "/Enemy.prefab";
@@ -71,6 +74,19 @@ public static class MergeDropSceneBuilder
     private const int PlanetOutlineTextureSize = 1024;
     private const float PlanetOutlineWorld = 0.048f;
 
+    // 배경 별: 흰 점(#FFFFFF 알파 30~60%). 씨앗을 고정해 Build Scene마다 같은 배치
+    private const int StarCount = 110;
+    private const int StarSeed = 20261216;
+    private static readonly Vector2 StarArea = new(20f, 9f); // 중심에서 가로·세로 반 폭(넓은 화면까지 덮음)
+    private static readonly Vector2 StarSizeRange = new(0.03f, 0.08f);
+    private static readonly Vector2 StarAlphaRange = new(0.3f, 0.6f);
+    // Bloom: 팔레트 원색(한 채널이 1)인 외곽선·투사체·이펙트만 기준을 넘게 하고,
+    // 속(알파 18%)·별(최대 60%)·배경은 넘지 않게 한다. UI(오버레이 캔버스)는 후처리 뒤에 그려져 번지지 않는다.
+    // 값은 에디터에서 직접 맞춰 본 결과(기준 0.7·세기 4·퍼짐 0.66)
+    private const float BloomThreshold = 0.7f;
+    private const float BloomIntensity = 4f;
+    private const float BloomScatter = 0.66f;
+
     // 팔레트 (docs/art-style.md 표에 있는 색만 쓴다)
     private static readonly Color BackgroundColor = Hex("#070A16");
     private static readonly Color PlanetColor = Hex("#141B33");
@@ -82,6 +98,8 @@ public static class MergeDropSceneBuilder
     private static readonly Color TriangleEnemyColor = Hex("#FF7A2E");
     private static readonly Color RangeColor = Hex("#E8F1FF", 0.2f);
     private static readonly Color GuideColor = Hex("#E8F1FF", 0.15f);
+    private static readonly Color UiTextColor = Hex("#E8F1FF");
+    private static readonly Color AccentColor = Hex("#FFE14D");
     private static readonly Color HealthBarBackColor = Hex("#000000", 0.6f);
     private static readonly Color HealthBarTrailColor = Hex("#FFE14D");
     private static readonly Color HealthBarFrontColor = Hex("#4DFF88");
@@ -448,11 +466,16 @@ public static class MergeDropSceneBuilder
         cam.transform.position = new Vector3(0f, 0f, -10f);
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = BackgroundColor;
+        // Bloom(Global Volume)이 보이도록 카메라 후처리를 켠다
+        cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
         // 게임종료 연출(원인 쪽 줌 + 2초 슬로모션). 카메라는 씬에 남아 있으므로 이미 있으면 그대로 쓴다
         if (!cam.TryGetComponent(out GameOverEffect gameOverEffect))
             gameOverEffect = cam.gameObject.AddComponent<GameOverEffect>();
 
         var root = new GameObject("MergeDrop");
+
+        CreateStars(root.transform, circle);
+        CreateBloomVolume(root.transform);
 
         // 행성: 화면 중앙의 원형 지형 (블럭이 쌓이는 바닥)
         var gravity = CreatePlanet(root.transform, circle, planetOutline);
@@ -545,6 +568,58 @@ public static class MergeDropSceneBuilder
         EditorSceneManager.SaveScene(scene);
     }
 
+    /// <summary>배경 별: 작은 흰 점을 고정 씨앗으로 흩뿌린다 (단색 우주 + 별, 성운·그라데이션 없음).</summary>
+    private static void CreateStars(Transform parent, Sprite circle)
+    {
+        var stars = new GameObject("Stars");
+        stars.transform.SetParent(parent);
+        var oldState = Random.state;
+        Random.InitState(StarSeed);
+        for (var i = 0; i < StarCount; i++)
+        {
+            var star = new GameObject("Star");
+            star.transform.SetParent(stars.transform);
+            star.transform.position = new Vector3(Random.Range(-StarArea.x, StarArea.x), Random.Range(-StarArea.y, StarArea.y), 0f);
+            var size = Random.Range(StarSizeRange.x, StarSizeRange.y);
+            star.transform.localScale = new Vector3(size, size, 1f);
+            var sr = star.AddComponent<SpriteRenderer>();
+            sr.sprite = circle;
+            sr.color = new Color(1f, 1f, 1f, Random.Range(StarAlphaRange.x, StarAlphaRange.y));
+            sr.sortingOrder = -20; // 모든 오브젝트 뒤
+        }
+        Random.state = oldState;
+    }
+
+    /// <summary>URP Global Volume 하나에 Bloom만 둔다. 프로필 에셋은 Assets/03.Data/NeonVolumeProfile.asset.</summary>
+    private static void CreateBloomVolume(Transform parent)
+    {
+        var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VolumeProfilePath);
+        if (profile == null)
+        {
+            profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, VolumeProfilePath);
+        }
+        if (!profile.TryGet(out Bloom bloom))
+        {
+            bloom = profile.Add<Bloom>(true);
+            bloom.name = "Bloom";
+            AssetDatabase.AddObjectToAsset(bloom, profile);
+        }
+        bloom.active = true;
+        bloom.threshold.Override(BloomThreshold);
+        bloom.intensity.Override(BloomIntensity);
+        bloom.scatter.Override(BloomScatter);
+        EditorUtility.SetDirty(bloom);
+        EditorUtility.SetDirty(profile);
+        AssetDatabase.SaveAssets();
+
+        var go = new GameObject("GlobalVolume");
+        go.transform.SetParent(parent);
+        var volume = go.AddComponent<Volume>();
+        volume.isGlobal = true;
+        volume.sharedProfile = profile;
+    }
+
     private static PlanetGravity CreatePlanet(Transform parent, Sprite circle, Sprite outline)
     {
         var go = new GameObject("Planet");
@@ -618,11 +693,14 @@ public static class MergeDropSceneBuilder
 
         var resultScore = CreateCenterText("ResultScore", panel.transform, font, 110, new Vector2(0f, 140f)); // 중앙보다 조금 위
         var resultBest = CreateCenterText("ResultBest", panel.transform, font, 64, new Vector2(0f, 10f));     // 지금 점수 아래
-        resultBest.color = new Color(1f, 0.85f, 0.2f); // 최고 점수는 노란색
+        resultBest.color = AccentColor; // 최고 점수는 강조색
         var restartHint = CreateCenterText("RestartHint", panel.transform, font, 40, new Vector2(0f, -300f));
         restartHint.text = "Press R to restart";
         panel.SetActive(false);
 
+        var hudSo = new SerializedObject(hud);
+        hudSo.FindProperty("accentColor").colorValue = AccentColor;
+        hudSo.ApplyModifiedPropertiesWithoutUndo();
         SetRefs(hud,
             ("scoreText", score),
             ("planetHealthText", planetHealth),
@@ -651,7 +729,8 @@ public static class MergeDropSceneBuilder
         text.font = font;
         text.fontSize = size;
         text.alignment = anchor;
-        text.color = Color.white;
+        text.color = UiTextColor;
+        text.fontStyle = FontStyle.Bold; // 굵은 산세리프 하나
         text.horizontalOverflow = HorizontalWrapMode.Overflow;
         text.verticalOverflow = VerticalWrapMode.Overflow;
         text.raycastTarget = false;

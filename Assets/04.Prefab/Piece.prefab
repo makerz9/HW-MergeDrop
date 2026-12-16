@@ -208,7 +208,7 @@ MonoBehaviour:
   - {fileID: 307920376999289829, guid: a6e86064778486a4f8a5727f59ad6ea1, type: 3}
   - {fileID: -2757775292092084590, guid: a6e86064778486a4f8a5727f59ad6ea1, type: 3}
   - {fileID: 742590901564025875, guid: a6e86064778486a4f8a5727f59ad6ea1, type: 3}
-  attackFrameTime: 0.2
+  attackAnimPortion: 0.5
 --- !u!1 &8306088563464378882
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -5,12 +6,15 @@ using UnityEngine;
 /// 적에 닿으면 데미지를 주고 사라지고, 목표가 먼저 죽거나 사라지면 그냥 사라진다.
 /// 맞으면 적 모양을 줄인 조각이 날아온 방향의 연장선 쪽으로 부채꼴로 튀고 (피격 이펙트),
 /// 투사체 자신도 머지처럼 사방으로 조각이 터지며 사라진다.
-/// 게임오버 중에는 제자리에 멈춘다 (재시작 때 적이 제거되면 함께 사라짐).
-/// 프리팹 없이 BlockAttack이 실행 중에 만든다.
+/// 게임오버 중에는 제자리에 멈추고, 재시작 때 모두 풀로 돌아간다.
+/// 프리팹 없이 실행 중에 만들고, 오브젝트 풀에서 꺼내 다시 쓴다 (사라질 때 풀로 돌려놓음).
 /// </summary>
 public class BlockProjectile : MonoBehaviour
 {
+    private static readonly List<BlockProjectile> active = new();
+
     private Enemy target;
+    private int targetId;
     private MergeGame game;
     private int damage;
     private float speed;
@@ -29,35 +33,57 @@ public class BlockProjectile : MonoBehaviour
         public float SelfDuration;
     }
 
-    /// <summary>쏜 블럭의 스프라이트를 본뜬 투사체를 만든다.</summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => active.Clear();
+
+    private void OnEnable() => active.Add(this);
+    private void OnDisable() => active.Remove(this);
+
+    /// <summary>날아가는 투사체를 모두 풀로 돌려놓는다 (재시작).</summary>
+    public static void ReleaseAll()
+    {
+        for (var i = active.Count - 1; i >= 0; i--) ObjectPool.Release(active[i]);
+    }
+
+    /// <summary>쏜 블럭의 스프라이트를 본뜬 투사체를 풀에서 꺼낸다. 위치·크기·모양·색·목표를 모두 새로 정한다.</summary>
     public static BlockProjectile Spawn(SpriteRenderer source, Vector2 position, float diameter,
         Enemy target, MergeGame game, int damage, float speed, HitEffect hitEffect)
     {
-        var go = new GameObject("Projectile");
-        go.transform.position = position;
-        go.transform.localScale = Vector3.one * diameter;
+        var p = ObjectPool.Get<BlockProjectile>(Create);
+        var t = p.transform;
+        t.SetPositionAndRotation(position, Quaternion.identity);
+        t.localScale = Vector3.one * diameter;
 
-        var sr = go.AddComponent<SpriteRenderer>();
+        var sr = p.sprite;
         sr.sprite = source.sprite;
         sr.color = source.color;
-        sr.sortingOrder = 20; // 블럭·적 위
 
-        var p = go.AddComponent<BlockProjectile>();
         p.target = target;
+        p.targetId = target != null ? target.SpawnId : 0;
         p.game = game;
         p.damage = damage;
         p.speed = speed;
         p.hitDistance = diameter * 0.5f;
         p.hitEffect = hitEffect;
+        return p;
+    }
+
+    private static BlockProjectile Create()
+    {
+        var go = new GameObject("Projectile");
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sortingOrder = 20; // 블럭·적 위
+        var p = go.AddComponent<BlockProjectile>();
         p.sprite = sr;
         return p;
     }
 
     private void Update()
     {
-        if (target == null || target.IsDead || !target.isActiveAndEnabled)
+        // 목표가 죽었거나 풀로 돌아갔거나, 같은 오브젝트가 새 적으로 다시 나왔으면 사라진다
+        if (target == null || target.IsDead || !target.isActiveAndEnabled || target.SpawnId != targetId)
         {
-            Destroy(gameObject);
+            ObjectPool.Release(this);
             return;
         }
         if (game != null && game.IsGameOver) return;
@@ -76,7 +102,7 @@ public class BlockProjectile : MonoBehaviour
                 MergeBurst.Spawn(sprite, target.Position - toTarget.normalized * target.Radius,
                     hitDistance, hitEffect.SelfCount, hitEffect.SelfDuration);
             target.TakeDamage(damage);
-            Destroy(gameObject);
+            ObjectPool.Release(this);
             return;
         }
         transform.position = pos + toTarget.normalized * step;

@@ -51,11 +51,12 @@ public class DropController : MonoBehaviour
     private Vector2 Center => game.Gravity != null ? game.Gravity.Center : Vector2.zero;
     private Vector2 HoldPosition => Center + holdDirection * orbitRadius;
 
-    /// <summary>재시작 시 호출: 든 조각과 미리보기를 새로 만든다.</summary>
+    /// <summary>재시작 시 호출: 든 조각과 미리보기를 풀로 돌려놓고 새로 꺼낸다.</summary>
     public void ResetDrop()
     {
-        if (held != null) Destroy(held.gameObject);
-        if (nextPreview != null) Destroy(nextPreview.gameObject);
+        // 든 조각은 MergeGame 목록에도 있어 이미 돌아갔을 수 있다 (두 번 돌려놓아도 무시됨)
+        if (held != null) ObjectPool.Release(held);
+        if (nextPreview != null) ObjectPool.Release(nextPreview);
         held = null;
         nextPreview = null;
         holdDirection = Vector2.up;
@@ -142,7 +143,7 @@ public class DropController : MonoBehaviour
 
     private void TakeNext()
     {
-        if (nextPreview != null) Destroy(nextPreview.gameObject);
+        if (nextPreview != null) ObjectPool.Release(nextPreview);
 
         held = game.SpawnPiece(nextTier, HoldPosition);
         held.Hold();
@@ -213,7 +214,7 @@ public class DropController : MonoBehaviour
     {
         if (nextPreviewAnchor == null) return null;
         // 미리보기는 게임 목록에 넣지 않는 표시용 조각 (owner 없음 → 머지 안 함)
-        var preview = Instantiate(game.PiecePrefab, nextPreviewAnchor.position, Quaternion.identity, nextPreviewAnchor);
+        var preview = ObjectPool.Get(game.PiecePrefab, nextPreviewAnchor.position, Quaternion.identity, nextPreviewAnchor);
         preview.name = $"NextPreview_T{tier}";
         preview.Setup(null, tier, game.TierTable);
         preview.Hold();

@@ -373,6 +373,9 @@ public static class MergeDropSceneBuilder
         cam.transform.position = new Vector3(0f, 0f, -10f);
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = BackgroundColor;
+        // 게임종료 연출(원인 쪽 줌 + 2초 슬로모션). 카메라는 씬에 남아 있으므로 이미 있으면 그대로 쓴다
+        if (!cam.TryGetComponent(out GameOverEffect gameOverEffect))
+            gameOverEffect = cam.gameObject.AddComponent<GameOverEffect>();
 
         var root = new GameObject("MergeDrop");
 
@@ -428,7 +431,8 @@ public static class MergeDropSceneBuilder
             ("dropOrbit", orbitSr),
             ("dropController", drop),
             ("hud", hud),
-            ("gravity", gravity));
+            ("gravity", gravity),
+            ("gameOverEffect", gameOverEffect));
 
         var so = new SerializedObject(drop);
         so.FindProperty("game").objectReferenceValue = game;
@@ -441,7 +445,6 @@ public static class MergeDropSceneBuilder
 
         var spinSo = new SerializedObject(orbitSpin);
         spinSo.FindProperty("degreesPerSecond").floatValue = OrbitSpinSpeed;
-        spinSo.FindProperty("game").objectReferenceValue = game;
         spinSo.ApplyModifiedPropertiesWithoutUndo();
 
         // 적 스폰: 화면 바깥 사방에서 1초에 1마리, 종류는 네모 60% / 세모 40%. 행성에 닿으면 파괴·체력 -1

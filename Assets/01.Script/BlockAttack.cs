@@ -111,7 +111,7 @@ public class BlockAttack : MonoBehaviour
             SelfDuration = projectileBurstDuration,
         };
         BlockProjectile.Spawn(sprite, origin, piece.Radius * 2f * projectileScale,
-            target, game, Damage, projectileSpeed, hitEffect);
+            target, Damage, projectileSpeed, hitEffect);
         cooldown = attackInterval;
     }
 

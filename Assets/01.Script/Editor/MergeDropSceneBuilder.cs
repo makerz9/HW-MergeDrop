@@ -432,7 +432,8 @@ public static class MergeDropSceneBuilder
             ("dropController", drop),
             ("hud", hud),
             ("gravity", gravity),
-            ("gameOverEffect", gameOverEffect));
+            ("gameOverEffect", gameOverEffect),
+            ("planetCracks", gravity.GetComponent<PlanetCracks>()));
 
         var so = new SerializedObject(drop);
         so.FindProperty("game").objectReferenceValue = game;
@@ -478,6 +479,8 @@ public static class MergeDropSceneBuilder
         sr.color = PlanetColor;
         sr.sortingOrder = -5;
         go.AddComponent<CircleCollider2D>().radius = 0.5f;
+        // 행성 체력이 줄면 금이 간다 (MergeGame이 체력 바뀔 때·재시작 때 부름)
+        go.AddComponent<PlanetCracks>();
         return go.AddComponent<PlanetGravity>();
     }
 

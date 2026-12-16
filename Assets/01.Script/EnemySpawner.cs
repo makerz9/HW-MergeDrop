@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
 /// 화면 바깥 사방에서 적을 일정 간격으로 만든다.
+/// 적 종류(네모·세모)는 한 마리마다 종류별 확률(가중치)로 고른다. 기본은 네모 60%, 세모 40%.
 /// 스폰 거리 = max(최소 반경, 카메라 화면 대각선 절반 + 여백) × 스폰 거리 배율(0.8).
 /// 배율 때문에 화면 모서리 근처에서는 적이 화면 안쪽에서 나타날 수 있다.
 /// 적이 행성에 닿으면 그 적을 없애고 행성 체력을 1 줄인다. 블럭 공격으로 체력이 0이 된 적도 없앤다.
@@ -10,9 +12,18 @@ using UnityEngine;
 /// </summary>
 public class EnemySpawner : MonoBehaviour
 {
+    /// <summary>적 종류 하나: 프리팹과 생성 가중치. 가중치 합에 대한 비율이 그 종류가 나올 확률.</summary>
+    [Serializable]
+    public class EnemyType
+    {
+        public Enemy prefab;
+        [Min(0f)] public float weight = 1f;
+    }
+
     [Header("References")]
     [SerializeField] private MergeGame game;
-    [SerializeField] private Enemy enemyPrefab;
+    [Tooltip("생성할 적 종류와 가중치 (네모 60, 세모 40이면 60% / 40%)")]
+    [SerializeField] private EnemyType[] enemyTypes = Array.Empty<EnemyType>();
     [SerializeField] private Transform enemyRoot;
     [SerializeField] private Camera worldCamera;
 
@@ -75,12 +86,34 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
+    /// <summary>가중치 비율대로 적 프리팹 하나를 고른다. 고를 게 없으면 null.</summary>
+    private Enemy PickEnemyPrefab()
+    {
+        var total = 0f;
+        foreach (var t in enemyTypes)
+            if (t != null && t.prefab != null && t.weight > 0f) total += t.weight;
+        if (total <= 0f) return null;
+
+        var roll = UnityEngine.Random.Range(0f, total);
+        Enemy last = null;
+        foreach (var t in enemyTypes)
+        {
+            if (t == null || t.prefab == null || t.weight <= 0f) continue;
+            last = t.prefab;
+            if (roll < t.weight) return t.prefab;
+            roll -= t.weight;
+        }
+        return last; // 부동소수 오차로 끝까지 온 경우
+    }
+
     private void Spawn()
     {
-        var angle = Random.Range(0f, Mathf.PI * 2f);
+        var prefab = PickEnemyPrefab();
+        if (prefab == null) return;
+        var angle = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
         var position = Center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * SpawnRadius;
-        var enemy = Instantiate(enemyPrefab, position, Quaternion.identity, enemyRoot);
-        enemy.name = "Enemy";
+        var enemy = Instantiate(prefab, position, Quaternion.identity, enemyRoot);
+        enemy.name = prefab.name;
         enemy.Setup(Center, planetStopDistance, OnEnemyReachedPlanet, OnEnemyKilled);
         enemies.Add(enemy);
     }

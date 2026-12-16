@@ -206,7 +206,7 @@ public static class MergeDropSceneBuilder
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         rb.interpolation = RigidbodyInterpolation2D.Interpolate;
         rb.gravityScale = 0f; // 아래 방향 기본 중력 끔: PlanetGravity가 행성 중심 쪽으로 당긴다
-        rb.angularDamping = 0.2f; // 표면을 따라 굴러가되 끝없이 돌지 않게
+        rb.angularDamping = 0.16f; // 표면을 따라 굴러가되 끝없이 돌지 않게. 0.2의 1/1.25라 회전이 약 25% 더 오래 간다(#65)
         var col = go.AddComponent<CircleCollider2D>();
         col.radius = 0.5f;
         col.sharedMaterial = material;

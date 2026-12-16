@@ -90,10 +90,22 @@ void HandleGameOver() => Play(Kind.GameOver);
 | 버튼 | 아주 짧은 클릭 |
 | 머지 단계별 음높이 | 단계가 오를수록 음이 높아짐 |
 
-## BGM (예정)
+## BGM
+
+| 곡 | 파일 | 볼륨 | 재생 |
+| --- | --- | --- | --- |
+| Moonbeam | `Waterflame x F-777 - Moonbeam.mp3` | 0.3 | 씬 시작부터 반복 |
 
 - 느긋한 템포, 밝은 장조, 끊김 없이 반복 재생
-- 효과음을 가리지 않게 작게
+- 효과음을 가리지 않게 작게 (효과음 볼륨 0.5~1보다 낮게)
+- R 재시작·게임오버에도 멈추지 않고 이어서 재생한다
+- 파일은 효과음과 같이 `Assets/05.Sound`에 둔다
+
+### 사운드 매니저에서 BGM 재생
+- SoundManager에 BGM 전용 `AudioSource`를 하나 더 둔다. 효과음은 기존 `AudioSource`의 `PlayOneShot`, BGM은 새 `AudioSource`의 `loop` 재생으로 나눠서 서로 끊지 않게 한다
+- 부르는 쪽 코드는 없다. SoundManager가 시작할 때 스스로 재생한다
+- BGM 볼륨에도 `masterVolume`을 곱한다
+- 클립·볼륨은 `MergeDropSceneBuilder`에서 효과음 `Sounds` 표처럼 연결하고 Build Scene을 실행한다
 
 ## 출처
 
@@ -105,3 +117,4 @@ void HandleGameOver() => Play(Kind.GameOver);
 | `attackhit.flac` | - | - |
 | `enemydie.wav` | - | - |
 | `hitplanet.ogg` | - | - |
+| `Waterflame x F-777 - Moonbeam.mp3` | Waterflame x F-777 | - |

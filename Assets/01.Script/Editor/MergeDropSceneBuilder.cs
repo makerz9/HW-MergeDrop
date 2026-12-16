@@ -513,28 +513,41 @@ public static class MergeDropSceneBuilder
         nextRt.sizeDelta = new Vector2(200f, 50f);
         next.text = "NEXT";
 
-        var panel = new GameObject("GameOverPanel", typeof(RectTransform), typeof(Image));
+        // 게임종료 결과 화면: 줌과 함께 2초 동안 어두워지고, 시간이 멈추면 점수·최고 점수(노란색)가 차례로 위에서 내려온다 (GameHud가 실제 시간으로 움직임)
+        var panel = new GameObject("ResultPanel", typeof(RectTransform), typeof(Image));
         panel.transform.SetParent(canvasGo.transform, false);
         var panelRt = (RectTransform)panel.transform;
         panelRt.anchorMin = Vector2.zero;
         panelRt.anchorMax = Vector2.one;
         panelRt.offsetMin = panelRt.offsetMax = Vector2.zero;
-        panel.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.65f);
+        var panelImage = panel.GetComponent<Image>();
+        panelImage.color = new Color(0f, 0f, 0f, 0f);
 
-        var over = CreateText("GameOverText", panel.transform, font, 72, TextAnchor.MiddleCenter);
-        var overRt = over.rectTransform;
-        overRt.anchorMin = Vector2.zero;
-        overRt.anchorMax = Vector2.one;
-        overRt.offsetMin = overRt.offsetMax = Vector2.zero;
-        over.text = "GAME OVER";
+        var resultScore = CreateCenterText("ResultScore", panel.transform, font, 110, new Vector2(0f, 140f)); // 중앙보다 조금 위
+        var resultBest = CreateCenterText("ResultBest", panel.transform, font, 64, new Vector2(0f, 10f));     // 지금 점수 아래
+        resultBest.color = new Color(1f, 0.85f, 0.2f); // 최고 점수는 노란색
+        var restartHint = CreateCenterText("RestartHint", panel.transform, font, 40, new Vector2(0f, -300f));
+        restartHint.text = "Press R to restart";
         panel.SetActive(false);
 
         SetRefs(hud,
             ("scoreText", score),
             ("planetHealthText", planetHealth),
-            ("gameOverPanel", panel),
-            ("gameOverText", over));
+            ("resultPanel", panelImage),
+            ("resultScoreText", resultScore),
+            ("resultBestText", resultBest),
+            ("restartHintText", restartHint));
         return hud;
+    }
+
+    private static Text CreateCenterText(string name, Transform parent, Font font, int size, Vector2 position)
+    {
+        var text = CreateText(name, parent, font, size, TextAnchor.MiddleCenter);
+        var rt = text.rectTransform;
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = position;
+        rt.sizeDelta = new Vector2(1200f, size * 1.5f);
+        return text;
     }
 
     private static Text CreateText(string name, Transform parent, Font font, int size, TextAnchor anchor)

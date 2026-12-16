@@ -19,6 +19,8 @@ public class MergeGame : MonoBehaviour
     [SerializeField] private PlanetGravity gravity;
     [Tooltip("게임종료 연출(원인 쪽 줌 + 슬로모션). 비우면 메인 카메라에서 찾거나 붙인다")]
     [SerializeField] private GameOverEffect gameOverEffect;
+    [Tooltip("행성 금 이펙트. 비우면 행성(gravity)에서 찾거나 붙인다")]
+    [SerializeField] private PlanetCracks planetCracks;
 
     [Header("Planet")]
     [Tooltip("행성 시작 체력. 적이 닿을 때마다 1 줄고 0이면 게임오버")]
@@ -73,6 +75,9 @@ public class MergeGame : MonoBehaviour
             if (!cam.TryGetComponent(out gameOverEffect))
                 gameOverEffect = cam.gameObject.AddComponent<GameOverEffect>();
         }
+
+        if (planetCracks == null && gravity != null && !gravity.TryGetComponent(out planetCracks))
+            planetCracks = gravity.gameObject.AddComponent<PlanetCracks>();
     }
 
     private void Start()
@@ -161,6 +166,8 @@ public class MergeGame : MonoBehaviour
         if (IsGameOver || amount <= 0) return;
         PlanetHealth = Mathf.Max(0, PlanetHealth - amount);
         hud.SetPlanetHealth(PlanetHealth, planetMaxHealth);
+        // 체력이 75%·50%·25%·5% 이하로 처음 떨어질 때마다 행성에 금이 하나씩 더 간다
+        if (planetCracks != null) planetCracks.OnHealthChanged(PlanetHealth, planetMaxHealth);
         if (PlanetHealth <= 0) GameOver(hitPosition);
     }
 
@@ -186,6 +193,7 @@ public class MergeGame : MonoBehaviour
         hud.HideResult();
         dropController.ResetDrop();
         if (gameOverEffect != null) gameOverEffect.ResetEffect();
+        if (planetCracks != null) planetCracks.ResetCracks();
     }
 
     private void UpdateGameOverCheck()

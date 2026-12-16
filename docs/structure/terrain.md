@@ -14,7 +14,7 @@
 
 - 씬은 `MergeDrop > Build Scene` 메뉴(`Editor/MergeDropSceneBuilder.cs`)로 만든다. 값을 바꿀 땐 빌더 상수를 고치고 씬을 다시 만든다.
 - 드롭 위치에서 행성 표면까지 희미한 가이드 선이 보인다.
-- 행성 체력이 줄면 행성에 금이 간다(기준은 [시스템](system.md) 참고).
+- 행성 체력이 줄면 행성에 금이 간다(기준은 [시스템](system.md) 참고, 모양은 아래 "행성 금").
 
 ## 드롭 궤도 모양
 
@@ -27,3 +27,21 @@
 | 색 | 연한 빨강 (1, 0.55, 0.55, 알파 0.45) | `MergeDropSceneBuilder.OrbitColor` |
 | 점선 | 72칸, 선 두께 약 0.06 유닛 (`OrbitDashedRing.png`) | `MergeDropSceneBuilder.OrbitDashCount` |
 | 회전 속도 | 초당 6도 (1분에 한 바퀴), 게임오버 때는 시간 배율을 따라 느려지다 멈춤 | `OrbitSpin.degreesPerSecond` |
+
+## 행성 금 (#75)
+
+- 행성 가장자리에서 중심 쪽으로 뻗는 어두운 지그재그 선. 중간에 짧은 잔금이 하나 갈라진다.
+- 금이 하나씩 쌓인다. 금끼리 겹치지 않게 대략 90도씩 떨어진 곳에 생기고, 판마다 위치가 달라진다.
+- 금이 갈 때: 금이 0.18초 동안 가장자리에서 안쪽으로 뻗어 나가고, 행성이 0.3초 동안 흔들리며 잠깐 밝아진다.
+- 재시작(R)하면 금이 모두 사라지고 깨끗한 행성으로 돌아온다.
+
+| 항목 | 값 | 코드 위치 |
+| --- | --- | --- |
+| 금 색 | 어두운 남색 (0.13, 0.14, 0.18) | `PlanetCracks.crackColor` |
+| 금 길이 | 행성 반지름 × 0.45~0.7 | `PlanetCracks.lengthRange` |
+| 꺾인 마디 | 5마디, 마디마다 최대 28도 | `PlanetCracks.segmentCount`, `zigzagAngle` |
+| 선 두께 | 가장자리 0.11 → 안쪽 0.035 유닛 | `PlanetCracks.thickness` |
+| 뻗는 시간 | 0.18초 | `PlanetCracks.growDuration` |
+| 흔들림 | 0.3초, 최대 0.08 유닛(점점 줄어듦), 밝기 +35% | `PlanetCracks.shakeDuration`, `shakeAmplitude`, `flashAmount` |
+
+- 구현: 행성(`Planet`)에 붙은 `PlanetCracks`. 금은 실행 중 만든 흰 사각형 조각을 이어 그려 에셋이 따로 없다. `MergeGame.DamagePlanet`이 체력이 바뀔 때 `OnHealthChanged`를, `Restart`가 `ResetCracks`를 부른다.

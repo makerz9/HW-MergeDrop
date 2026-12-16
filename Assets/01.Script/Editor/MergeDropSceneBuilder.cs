@@ -83,8 +83,8 @@ public static class MergeDropSceneBuilder
     // Bloom: 팔레트 원색(한 채널이 1)인 외곽선·투사체·이펙트만 기준을 넘게 하고,
     // 속(알파 18%)·별(최대 60%)·배경은 넘지 않게 한다. UI(오버레이 캔버스)는 후처리 뒤에 그려져 번지지 않는다
     private const float BloomThreshold = 0.8f;
-    private const float BloomIntensity = 1.5f;
-    private const float BloomScatter = 0.7f;
+    private const float BloomIntensity = 2.5f;
+    private const float BloomScatter = 0.75f;
 
     // 팔레트 (docs/art-style.md 표에 있는 색만 쓴다)
     private static readonly Color BackgroundColor = Hex("#070A16");

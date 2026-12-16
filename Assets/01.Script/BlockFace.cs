@@ -2,7 +2,8 @@ using UnityEngine;
 
 /// <summary>
 /// 운석 블럭(조각) 안의 얼굴. 블럭의 자식 SpriteRenderer에 붙는다.
-/// 블럭은 물리로 굴러도 얼굴은 늘 똑바로 서 있고, 가장 가까운 적 쪽으로 살짝 옮겨 가 그 적을 바라본다.
+/// 블럭은 물리로 굴러도 얼굴은 늘 거의 똑바로 서 있고, 가장 가까운 적 쪽으로 옮겨 가 그 적을 바라본다.
+/// 고개를 돌린 느낌이 나게 바라보는 방향으로 얼굴을 납작하게 줄이고, 좌우로 볼 땐 그쪽으로 살짝 기울인다.
 /// 적이 없으면 블럭 가운데로 돌아온다.
 /// 크기는 블럭 지름의 faceSize 배(얼굴 그림의 긴 변 기준), 그리는 순서는 자기 블럭과 같아
 /// 더 높은 단계 블럭에 가려진다(같은 순서 안에서는 z를 살짝 앞으로 당겨 자기 블럭 위에 그린다).
@@ -13,7 +14,11 @@ public class BlockFace : MonoBehaviour
     [Tooltip("얼굴 크기 = 블럭 지름 x 이 값 (얼굴 그림의 긴 변 기준)")]
     [SerializeField] private float faceSize = 0.6f;
     [Tooltip("적을 볼 때 얼굴이 가운데에서 옮겨 가는 거리 = 블럭 지름 x 이 값")]
-    [SerializeField] private float lookOffset = 0.15f;
+    [SerializeField] private float lookOffset = 0.25f;
+    [Tooltip("바라보는 방향으로 얼굴이 납작해지는 정도 (0.2면 그 방향 폭이 80%)")]
+    [SerializeField] private float lookSquash = 0.2f;
+    [Tooltip("좌우로 볼 때 그쪽으로 기울이는 최대 각도(도)")]
+    [SerializeField] private float lookTilt = 12f;
     [Tooltip("얼굴이 바라보는 방향을 따라가는 빠르기 (클수록 빨리 돌아봄)")]
     [SerializeField] private float lookSpeed = 8f;
 
@@ -23,6 +28,7 @@ public class BlockFace : MonoBehaviour
     private SpriteRenderer face;
     private SpriteRenderer body;
     private Vector2 look;
+    private float baseScale = 1f;
 
     private void Awake()
     {
@@ -44,7 +50,8 @@ public class BlockFace : MonoBehaviour
         if (face.sprite == null) return;
         var size = face.sprite.bounds.size;
         var longSide = Mathf.Max(size.x, size.y);
-        if (longSide > 0f) transform.localScale = Vector3.one * (faceSize / longSide);
+        if (longSide > 0f) baseScale = faceSize / longSide;
+        transform.localScale = Vector3.one * baseScale;
     }
 
     private void LateUpdate()
@@ -64,7 +71,12 @@ public class BlockFace : MonoBehaviour
 
         var offset = look * (piece.Radius * 2f * lookOffset);
         var z = piece.transform.position.z + FrontZ;
-        transform.SetPositionAndRotation(new Vector3(center.x + offset.x, center.y + offset.y, z), Quaternion.identity);
+        // 왼쪽을 보면 왼쪽으로(반시계) 기울인다
+        var rotation = Quaternion.Euler(0f, 0f, -look.x * lookTilt);
+        transform.SetPositionAndRotation(new Vector3(center.x + offset.x, center.y + offset.y, z), rotation);
+        // 블럭 스케일(지름)은 부모에서 오므로 로컬 스케일에서 방향별로 납작하게
+        transform.localScale = new Vector3(baseScale * (1f - lookSquash * Mathf.Abs(look.x)),
+            baseScale * (1f - lookSquash * Mathf.Abs(look.y)), 1f);
     }
 
     /// <summary>살아 있는 적 중 가장 가까운 적 (사정거리와 상관없이). 없으면 null.</summary>

@@ -268,6 +268,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 85b31da337486c142b0979e35810d568, type: 3}
   - {fileID: 21300000, guid: 4212cc4403cf1ea49946211d95573911, type: 3}
   - {fileID: 21300000, guid: 3628beecdcc833642a10a392f98ccc37, type: 3}
+  effectSprite: {fileID: 21300000, guid: f76ab137870f2634d8ead81d800bac38, type: 3}
 --- !u!114 &7655277347708361862
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -288,7 +289,7 @@ MonoBehaviour:
   projectileScale: 0.3
   fireBurstCount: 4
   fireBurstSpread: 60
-  fireBurstDuration: 0.25
+  fireBurstDuration: 0.3
   hitBurstCount: 5
   hitBurstSpread: 80
   hitBurstDuration: 0.3

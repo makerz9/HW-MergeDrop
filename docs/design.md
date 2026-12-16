@@ -8,6 +8,7 @@
   - [블럭](structure/block.md)
   - [적](structure/enemy.md)
   - [시스템](structure/system.md)
+- 아트 방향은 [아트 스타일 가이드](art-style.md)에 정리한다.
 
 ## 조작
 

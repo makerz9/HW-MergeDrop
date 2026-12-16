@@ -41,6 +41,10 @@ public class BlockAttack : MonoBehaviour
     [SerializeField] private float hitBurstSpread = 80f;
     [Tooltip("피격 조각이 사라지는 시간(초)")]
     [SerializeField] private float hitBurstDuration = 0.3f;
+    [Tooltip("맞을 때 투사체 자신이 사방으로 터지는 조각 수 (0이면 끔)")]
+    [SerializeField] private int projectileBurstCount = 6;
+    [Tooltip("투사체 조각이 사라지는 시간(초)")]
+    [SerializeField] private float projectileBurstDuration = 0.3f;
 
     private static readonly List<BlockAttack> All = new();
     private static int hoverFrame = -1;
@@ -95,6 +99,8 @@ public class BlockAttack : MonoBehaviour
             Count = hitBurstCount,
             Spread = hitBurstSpread,
             Duration = hitBurstDuration,
+            SelfCount = projectileBurstCount,
+            SelfDuration = projectileBurstDuration,
         };
         BlockProjectile.Spawn(sprite, origin, piece.Radius * 2f * projectileScale,
             target, game, Damage, projectileSpeed, hitEffect);

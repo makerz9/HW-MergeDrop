@@ -198,7 +198,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFace
   faceSize: 0.6
-  lookOffset: 0.15
+  lookOffset: 0.25
+  lookSquash: 0.2
+  lookTilt: 12
   lookSpeed: 8
 --- !u!1 &8306088563464378882
 GameObject:

@@ -94,10 +94,10 @@ void HandleGameOver() => Play(Kind.GameOver);
 
 | 곡 | 파일 | 볼륨 | 재생 |
 | --- | --- | --- | --- |
-| Moonbeam | `Waterflame x F-777 - Moonbeam.mp3` | 0.3 | 씬 시작부터 반복 |
+| Moonbeam | `Waterflame x F-777 - Moonbeam.mp3` | 0.6 | 씬 시작부터 반복 |
 
 - 느긋한 템포, 밝은 장조, 끊김 없이 반복 재생
-- 효과음을 가리지 않게 작게 (효과음 볼륨 0.25~0.5와 비슷하거나 낮게)
+- 효과음을 가리지 않게 작게 (효과음 볼륨 0.25~0.5와 비슷하게)
 - R 재시작·게임오버에도 멈추지 않고 이어서 재생한다
 - 파일은 효과음과 같이 `Assets/05.Sound`에 둔다
 

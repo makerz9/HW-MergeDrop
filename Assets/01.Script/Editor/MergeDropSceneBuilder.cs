@@ -34,7 +34,7 @@ public static class MergeDropSceneBuilder
 
     // 배경음악: 씬 시작부터 반복 재생, 효과음보다 작게
     private const string BgmFile = "Waterflame x F-777 - Moonbeam.mp3";
-    private const float BgmVolume = 0.3f;
+    private const float BgmVolume = 0.6f;
 
     private const string CirclePath = ArtDir + "/Circle.png";
     private const string SquarePath = ArtDir + "/Square.png";

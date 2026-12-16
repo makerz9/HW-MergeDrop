@@ -37,7 +37,7 @@ public class SoundManager : MonoBehaviour
     [Tooltip("씬 시작부터 반복 재생할 배경음악. 비어 있으면 재생하지 않는다")]
     [SerializeField] private AudioClip bgmClip;
     [Tooltip("배경음악 볼륨. 효과음을 가리지 않게 작게 (masterVolume이 함께 곱해진다)")]
-    [Range(0f, 1f)] [SerializeField] private float bgmVolume = 0.3f;
+    [Range(0f, 1f)] [SerializeField] private float bgmVolume = 0.6f;
 
     private static SoundManager instance;
     private AudioSource source;

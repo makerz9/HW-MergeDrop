@@ -10,6 +10,7 @@ using UnityEngine.InputSystem;
 /// 사정거리는 희미한 점선 원(rangeIndicator)으로 보여 준다. 평소엔 숨기고,
 /// 마우스를 올린 떨어진 블럭 하나(겹치면 마우스에 가장 가까운 블럭)만 표시한다.
 /// 공격하면 자기 모양을 작게 줄인 투사체(BlockProjectile)를 쏘고, 투사체가 적에 맞을 때 데미지가 들어간다.
+/// 쏠 때는 블럭 모양 조각이 공격 방향으로, 맞을 때는 적 모양 조각이 피격 방향으로 부채꼴로 튄다.
 /// </summary>
 [RequireComponent(typeof(Piece))]
 public class BlockAttack : MonoBehaviour
@@ -26,6 +27,24 @@ public class BlockAttack : MonoBehaviour
     [SerializeField] private float projectileSpeed = 10f;
     [Tooltip("투사체 지름 = 블럭 지름 x 이 값")]
     [SerializeField] private float projectileScale = 0.3f;
+
+    [Header("발사·피격 이펙트")]
+    [Tooltip("발사할 때 공격 방향으로 튀는 조각 수 (0이면 끔)")]
+    [SerializeField] private int fireBurstCount = 4;
+    [Tooltip("발사 조각이 퍼지는 부채꼴 각도(도)")]
+    [SerializeField] private float fireBurstSpread = 60f;
+    [Tooltip("발사 조각이 사라지는 시간(초)")]
+    [SerializeField] private float fireBurstDuration = 0.25f;
+    [Tooltip("적이 맞을 때 피격 방향으로 튀는 조각 수 (0이면 끔)")]
+    [SerializeField] private int hitBurstCount = 5;
+    [Tooltip("피격 조각이 퍼지는 부채꼴 각도(도)")]
+    [SerializeField] private float hitBurstSpread = 80f;
+    [Tooltip("피격 조각이 사라지는 시간(초)")]
+    [SerializeField] private float hitBurstDuration = 0.3f;
+    [Tooltip("맞을 때 투사체 자신이 사방으로 터지는 조각 수 (0이면 끔)")]
+    [SerializeField] private int projectileBurstCount = 6;
+    [Tooltip("투사체 조각이 사라지는 시간(초)")]
+    [SerializeField] private float projectileBurstDuration = 0.3f;
 
     private static readonly List<BlockAttack> All = new();
     private static int hoverFrame = -1;
@@ -66,8 +85,25 @@ public class BlockAttack : MonoBehaviour
         var target = FindNearestEnemy();
         if (target == null) return;
 
-        BlockProjectile.Spawn(sprite, transform.position, piece.Radius * 2f * projectileScale,
-            target, game, Damage, projectileSpeed);
+        var origin = (Vector2)transform.position;
+        var direction = (target.Position - origin).normalized;
+        if (fireBurstCount > 0)
+        {
+            // 블럭 가장자리(공격 방향 쪽)에서 튀어 나가게
+            MergeBurst.SpawnDirectional(sprite.sprite, sprite.color, origin + direction * piece.Radius,
+                piece.Radius, direction, fireBurstCount, fireBurstSpread, fireBurstDuration);
+        }
+
+        var hitEffect = new BlockProjectile.HitEffect
+        {
+            Count = hitBurstCount,
+            Spread = hitBurstSpread,
+            Duration = hitBurstDuration,
+            SelfCount = projectileBurstCount,
+            SelfDuration = projectileBurstDuration,
+        };
+        BlockProjectile.Spawn(sprite, origin, piece.Radius * 2f * projectileScale,
+            target, game, Damage, projectileSpeed, hitEffect);
         cooldown = attackInterval;
     }
 

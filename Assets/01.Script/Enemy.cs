@@ -37,6 +37,12 @@ public class Enemy : MonoBehaviour
     public float Speed => speed;
     public bool IsDead => Health <= 0;
     public Vector2 Position => body.position;
+    /// <summary>적 모양 스프라이트 (피격 이펙트 조각에 쓴다).</summary>
+    public Sprite Sprite => sprite != null ? sprite.sprite : null;
+    /// <summary>번쩍임과 상관없는 원래 색.</summary>
+    public Color BaseColor => baseColor;
+    /// <summary>월드 기준 반지름 (스프라이트 지름 1 유닛 x 스케일).</summary>
+    public float Radius => transform.lossyScale.x * 0.5f;
 
     private void Awake()
     {

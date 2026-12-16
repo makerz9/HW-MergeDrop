@@ -14,6 +14,8 @@ public class PieceTierTable : ScriptableObject
     {
         [Tooltip("월드 단위 반지름")] public float radius;
         public Color color;
+        [Tooltip("블럭 안쪽에 그리는 얇은 링 수 (0~2). 아트 가이드: 9·10단계 1개, 11단계 2개")]
+        [Range(0, 2)] public int innerRings;
     }
 
     [SerializeField] private Tier[] tiers;
@@ -31,22 +33,24 @@ public class PieceTierTable : ScriptableObject
 
     private void Reset()
     {
-        tiers = new[]
-        {
-            new Tier { radius = 0.30f, color = Hex("#F25C54") },
-            new Tier { radius = 0.42f, color = Hex("#F7A072") },
-            new Tier { radius = 0.55f, color = Hex("#F6D55C") },
-            new Tier { radius = 0.68f, color = Hex("#A7D676") },
-            new Tier { radius = 0.82f, color = Hex("#3CAEA3") },
-            new Tier { radius = 0.96f, color = Hex("#4F9DDE") },
-            new Tier { radius = 1.10f, color = Hex("#6C63D9") },
-            new Tier { radius = 1.25f, color = Hex("#B565D9") },
-            new Tier { radius = 1.40f, color = Hex("#E86AA6") },
-            new Tier { radius = 1.58f, color = Hex("#F2F2F2") },
-            new Tier { radius = 1.78f, color = Hex("#FFD23F") },
-        };
+        tiers = new Tier[DefaultColors.Length];
+        for (var i = 0; i < tiers.Length; i++)
+            tiers[i] = new Tier { radius = DefaultRadii[i], color = Hex(DefaultColors[i]), innerRings = DefaultInnerRings(i) };
         dropTierCount = 5;
     }
 
-    private static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.white;
+    /// <summary>docs/art-style.md 팔레트의 블럭 1~11단계 색.</summary>
+    public static readonly string[] DefaultColors =
+    {
+        "#FFE14D", "#B8FF4D", "#4DFF88", "#4DFFE1", "#4DC3FF",
+        "#4D7BFF", "#8A4DFF", "#D24DFF", "#FF4DD2",
+        "#FFFFFF", "#FFB84D",
+    };
+
+    private static readonly float[] DefaultRadii = { 0.30f, 0.42f, 0.55f, 0.68f, 0.82f, 0.96f, 1.10f, 1.25f, 1.40f, 1.58f, 1.78f };
+
+    /// <summary>아트 가이드의 안쪽 링 수: 9·10단계(인덱스 8·9) 1개, 11단계(인덱스 10) 2개.</summary>
+    public static int DefaultInnerRings(int tier) => tier >= 10 ? 2 : tier >= 8 ? 1 : 0;
+
+    public static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.white;
 }

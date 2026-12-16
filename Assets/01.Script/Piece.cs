@@ -20,6 +20,9 @@ public class Piece : MonoBehaviour
     /// <summary>이 조각이 속한 판. 다음 조각 미리보기는 null.</summary>
     public MergeGame Game => game;
 
+    [Tooltip("안쪽 링 수별 스프라이트 (0: 링 없음, 1: 링 하나, 2: 링 둘). 비어 있으면 기본 스프라이트 유지")]
+    [SerializeField] private Sprite[] ringSprites;
+
     private MergeGame game;
 
     private void Awake()
@@ -48,6 +51,11 @@ public class Piece : MonoBehaviour
         transform.localScale = Vector3.one * (data.radius * 2f);
         var sr = GetComponent<SpriteRenderer>();
         sr.color = data.color;
+        if (ringSprites != null && ringSprites.Length > 0)
+        {
+            var sprite = ringSprites[Mathf.Clamp(data.innerRings, 0, ringSprites.Length - 1)];
+            if (sprite != null) sr.sprite = sprite;
+        }
         sr.sortingOrder = tier;
     }
 

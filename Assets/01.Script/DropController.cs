@@ -30,9 +30,9 @@ public class DropController : MonoBehaviour
     [SerializeField] private float gaugeWidth = 0.12f;
     [Tooltip("게이지 최소 높이 (작은 블럭에서도 잘 보이게)")]
     [SerializeField] private float gaugeMinHeight = 0.8f;
-    [SerializeField] private Color gaugeBackColor = new Color(0f, 0f, 0f, 0.45f);
-    [SerializeField] private Color gaugeFullColor = new Color(1f, 1f, 1f, 0.95f);
-    [SerializeField] private Color gaugeEmptyColor = new Color(1f, 0.35f, 0.35f, 0.95f);
+    [SerializeField] private Color gaugeBackColor = new Color(0f, 0f, 0f, 0.6f);              // #000000 60%
+    [SerializeField] private Color gaugeFullColor = new Color(0.91f, 0.945f, 1f, 0.95f);      // #E8F1FF
+    [SerializeField] private Color gaugeEmptyColor = new Color(1f, 0.231f, 0.231f, 0.95f);    // #FF3B3B (위험)
 
     private Piece held;
     private Piece nextPreview;

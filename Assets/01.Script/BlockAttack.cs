@@ -129,6 +129,7 @@ public class BlockAttack : MonoBehaviour
         };
         BlockProjectile.Spawn(sprite, piece.EffectColor, piece.EffectSprite, origin, piece.Radius * 2f * projectileScale,
             target, Damage, projectileSpeed, hitEffect);
+        SoundManager.Play(SoundManager.Kind.Fire);
         cooldown = attackInterval;
         FireCount++;
     }

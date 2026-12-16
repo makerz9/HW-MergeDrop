@@ -135,6 +135,7 @@ public class MergeGame : MonoBehaviour
 
         // 합쳐지는 두 블럭 모양을 작게 줄인 조각들이 합친 자리에서 사방으로 터진다
         MergeBurst.Spawn(a.EffectSprite, a.EffectColor, mid, a.Radius, mergeBurstCount, mergeBurstDuration);
+        SoundManager.Play(SoundManager.Kind.Merge);
 
         var planet = a.Planet;
         RemovePiece(a);

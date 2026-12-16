@@ -111,6 +111,7 @@ public class DropController : MonoBehaviour
     {
         if (held == null || game.IsGameOver) return false;
         held.Drop();
+        SoundManager.Play(SoundManager.Kind.Drop);
         held = null;
         cooldownTimer = dropCooldown;
         if (dropGuide != null) dropGuide.enabled = false;

@@ -6,6 +6,7 @@ using UnityEngine;
 /// 적에 닿으면 데미지를 주고 사라지고, 목표가 먼저 죽거나 사라지면 그냥 사라진다.
 /// 맞으면 적 모양을 줄인 조각이 날아온 방향의 연장선 쪽으로 부채꼴로 튀고 (피격 이펙트),
 /// 투사체 자신도 머지처럼 사방으로 조각이 터지며 사라진다.
+/// 뒤에는 자기 색 트레일이 남는다. 꼬리로 갈수록 가늘고 투명해지고, 풀에서 다시 꺼낼 때 이전 궤적은 지운다.
 /// 게임오버 때는 게임종료 연출의 시간 배율(1→0)에 따라 느려지다 멈추고, 재시작 때 모두 풀로 돌아간다.
 /// 프리팹 없이 실행 중에 만들고, 오브젝트 풀에서 꺼내 다시 쓴다 (사라질 때 풀로 돌려놓음).
 /// </summary>
@@ -20,6 +21,14 @@ public class BlockProjectile : MonoBehaviour
     private float hitDistance;
     private HitEffect hitEffect;
     private SpriteRenderer sprite;
+    private TrailRenderer trail;
+
+    /// <summary>트레일 길이(초). 이 시간 동안 지나온 자리가 남는다.</summary>
+    private const float TrailTime = 0.15f;
+    /// <summary>트레일 머리 쪽 불투명도. 꼬리는 0.</summary>
+    private const float TrailStartAlpha = 0.6f;
+    /// <summary>트레일 머리 굵기 (투사체 지름 대비)</summary>
+    private const float TrailWidthScale = 0.8f;
 
     /// <summary>피격 이펙트 설정. 쏘는 블럭(BlockAttack)이 정해 넘긴다.</summary>
     public struct HitEffect
@@ -57,6 +66,18 @@ public class BlockProjectile : MonoBehaviour
         sr.sprite = source.sprite;
         sr.color = source.color;
 
+        // 트레일: 쏜 블럭 색으로, 꼬리 쪽은 투명하게. 풀에서 다시 꺼냈으면 이전 궤적을 지운다
+        var tr = p.trail;
+        if (tr.sharedMaterial != source.sharedMaterial) tr.sharedMaterial = source.sharedMaterial;
+        tr.widthMultiplier = diameter * TrailWidthScale;
+        var head = source.color;
+        head.a *= TrailStartAlpha;
+        var tail = source.color;
+        tail.a = 0f;
+        tr.startColor = head;
+        tr.endColor = tail;
+        tr.Clear();
+
         p.target = target;
         p.targetId = target != null ? target.SpawnId : 0;
         p.damage = damage;
@@ -71,8 +92,17 @@ public class BlockProjectile : MonoBehaviour
         var go = new GameObject("Projectile");
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sortingOrder = 20; // 블럭·적 위
+        var tr = go.AddComponent<TrailRenderer>();
+        tr.time = TrailTime;
+        tr.minVertexDistance = 0.05f;
+        tr.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f); // 꼬리로 갈수록 가늘게
+        tr.numCapVertices = 2;
+        tr.sortingOrder = 19; // 투사체(20) 바로 아래
+        tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        tr.receiveShadows = false;
         var p = go.AddComponent<BlockProjectile>();
         p.sprite = sr;
+        p.trail = tr;
         return p;
     }
 

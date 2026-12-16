@@ -81,10 +81,11 @@ public static class MergeDropSceneBuilder
     private static readonly Vector2 StarSizeRange = new(0.03f, 0.08f);
     private static readonly Vector2 StarAlphaRange = new(0.3f, 0.6f);
     // Bloom: 팔레트 원색(한 채널이 1)인 외곽선·투사체·이펙트만 기준을 넘게 하고,
-    // 속(알파 18%)·별(최대 60%)·배경은 넘지 않게 한다. UI(오버레이 캔버스)는 후처리 뒤에 그려져 번지지 않는다
-    private const float BloomThreshold = 0.8f;
-    private const float BloomIntensity = 2.5f;
-    private const float BloomScatter = 0.75f;
+    // 속(알파 18%)·별(최대 60%)·배경은 넘지 않게 한다. UI(오버레이 캔버스)는 후처리 뒤에 그려져 번지지 않는다.
+    // 값은 에디터에서 직접 맞춰 본 결과(기준 0.7·세기 4·퍼짐 0.66)
+    private const float BloomThreshold = 0.7f;
+    private const float BloomIntensity = 4f;
+    private const float BloomScatter = 0.66f;
 
     // 팔레트 (docs/art-style.md 표에 있는 색만 쓴다)
     private static readonly Color BackgroundColor = Hex("#070A16");

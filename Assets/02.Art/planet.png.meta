@@ -148,10 +148,10 @@ TextureImporter:
       name: planet_0
       rect:
         serializedVersion: 2
-        x: 22
-        y: 343
-        width: 280
-        height: 274
+        x: 0
+        y: 324
+        width: 302
+        height: 298
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -170,54 +170,10 @@ TextureImporter:
       name: planet_1
       rect:
         serializedVersion: 2
-        x: 348
-        y: 345
-        width: 276
-        height: 272
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 3149ca97f4e93ca60800000000000000
-      internalID: 7693166652659897363
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: planet_2
-      rect:
-        serializedVersion: 2
-        x: 668
-        y: 341
+        x: 337
+        y: 338
         width: 284
-        height: 275
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 307b8ada68667b890800000000000000
-      internalID: -7442367130581289213
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: planet_3
-      rect:
-        serializedVersion: 2
-        x: 955
-        y: 344
-        width: 333
-        height: 272
+        height: 284
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -233,13 +189,13 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: planet_4
+      name: planet_2
       rect:
         serializedVersion: 2
-        x: 1289
-        y: 339
-        width: 289
-        height: 274
+        x: 658
+        y: 338
+        width: 283
+        height: 283
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -255,13 +211,13 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: planet_6
+      name: planet_4
       rect:
         serializedVersion: 2
-        x: 33
-        y: 34
-        width: 250
-        height: 247
+        x: 1297
+        y: 338
+        width: 284
+        height: 284
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -277,13 +233,13 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: planet_7
+      name: planet_5
       rect:
         serializedVersion: 2
-        x: 344
-        y: 26
-        width: 285
-        height: 262
+        x: 4
+        y: 7
+        width: 296
+        height: 294
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -299,13 +255,13 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: planet_8
+      name: planet_6
       rect:
         serializedVersion: 2
-        x: 677
-        y: 26
-        width: 275
-        height: 268
+        x: 338
+        y: 18
+        width: 284
+        height: 284
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -321,13 +277,13 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: planet_9
+      name: planet_7
       rect:
         serializedVersion: 2
-        x: 959
-        y: 33
-        width: 331
-        height: 250
+        x: 655
+        y: 19
+        width: 285
+        height: 283
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -343,13 +299,13 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: planet_10
+      name: planet_8
       rect:
         serializedVersion: 2
-        x: 1309
-        y: 30
-        width: 261
-        height: 257
+        x: 979
+        y: 14
+        width: 283
+        height: 294
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -360,6 +316,50 @@ TextureImporter:
       bones: []
       spriteID: 86af24ce1c3162349b6a23d8be32a941
       internalID: -1659804233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: planet_3
+      rect:
+        serializedVersion: 2
+        x: 978
+        y: 325
+        width: 284
+        height: 294
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aafc1ec2db9861d44a5a2be87f8f8cd7
+      internalID: 2138547855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: planet_9
+      rect:
+        serializedVersion: 2
+        x: 1297
+        y: 19
+        width: 283
+        height: 283
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7697e97b3c86b7468b6472aebb566a1
+      internalID: -1162034380
       vertices: []
       indices: 
       edges: []
@@ -383,16 +383,15 @@ TextureImporter:
         value: False
     nameFileIdTable:
       planet_0: -372395067520658631
-      planet_1: 7693166652659897363
-      planet_10: -1659804233
-      planet_2: -7442367130581289213
-      planet_3: -105256310
-      planet_4: 1478415536
-      planet_5: 2138547855
-      planet_6: 1736221337
-      planet_7: -1565174420
-      planet_8: -1790895593
-      planet_9: 658488717
+      planet_1: -105256310
+      planet_2: 1478415536
+      planet_3: 2138547855
+      planet_4: 1736221337
+      planet_5: -1565174420
+      planet_6: -1790895593
+      planet_7: 658488717
+      planet_8: -1659804233
+      planet_9: -1162034380
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

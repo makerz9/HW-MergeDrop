@@ -5,8 +5,8 @@ using UnityEngine;
 /// 블럭은 물리로 굴러도 얼굴은 늘 거의 똑바로 서 있고, 가장 가까운 적 쪽으로 옮겨 가 그 적을 바라본다.
 /// 고개를 돌린 느낌이 나게 바라보는 방향으로 얼굴을 납작하게 줄이고, 좌우로 볼 땐 그쪽으로 살짝 기울인다.
 /// 적이 없으면 블럭 가운데로 돌아온다.
-/// 블럭이 공격 중(BlockAttack.IsAttacking)이면 attackFrames를 차례로 반복해 보여 주고(쏠 때마다 첫 프레임부터),
-/// 공격 중이 아니면 기본 얼굴(처음 넣어 둔 스프라이트, face_6)로 돌아온다.
+/// 블럭이 쏠 때마다 attackFrames를 처음부터 한 번 차례로 보여 주고, 끝나면 기본 얼굴(처음 넣어 둔 스프라이트, face_6)로 돌아온다.
+/// 애니메이션 길이 = 공격 간격 x attackAnimPortion 이라 공격이 빨라지면 애니메이션도 빨라진다.
 /// 크기는 블럭 지름의 faceSize 배(얼굴 그림의 긴 변 기준), 그리는 순서는 자기 블럭과 같아
 /// 더 높은 단계 블럭에 가려진다(같은 순서 안에서는 z를 살짝 앞으로 당겨 자기 블럭 위에 그린다).
 /// </summary>
@@ -27,8 +27,9 @@ public class BlockFace : MonoBehaviour
     [Header("공격 표정")]
     [Tooltip("공격 중에 차례로 보여 줄 얼굴 프레임 (face_5, face_1, face_2, face_3, face_4)")]
     [SerializeField] private Sprite[] attackFrames;
-    [Tooltip("공격 표정 한 프레임 시간(초). 0.2 x 5프레임 = 1초 = 공격 간격")]
-    [SerializeField] private float attackFrameTime = 0.2f;
+    [Tooltip("공격 애니메이션 길이 = 공격 간격 x 이 값. 0.5면 간격 1초일 때 0.5초(프레임당 0.1초), 나머지는 기본 얼굴")]
+    [Range(0.05f, 1f)]
+    [SerializeField] private float attackAnimPortion = 0.5f;
 
     private const float FrontZ = -0.01f;
 
@@ -59,7 +60,7 @@ public class BlockFace : MonoBehaviour
     {
         // 풀에서 다시 꺼낸 블럭: 얼굴을 가운데로, 기본 표정으로
         look = Vector2.zero;
-        attackTime = 0f;
+        attackTime = float.MaxValue; // 쏘기 전엔 애니메이션 끝난 상태
         if (attack != null) seenFireCount = attack.FireCount;
         if (defaultFace != null) face.sprite = defaultFace;
     }
@@ -100,7 +101,7 @@ public class BlockFace : MonoBehaviour
             baseScale * (1f - lookSquash * Mathf.Abs(look.y)), 1f);
     }
 
-    /// <summary>공격 중이면 공격 프레임을 반복(쏠 때마다 처음부터), 아니면 기본 얼굴.</summary>
+    /// <summary>쏠 때마다 공격 프레임을 한 번 차례로 보여 주고, 끝나면(또는 공격할 수 없는 상태면) 기본 얼굴.</summary>
     private void UpdateExpression()
     {
         if (attack == null || attackFrames == null || attackFrames.Length == 0) return;
@@ -111,13 +112,14 @@ public class BlockFace : MonoBehaviour
             attackTime = 0f;
         }
 
-        if (!attack.IsAttacking)
+        var duration = attack.AttackInterval * attackAnimPortion;
+        if (!attack.CanAttack || duration <= 0f || attackTime >= duration)
         {
             face.sprite = defaultFace;
             return;
         }
 
-        var frame = attackFrameTime > 0f ? (int)(attackTime / attackFrameTime) % attackFrames.Length : 0;
+        var frame = Mathf.Min((int)(attackTime / duration * attackFrames.Length), attackFrames.Length - 1);
         attackTime += Time.deltaTime;
         if (attackFrames[frame] != null) face.sprite = attackFrames[frame];
     }

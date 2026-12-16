@@ -25,6 +25,8 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private float offscreenMargin = 1f;
     [Tooltip("스폰 거리 배율. 1이면 화면 바깥, 0.8이면 그 거리의 80%")]
     [SerializeField] private float spawnDistanceScale = 0.8f;
+    [Tooltip("배율을 곱한 스폰 거리에 더할 값(유닛)")]
+    [SerializeField] private float spawnRadiusBonus = 1f;
     [Tooltip("적이 행성에 닿았다고 볼 행성 중심과의 거리 (행성 반지름 + 적 크기 절반)")]
     [SerializeField] private float planetStopDistance = 3.8f;
 
@@ -56,7 +58,7 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
-    /// <summary>스폰 반경: (반경 10과 화면 네 모서리 바깥 중 먼 쪽) × 스폰 거리 배율.</summary>
+    /// <summary>스폰 반경: (반경 10과 화면 네 모서리 바깥 중 먼 쪽) × 스폰 거리 배율 + 추가 거리.</summary>
     public float SpawnRadius
     {
         get
@@ -69,7 +71,7 @@ public class EnemySpawner : MonoBehaviour
                 var camOffset = ((Vector2)worldCamera.transform.position - Center).magnitude;
                 radius = Mathf.Max(radius, Mathf.Sqrt(halfW * halfW + halfH * halfH) + camOffset + offscreenMargin);
             }
-            return radius * spawnDistanceScale;
+            return radius * spawnDistanceScale + spawnRadiusBonus;
         }
     }
 

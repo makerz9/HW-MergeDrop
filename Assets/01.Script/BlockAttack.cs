@@ -98,7 +98,7 @@ public class BlockAttack : MonoBehaviour
         if (fireBurstCount > 0)
         {
             // 블럭 가장자리(공격 방향 쪽)에서 튀어 나가게
-            MergeBurst.SpawnDirectional(piece.EffectSprite, sprite.color, origin + direction * piece.Radius,
+            MergeBurst.SpawnDirectional(piece.EffectSprite, piece.EffectColor, origin + direction * piece.Radius,
                 piece.Radius, direction, fireBurstCount, fireBurstSpread, fireBurstDuration);
         }
 
@@ -110,7 +110,7 @@ public class BlockAttack : MonoBehaviour
             SelfCount = projectileBurstCount,
             SelfDuration = projectileBurstDuration,
         };
-        BlockProjectile.Spawn(sprite, piece.EffectSprite, origin, piece.Radius * 2f * projectileScale,
+        BlockProjectile.Spawn(sprite, piece.EffectColor, piece.EffectSprite, origin, piece.Radius * 2f * projectileScale,
             target, Damage, projectileSpeed, hitEffect);
         cooldown = attackInterval;
     }

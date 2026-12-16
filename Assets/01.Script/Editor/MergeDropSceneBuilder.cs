@@ -1,4 +1,6 @@
 using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -326,8 +328,41 @@ public static class MergeDropSceneBuilder
             tier.FindPropertyRelative("color").colorValue = PieceTierTable.Hex(PieceTierTable.DefaultColors[i]);
             tier.FindPropertyRelative("innerRings").intValue = PieceTierTable.DefaultInnerRings(i);
         }
+
+        // 단계 그림(행성 이미지): 이름 끝 번호 순서대로 1단계부터 하나씩. 그림이 없는 단계(11단계)는 네온 링 그대로
+        var tierSprites = LoadTierSprites();
+        for (var i = 0; i < tiers.arraySize; i++)
+            tiers.GetArrayElementAtIndex(i).FindPropertyRelative("sprite").objectReferenceValue =
+                i < tierSprites.Length ? tierSprites[i] : null;
         so.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(table);
+    }
+
+    /// <summary>
+    /// 단계 그림 텍스처의 잘린 스프라이트를 이름 끝 번호 순으로 읽는다 (번호가 건너뛰어도 순서만 본다).
+    /// 그림 크기를 블럭 크기에 맞춰 늘려 그리므로(SpriteRenderer Sliced) 메시를 Full Rect로 가져온다.
+    /// 텍스처가 없으면 빈 배열.
+    /// </summary>
+    private static Sprite[] LoadTierSprites()
+    {
+        var path = PieceTierTable.TierSpriteSheetPath;
+        if (AssetImporter.GetAtPath(path) is not TextureImporter importer) return new Sprite[0];
+        var settings = new TextureImporterSettings();
+        importer.ReadTextureSettings(settings);
+        if (settings.spriteMeshType != SpriteMeshType.FullRect)
+        {
+            settings.spriteMeshType = SpriteMeshType.FullRect;
+            importer.SetTextureSettings(settings);
+            importer.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>()
+            .OrderBy(s => TrailingNumber(s.name)).ThenBy(s => s.name).ToArray();
+    }
+
+    private static int TrailingNumber(string name)
+    {
+        var m = Regex.Match(name, @"(\d+)$");
+        return m.Success ? int.Parse(m.Groups[1].Value) : int.MaxValue;
     }
 
     private static PhysicsMaterial2D CreatePhysicsMaterial()

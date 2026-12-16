@@ -54,8 +54,9 @@ public class BlockProjectile : MonoBehaviour
     }
 
     /// <summary>쏜 블럭의 스프라이트를 본뜬 투사체를 풀에서 꺼낸다. 위치·크기·모양·색·목표를 모두 새로 정한다.</summary>
-    /// <param name="shape">투사체 모양 (블럭의 꽉 찬 이펙트 스프라이트). 색은 source를 따른다.</param>
-    public static BlockProjectile Spawn(SpriteRenderer source, Sprite shape, Vector2 position, float diameter,
+    /// <param name="color">투사체·트레일 색 (블럭의 단계 색).</param>
+    /// <param name="shape">투사체 모양 (블럭의 꽉 찬 이펙트 스프라이트).</param>
+    public static BlockProjectile Spawn(SpriteRenderer source, Color color, Sprite shape, Vector2 position, float diameter,
         Enemy target, int damage, float speed, HitEffect hitEffect)
     {
         var p = ObjectPool.Get<BlockProjectile>(Create);
@@ -65,15 +66,15 @@ public class BlockProjectile : MonoBehaviour
 
         var sr = p.sprite;
         sr.sprite = shape != null ? shape : source.sprite;
-        sr.color = source.color;
+        sr.color = color;
 
         // 트레일: 쏜 블럭 색으로, 꼬리 쪽은 투명하게. 풀에서 다시 꺼냈으면 이전 궤적을 지운다
         var tr = p.trail;
         if (tr.sharedMaterial != source.sharedMaterial) tr.sharedMaterial = source.sharedMaterial;
         tr.widthMultiplier = diameter * TrailWidthScale;
-        var head = source.color;
+        var head = color;
         head.a *= TrailStartAlpha;
-        var tail = source.color;
+        var tail = color;
         tail.a = 0f;
         tr.startColor = head;
         tr.endColor = tail;

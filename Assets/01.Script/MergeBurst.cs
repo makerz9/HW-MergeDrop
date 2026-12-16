@@ -1,9 +1,10 @@
 using UnityEngine;
 
 /// <summary>
-/// 머지 이펙트. 합쳐진 자리에서 블럭을 작게 줄인 조각 여러 개가 사방으로 퍼지며
-/// 작아지고 투명해져 사라진다. 연출 전용이라 물리·판정과 상관없다.
-/// 프리팹 없이 MergeGame이 머지할 때 실행 중에 만든다.
+/// 조각 튀김 이펙트. 원본 모양을 작게 줄인 조각 여러 개가 퍼지며 작아지고 투명해져 사라진다.
+/// 연출 전용이라 물리·판정과 상관없다. 프리팹 없이 실행 중에 만든다.
+///   Spawn: 머지 이펙트. 사방으로 퍼진다 (MergeGame).
+///   SpawnDirectional: 한 방향을 중심으로 부채꼴로 퍼진다 (투사체 발사·피격).
 /// </summary>
 public class MergeBurst : MonoBehaviour
 {
@@ -17,39 +18,67 @@ public class MergeBurst : MonoBehaviour
     private Color color;
     private float elapsed;
 
-    /// <summary>source 블럭의 스프라이트·색을 본뜬 조각들을 position에서 터뜨린다.</summary>
+    /// <summary>source 블럭의 스프라이트·색을 본뜬 조각들을 position에서 사방으로 터뜨린다.</summary>
     /// <param name="radius">사라진 블럭의 반지름. 조각 크기와 퍼지는 거리가 이 값에 비례한다.</param>
     public static MergeBurst Spawn(SpriteRenderer source, Vector2 position, float radius,
         int count = 8, float duration = 0.45f)
     {
-        var go = new GameObject("MergeBurst");
+        return Create("MergeBurst", source.sprite, source.color, position, radius, count, duration,
+            Vector2.right, 360f, radius * 1.6f + 0.6f); // 작은 블럭도 터지는 게 보이게 최소 거리
+    }
+
+    /// <summary>
+    /// 조각들을 direction 쪽 부채꼴(spreadAngle도)로 튀긴다.
+    /// 투사체 발사(공격 방향)·피격(투사체가 날아온 방향의 연장선)에 쓴다.
+    /// </summary>
+    /// <param name="radius">원본(블럭·적)의 반지름. 조각 크기와 튀는 거리가 이 값에 비례한다.</param>
+    public static MergeBurst SpawnDirectional(Sprite sprite, Color color, Vector2 position, float radius,
+        Vector2 direction, int count = 5, float spreadAngle = 70f, float duration = 0.3f)
+    {
+        if (direction.sqrMagnitude < 0.0001f) direction = Vector2.up;
+        return Create("DirectionalBurst", sprite, color, position, radius, count, duration,
+            direction.normalized, Mathf.Clamp(spreadAngle, 0f, 360f), radius * 1.2f + 0.4f);
+    }
+
+    private static MergeBurst Create(string name, Sprite sprite, Color color, Vector2 position, float radius,
+        int count, float duration, Vector2 direction, float spreadAngle, float travel)
+    {
+        var go = new GameObject(name);
         go.transform.position = position;
 
+        count = Mathf.Max(1, count);
         var burst = go.AddComponent<MergeBurst>();
         burst.origin = position;
-        burst.shardSize = radius * 0.6f;          // 지름 = 블럭 지름의 30%
-        burst.travel = radius * 1.6f + 0.6f;       // 작은 블럭도 터지는 게 보이게 최소 거리
+        burst.shardSize = radius * 0.6f;          // 지름 = 원본 지름의 30%
+        burst.travel = travel;
         burst.duration = Mathf.Max(0.05f, duration);
-        burst.color = source.color;
+        burst.color = color;
 
         burst.shards = new Transform[count];
         burst.renderers = new SpriteRenderer[count];
         burst.directions = new Vector2[count];
 
-        var offset = Random.Range(0f, 360f);
+        var fullCircle = spreadAngle >= 359.9f;
+        var center = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+        var offset = fullCircle ? Random.Range(0f, 360f) : center - spreadAngle * 0.5f;
+        var stepAngle = fullCircle ? 360f / count : (count > 1 ? spreadAngle / (count - 1) : 0f);
+        if (!fullCircle && count == 1) offset = center;
+        var jitter = fullCircle ? 12f : Mathf.Min(12f, stepAngle * 0.35f);
+
         for (var i = 0; i < count; i++)
         {
             // 고르게 나누되 조금씩 흔들어 기계적으로 보이지 않게
-            var angle = (offset + 360f * i / count + Random.Range(-12f, 12f)) * Mathf.Deg2Rad;
+            var angle = (offset + stepAngle * i + Random.Range(-jitter, jitter)) * Mathf.Deg2Rad;
             burst.directions[i] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Random.Range(0.75f, 1.15f);
 
             var shard = new GameObject("Shard");
             shard.transform.SetParent(go.transform, false);
             shard.transform.localScale = Vector3.one * burst.shardSize;
+            shard.transform.rotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f)); // 네모 적 조각이 제각각 돌아가 보이게
 
             var sr = shard.AddComponent<SpriteRenderer>();
-            sr.sprite = source.sprite;
-            sr.color = burst.color;
+            sr.sprite = sprite;
+            sr.color = color;
             sr.sortingOrder = 19; // 블럭·적 위, 투사체(20) 아래
 
             burst.shards[i] = shard.transform;

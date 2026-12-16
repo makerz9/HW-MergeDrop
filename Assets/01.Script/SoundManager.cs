@@ -1,7 +1,8 @@
 using UnityEngine;
 
 /// <summary>
-/// 효과음을 재생한다. 씬에 하나 두고 SoundManager.Play(SoundManager.Kind.Merge)처럼 부른다.
+/// 효과음과 배경음악(BGM)을 재생한다. BGM은 시작할 때 스스로 반복 재생한다.
+/// 씬에 하나 두고 SoundManager.Play(SoundManager.Kind.Merge)처럼 부른다.
 /// 소리마다 볼륨과 최소 간격이 있어, 블럭 여러 개가 한꺼번에 쏘거나 맞아도 같은 소리가 너무 겹치지 않는다.
 /// </summary>
 [RequireComponent(typeof(AudioSource))]
@@ -32,8 +33,15 @@ public class SoundManager : MonoBehaviour
     [Tooltip("전체 효과음 볼륨")]
     [Range(0f, 1f)] [SerializeField] private float masterVolume = 1f;
 
+    [Header("BGM")]
+    [Tooltip("씬 시작부터 반복 재생할 배경음악. 비어 있으면 재생하지 않는다")]
+    [SerializeField] private AudioClip bgmClip;
+    [Tooltip("배경음악 볼륨. 효과음을 가리지 않게 작게 (masterVolume이 함께 곱해진다)")]
+    [Range(0f, 1f)] [SerializeField] private float bgmVolume = 0.3f;
+
     private static SoundManager instance;
     private AudioSource source;
+    private AudioSource bgmSource; // 효과음 PlayOneShot과 서로 끊지 않게 BGM은 따로 낸다
 
     private void Awake()
     {
@@ -42,6 +50,19 @@ public class SoundManager : MonoBehaviour
         source.playOnAwake = false;
         foreach (var e in entries)
             if (e != null) e.lastPlayTime = float.NegativeInfinity;
+
+        bgmSource = gameObject.AddComponent<AudioSource>();
+        bgmSource.playOnAwake = false;
+        bgmSource.loop = true;
+    }
+
+    private void Start()
+    {
+        // R 재시작·게임오버는 씬을 다시 읽지 않으므로 BGM은 끊기지 않고 이어진다
+        if (bgmClip == null) return;
+        bgmSource.clip = bgmClip;
+        bgmSource.volume = bgmVolume * masterVolume;
+        bgmSource.Play();
     }
 
     private void OnDestroy()

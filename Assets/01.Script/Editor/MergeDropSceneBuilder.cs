@@ -162,21 +162,41 @@ public static class MergeDropSceneBuilder
             CreateNeonSprite(NeonCircleRing1Path, NeonShape.Circle, 1),
             CreateNeonSprite(NeonCircleRing2Path, NeonShape.Circle, 2),
         };
-        var neonSquare = CreateNeonSprite(NeonSquarePath, NeonShape.Square, 0);
-        var neonTriangle = CreateNeonSprite(NeonTrianglePath, NeonShape.Triangle, 0);
         CreateTierTable();
         var material = CreatePhysicsMaterial();
-        // 투사체·조각은 작아서 속 빈 네온 모양 대신 꽉 찬 같은 도형을 쓴다 (Bloom으로 빛남)
-        var solidTriangle = AssetDatabase.LoadAssetAtPath<Sprite>(SolidTrianglePath);
         CreatePiecePrefab(neonCircles, circle, dashedRing, LoadDefaultFace(), LoadAttackFaces(), material);
-        CreateEnemyPrefab(EnemyPrefabPath, "Enemy", LoadMeteor(SquareMeteorName, neonSquare), square, SquareEnemyColor,
-            EnemyHealth, EnemySpeed, square);
-        CreateEnemyPrefab(TriangleEnemyPrefabPath, "EnemyTriangle", LoadMeteor(TriangleMeteorName, neonTriangle), solidTriangle,
-            TriangleEnemyColor, Mathf.Max(1, EnemyHealth / 2), EnemySpeed * 2f, square);
+        CreateEnemyPrefabs(square);
         AssetDatabase.SaveAssets();
 
         BuildScene(square, circle, planetOutline, orbitRing);
         Debug.Log("[MergeDrop] Scene built: " + ScenePath);
+    }
+
+    /// <summary>
+    /// 씬은 건드리지 않고 적(메테오) 프리팹 두 개만 다시 만든다.
+    /// 씬에 직접 넣은 값을 지키면서 메테오 크기·트레일·체력 바 같은 프리팹 값만 바꿀 때 쓴다.
+    /// </summary>
+    [MenuItem("MergeDrop/Build Enemy Prefabs")]
+    public static void BuildEnemyPrefabsOnly()
+    {
+        EnsureFolder(ArtDir);
+        EnsureFolder(PrefabDir);
+        CreateEnemyPrefabs(CreateSprite(SquarePath, 4, false));
+        AssetDatabase.SaveAssets();
+        Debug.Log("[MergeDrop] Enemy prefabs built");
+    }
+
+    /// <summary>네모·세모 메테오 프리팹을 만든다.</summary>
+    private static void CreateEnemyPrefabs(Sprite square)
+    {
+        var neonSquare = CreateNeonSprite(NeonSquarePath, NeonShape.Square, 0);
+        var neonTriangle = CreateNeonSprite(NeonTrianglePath, NeonShape.Triangle, 0);
+        // 투사체·조각은 작아서 속 빈 네온 모양 대신 꽉 찬 같은 도형을 쓴다 (Bloom으로 빛남)
+        var solidTriangle = AssetDatabase.LoadAssetAtPath<Sprite>(SolidTrianglePath);
+        CreateEnemyPrefab(EnemyPrefabPath, "Enemy", LoadMeteor(SquareMeteorName, neonSquare), square, SquareEnemyColor,
+            EnemyHealth, EnemySpeed, square);
+        CreateEnemyPrefab(TriangleEnemyPrefabPath, "EnemyTriangle", LoadMeteor(TriangleMeteorName, neonTriangle), solidTriangle,
+            TriangleEnemyColor, Mathf.Max(1, EnemyHealth / 2), EnemySpeed * 2f, square);
     }
 
     // ---------- Assets ----------
@@ -721,7 +741,6 @@ public static class MergeDropSceneBuilder
         types.GetArrayElementAtIndex(0).FindPropertyRelative("weight").floatValue = SquareEnemyWeight;
         types.GetArrayElementAtIndex(1).FindPropertyRelative("prefab").objectReferenceValue = triangleEnemyPrefab;
         types.GetArrayElementAtIndex(1).FindPropertyRelative("weight").floatValue = TriangleEnemyWeight;
-        spawnerSo.FindProperty("enemyReachMargin").floatValue = EnemySize * 0.5f;
         spawnerSo.ApplyModifiedPropertiesWithoutUndo();
 
         BuildStatsPanel(hud.transform, game, spawner);

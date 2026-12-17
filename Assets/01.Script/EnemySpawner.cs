@@ -41,8 +41,6 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private float spawnDistanceScale = 0.8f;
     [Tooltip("배율을 곱한 스폰 거리에 더할 값(유닛)")]
     [SerializeField] private float spawnRadiusBonus = 1f;
-    [Tooltip("적이 행성에 닿았다고 볼 거리 = 행성 반지름 + 이 값 (적 크기 절반)")]
-    [SerializeField] private float enemyReachMargin = 0.3f;
 
     private readonly List<Enemy> enemies = new();
     private float spawnTimer;
@@ -123,7 +121,8 @@ public class EnemySpawner : MonoBehaviour
         var position = Center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * SpawnRadius;
         var enemy = ObjectPool.Get(prefab, position, Quaternion.identity, enemyRoot); // 종류(프리팹)별 풀
         enemy.name = prefab.name;
-        enemy.Setup(planet.Center, planet.Radius + enemyReachMargin, e => OnEnemyReachedPlanet(e, planet), OnEnemyKilled);
+        // 닿는 거리 = 행성 반지름 + 적 반지름(프리팹 크기에서 바로 읽음)
+        enemy.Setup(planet.Center, planet.Radius + enemy.Radius, e => OnEnemyReachedPlanet(e, planet), OnEnemyKilled);
         enemies.Add(enemy);
     }
 

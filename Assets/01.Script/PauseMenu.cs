@@ -124,8 +124,10 @@ public class PauseMenu : MonoBehaviour
     public void Resume()
     {
         if (!IsPaused) return;
+        // Close가 frozeTime을 지우므로 먼저 읽어 둔다 (안 그러면 시간이 0에 멈춘 채 남음)
+        var restoreTime = frozeTime && (game == null || !game.IsGameOver);
         Close();
-        if (frozeTime && (game == null || !game.IsGameOver)) Time.timeScale = savedTimeScale;
+        if (restoreTime) Time.timeScale = savedTimeScale;
     }
 
     /// <summary>메뉴를 닫고 판을 처음부터 다시 시작한다.</summary>

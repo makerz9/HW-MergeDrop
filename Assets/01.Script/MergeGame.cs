@@ -65,6 +65,9 @@ public class MergeGame : MonoBehaviour
     private int pieceSerial;
     private bool resultPending;
 
+    /// <summary>판을 다시 시작할 때(R, 메뉴의 다시하기, 처음 시작) 알린다. 적 스포너 등이 화면을 비운다.</summary>
+    public event System.Action Restarted;
+
     public int Score { get; private set; }
     public int BestScore { get; private set; }
     public bool IsGameOver { get; private set; }
@@ -225,6 +228,7 @@ public class MergeGame : MonoBehaviour
         hud.HideResult();
         dropController.ResetDrop();
         if (gameOverEffect != null) gameOverEffect.ResetEffect();
+        Restarted?.Invoke();
     }
 
     /// <summary>행성마다 궤도 걸침을 따로 잰다. 어느 행성이든 2초 이상 계속 걸치면 게임오버.</summary>

@@ -37,9 +37,13 @@ public class MergeGame : MonoBehaviour
     [Header("Merge")]
     [SerializeField] private float mergePopDuration = 0.12f;
     [Tooltip("머지할 때 터져 나가는 작은 조각 수")]
-    [SerializeField] private int mergeBurstCount = 8;
+    [SerializeField] private int mergeShardCount = 14;
     [Tooltip("머지 조각이 퍼지며 사라지는 시간(초)")]
-    [SerializeField] private float mergeBurstDuration = 0.45f;
+    [SerializeField] private float mergeShardDuration = 0.6f;
+    [Tooltip("머지 조각 크기·퍼지는 거리 배율 (1이면 #56 처음 크기)")]
+    [SerializeField] private float mergeShardScale = 1.7f;
+    [Tooltip("이 단계 이상이 만들어지는 머지에는 폭죽이 터진다 (단계는 1부터)")]
+    [SerializeField] private int fireworkMinStage = 7;
 
     [Header("Score")]
     [Tooltip("머지 점수 = 합쳐진 단계 × 이 값 (2단계 20점, 3단계 30점)")]
@@ -134,7 +138,11 @@ public class MergeGame : MonoBehaviour
         var velocity = (a.Body.linearVelocity + b.Body.linearVelocity) * 0.5f;
 
         // 합쳐지는 두 블럭 모양을 작게 줄인 조각들이 합친 자리에서 사방으로 터진다
-        MergeBurst.Spawn(a.EffectSprite, a.EffectColor, mid, a.Radius, mergeBurstCount, mergeBurstDuration);
+        MergeBurst.Spawn(a.EffectSprite, a.EffectColor, mid, a.Radius, mergeShardCount, mergeShardDuration,
+            mergeShardScale);
+        // 높은 단계(기본 7단계 이상)가 만들어지면 주변에서 폭죽이 시간차로 터진다. Tier는 0부터라 단계 = Tier + 1
+        if (nextTier + 1 >= fireworkMinStage)
+            Fireworks.Spawn(a.EffectSprite, mid, a.Radius, nextTier + 1 - fireworkMinStage);
         SoundManager.Play(SoundManager.Kind.Merge);
 
         var planet = a.Planet;
@@ -188,6 +196,7 @@ public class MergeGame : MonoBehaviour
         pieces.Clear();
         BlockProjectile.ReleaseAll();
         MergeBurst.ReleaseAll();
+        Fireworks.ReleaseAll();
 
         foreach (var planet in planets) planet.ResetPlanet();
 

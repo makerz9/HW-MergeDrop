@@ -18,7 +18,7 @@ public class EnemyHealthBar : MonoBehaviour
 
     private Enemy enemy;
     private float width;
-    private int lastHealth;
+    private float lastHealth;
     private float frontRatio = 1f;
     private float trailRatio = 1f;
     private float trailFrom = 1f;
@@ -74,7 +74,7 @@ public class EnemyHealthBar : MonoBehaviour
         Apply();
     }
 
-    private float Ratio(int health) => enemy.MaxHealth > 0 ? Mathf.Clamp01((float)health / enemy.MaxHealth) : 0f;
+    private float Ratio(float health) => enemy.MaxHealth > 0 ? Mathf.Clamp01(health / enemy.MaxHealth) : 0f;
 
     private void Apply()
     {

@@ -73,7 +73,10 @@ public class BlockAttack : MonoBehaviour
     }
 
     public float Range => RangeForTier(piece.Tier);
-    public int Damage => piece.Tier + 1;
+    public int Damage => DamageForTier(piece.Tier);
+
+    /// <summary>단계별 공격력 (Tier는 0부터라 단계 수 = Tier + 1). 스탯 UI도 이 값을 쓴다.</summary>
+    public int DamageForTier(int tier) => tier + 1;
 
     public float RangeForTier(int tier) => Mathf.Max(0f, baseRange - rangePerTier * tier);
 

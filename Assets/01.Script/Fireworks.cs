@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 폭죽 이펙트. 높은 단계(기본 7단계 이상) 머지 때 MergeGame이 부른다.
+/// 폭죽 이펙트. 높은 단계(기본 6단계 이상) 머지 때 MergeGame이 부른다.
 /// 머지 자리에서 작은 불씨(로켓) 여러 개가 시간차로 사방에 날아가고, 멈춘 자리에서 네온 색 불꽃(MergeBurst.SpawnSparks)으로 터진다.
 /// 단계가 높을수록 로켓이 많고 멀리 날아가며 불꽃도 크다. 연출 전용이라 물리·판정과 상관없다.
 /// 프리팹 없이 실행 중에 만들고, 오브젝트 풀에서 꺼내 다시 쓴다.
@@ -61,7 +61,7 @@ public class Fireworks : MonoBehaviour
     /// <summary>position(머지 자리)에서 폭죽을 터뜨린다.</summary>
     /// <param name="sprite">불씨·불꽃 모양 (꽉 찬 원)</param>
     /// <param name="radius">합쳐진 블럭의 반지름. 로켓이 날아가는 거리가 이 값에 비례한다.</param>
-    /// <param name="level">폭죽 세기. 0이 가장 약함(기본 7단계), 1 늘 때마다 로켓·불꽃이 늘고 커진다.</param>
+    /// <param name="level">폭죽 세기. 0이 가장 약함(기본 6단계), 1 늘 때마다 로켓·불꽃이 늘고 커진다.</param>
     public static Fireworks Spawn(Sprite sprite, Vector2 position, float radius, int level)
     {
         level = Mathf.Max(0, level);
@@ -74,7 +74,7 @@ public class Fireworks : MonoBehaviour
         fw.sparkTravel = 1.1f + 0.25f * level;
         fw.sparkCount = 14 + 2 * level;
 
-        // 7단계 4발, 8단계 5발, 9단계 6발, 10단계 8발
+        // 6단계 4발, 7단계 5발, 8단계 6발, 9단계 8발, 10단계 9발
         var shellCount = 4 + level + (level >= 3 ? 1 : 0);
         var reach = radius * 1.5f + 1.2f + 0.3f * level;
         var startAngle = Random.Range(0f, 360f);

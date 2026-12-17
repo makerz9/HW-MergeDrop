@@ -20,6 +20,18 @@ public class GameHud : MonoBehaviour
     [Tooltip("점수 강조색이 원래 글자색으로 돌아오는 시간(초)")]
     [SerializeField] private float scoreAccentDuration = 0.4f;
 
+    [Header("Low Health")]
+    [Tooltip("행성 체력이 이 값 이하면 체력 글자가 붉어지고 부들부들 떨린다")]
+    [SerializeField] private int lowHealthThreshold = 5;
+    [Tooltip("체력이 낮을 때 글자색 (아트 가이드 위험 색 #FF3B3B)")]
+    [SerializeField] private Color lowHealthColor = new(1f, 0.231f, 0.231f, 1f);
+    [Tooltip("부들거림: 글자가 흔들리는 폭 (UI 단위)")]
+    [SerializeField] private float lowHealthShake = 4f;
+    [Tooltip("부들거림: 기울어지는 최대 각도 (도)")]
+    [SerializeField] private float lowHealthShakeAngle = 3f;
+    [Tooltip("부들거림 빠르기")]
+    [SerializeField] private float lowHealthShakeSpeed = 30f;
+
     [Header("Result")]
     [Tooltip("결과 화면 배경. 검은색이 투명에서 resultDarkAlpha까지 짙어진다")]
     [SerializeField] private Image resultPanel;
@@ -51,10 +63,18 @@ public class GameHud : MonoBehaviour
     private int lastScore;
     private float scoreAccentTimer;
     private Color scoreBaseColor;
+    private bool lowHealth;
+    private Color healthBaseColor;
+    private Vector2 healthHome;
 
     private void Awake()
     {
         if (scoreText != null) scoreBaseColor = scoreText.color;
+        if (planetHealthText != null)
+        {
+            healthBaseColor = planetHealthText.color;
+            healthHome = planetHealthText.rectTransform.anchoredPosition;
+        }
     }
 
     public void SetScore(int score)
@@ -76,7 +96,29 @@ public class GameHud : MonoBehaviour
 
     public void SetPlanetHealth(int health, int maxHealth)
     {
-        if (planetHealthText != null) planetHealthText.text = $"PLANET  {health} / {maxHealth}";
+        if (planetHealthText == null) return;
+        planetHealthText.text = $"PLANET  {health} / {maxHealth}";
+
+        // 체력이 낮으면 붉게 + 부들거림 (재시작으로 다시 차면 원래 색·자리)
+        lowHealth = health <= lowHealthThreshold;
+        planetHealthText.color = lowHealth ? lowHealthColor : healthBaseColor;
+        if (!lowHealth)
+        {
+            planetHealthText.rectTransform.anchoredPosition = healthHome;
+            planetHealthText.rectTransform.localRotation = Quaternion.identity;
+        }
+    }
+
+    private void ApplyLowHealthShake()
+    {
+        // 실제 시간으로 떨린다: 게임오버로 시간이 멈춰도 계속 떨려 위험을 보여 준다
+        var t = Time.unscaledTime * lowHealthShakeSpeed;
+        var nx = Mathf.PerlinNoise(t, 0.3f) * 2f - 1f;
+        var ny = Mathf.PerlinNoise(0.7f, t) * 2f - 1f;
+        var nr = Mathf.PerlinNoise(t + 3.1f, 5.9f) * 2f - 1f;
+        var rt = planetHealthText.rectTransform;
+        rt.anchoredPosition = healthHome + new Vector2(nx, ny) * lowHealthShake;
+        rt.localRotation = Quaternion.Euler(0f, 0f, nr * lowHealthShakeAngle);
     }
 
     /// <summary>게임오버 순간 화면을 천천히 어둡게 만들기 시작한다 (점수는 아직 안 보임).</summary>
@@ -124,6 +166,7 @@ public class GameHud : MonoBehaviour
     {
         // 시간 배율이 0이어도 움직이도록 실제 시간으로 진행한다
         var dt = Time.unscaledDeltaTime;
+        if (lowHealth && planetHealthText != null) ApplyLowHealthShake();
         if (scoreAccentTimer > 0f)
         {
             scoreAccentTimer = Mathf.Max(0f, scoreAccentTimer - dt);

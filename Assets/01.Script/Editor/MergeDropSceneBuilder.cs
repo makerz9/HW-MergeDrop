@@ -680,6 +680,8 @@ public static class MergeDropSceneBuilder
         spawnerSo.FindProperty("enemyReachMargin").floatValue = EnemySize * 0.5f;
         spawnerSo.ApplyModifiedPropertiesWithoutUndo();
 
+        BuildStatsPanel(hud.transform, game, spawner);
+
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
     }
@@ -864,6 +866,50 @@ public static class MergeDropSceneBuilder
             ("resultBestText", resultBest),
             ("restartHintText", restartHint));
         return hud;
+    }
+
+    /// <summary>
+    /// #125 왼쪽 스탯 UI: 체력 아래에 파괴한 메테오 수, 그 아래 단계별 행성 개수·공격력·사거리 목록.
+    /// 목록 줄은 StatsPanel이 실행 중에 만든다.
+    /// </summary>
+    private static void BuildStatsPanel(Transform canvas, MergeGame game, EnemySpawner spawner)
+    {
+        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+        var root = new GameObject("StatsPanel", typeof(RectTransform));
+        root.transform.SetParent(canvas, false);
+        var rootRt = (RectTransform)root.transform;
+        rootRt.anchorMin = rootRt.anchorMax = rootRt.pivot = new Vector2(0f, 1f);
+        rootRt.anchoredPosition = new Vector2(48f, -190f); // 체력(PlanetHealth) 아래
+        rootRt.sizeDelta = new Vector2(600f, 700f);
+        // 게임종료 결과 화면(어두운 배경)이 스탯 위를 덮도록 그보다 앞 순서에 둔다
+        var result = canvas.Find("ResultPanel");
+        if (result != null) root.transform.SetSiblingIndex(result.GetSiblingIndex());
+        var panel = root.AddComponent<StatsPanel>();
+
+        var meteor = CreateText("Meteor", root.transform, font, 40, TextAnchor.UpperLeft);
+        var meteorRt = meteor.rectTransform;
+        meteorRt.anchorMin = meteorRt.anchorMax = meteorRt.pivot = new Vector2(0f, 1f);
+        meteorRt.anchoredPosition = Vector2.zero;
+        meteorRt.sizeDelta = new Vector2(600f, 56f);
+        meteor.text = "METEOR  0";
+
+        var list = new GameObject("PlanetStats", typeof(RectTransform));
+        list.transform.SetParent(root.transform, false);
+        var listRt = (RectTransform)list.transform;
+        listRt.anchorMin = listRt.anchorMax = listRt.pivot = new Vector2(0f, 1f);
+        listRt.anchoredPosition = new Vector2(0f, -76f); // 메테오 수 아래
+        listRt.sizeDelta = new Vector2(600f, 600f);
+
+        SetRefs(panel,
+            ("game", game),
+            ("spawner", spawner),
+            ("meteorText", meteor),
+            ("listRoot", listRt),
+            ("font", font));
+        var so = new SerializedObject(panel);
+        so.FindProperty("textColor").colorValue = UiTextColor;
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static Text CreateCenterText(string name, Transform parent, Font font, int size, Vector2 position)

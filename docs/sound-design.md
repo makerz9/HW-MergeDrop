@@ -105,6 +105,7 @@ void HandleGameOver() => Play(Kind.GameOver);
 - SoundManager에 BGM 전용 `AudioSource`를 하나 더 둔다. 효과음은 기존 `AudioSource`의 `PlayOneShot`, BGM은 새 `AudioSource`의 `loop` 재생으로 나눠서 서로 끊지 않게 한다
 - 부르는 쪽 코드는 없다. SoundManager가 시작할 때 스스로 재생한다
 - BGM 볼륨에도 `masterVolume`을 곱한다
+- 플레이어가 메뉴에서 고르는 크기(`SoundManager.SfxVolume`, `SoundManager.BgmVolume`, 0~1)를 효과음·BGM 볼륨에 한 번 더 곱한다. `PlayerPrefs`에 남는다. (#141)
 - 클립·볼륨은 `MergeDropSceneBuilder`에서 효과음 `Sounds` 표처럼 연결하고 Build Scene을 실행한다
 
 ## 출처

@@ -31,8 +31,8 @@ public class Enemy : MonoBehaviour
     [SerializeField] private TrailRenderer trail;
     [Tooltip("트레일 꼬리 길이(월드 유닛). 느린 네모도 빠른 세모도 같은 길이가 되게 속도로 나눠 시간을 정한다 (#146)")]
     [SerializeField] private float trailLength = 3.2f;
-    [Tooltip("트레일 시작 굵기 = 메테오 그림 지름 x 이 값 (#146)")]
-    [SerializeField] private float trailWidthScale = 0.75f;
+    [Tooltip("트레일 시작 굵기 = 메테오 그림 지름 x 이 값 (#146 0.75 → #148에서 75%로 줄여 0.5625)")]
+    [SerializeField] private float trailWidthScale = 0.5625f;
     [Tooltip("트레일 시작 불투명도 (#146)")]
     [SerializeField] private float trailAlpha = 1f;
 

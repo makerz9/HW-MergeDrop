@@ -23,7 +23,7 @@ public class DropController : MonoBehaviour
 
     [Header("Title Demo")]
     [Tooltip("타이틀 화면 데모: 궤도 위 랜덤 위치로 옮겨 가는 시간(초). 다 옮기면 떨어뜨린다")]
-    [SerializeField] private float demoMoveDuration = 1f;
+    [SerializeField] private float demoMoveDuration = 2f;
 
     [Header("Auto Drop Gauge")]
     [Tooltip("게이지와 블럭 가장자리 사이 간격")]

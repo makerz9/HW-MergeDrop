@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// 한 판의 상태(점수, 머지, 게임오버, 재시작)와 행성 목록을 관리한다.
-/// 체력·중력·궤도·금·블럭 목록은 행성(Planet)마다 따로 있고, 체력·궤도 걸침 판정은 행성별로 한다.
+/// 체력·중력·궤도·금·블럭 목록은 행성(Planet)마다 따로 있고, 체력·궤도 걸침(금단 벌칙) 판정은 행성별로 한다.
 /// 지금은 첫 행성 하나로 시작한다. 행성이 늘어나는 자리는 planetSlots에 미리 정해 둔다.
 /// </summary>
 public class MergeGame : MonoBehaviour
@@ -24,6 +24,8 @@ public class MergeGame : MonoBehaviour
     [SerializeField] private GameOverEffect gameOverEffect;
     [Tooltip("궤도에 걸친 곳의 느낌표 경고 아이콘. 비우면 이 오브젝트에 붙인다")]
     [SerializeField] private OrbitWarningIcons orbitWarningIcons;
+    [Tooltip("금단 벌칙 때 \"- 금단을 어겼습니다 -\" 글자. 비우면 HUD 캔버스 아래에 만들어 붙인다")]
+    [SerializeField] private ForbiddenMessage forbiddenMessage;
     [Tooltip("게임을 켜면 타이틀 화면(시작하기·설정·종료하기)을 먼저 띄운다")]
     [SerializeField] private bool showTitleOnStart = true;
 
@@ -33,11 +35,18 @@ public class MergeGame : MonoBehaviour
     [Tooltip("행성이 놓일 자리 (최대 행성 수 = 자리 수). 0번이 첫 행성. 궤도(반지름 6.5)끼리 겹치지 않게 중심 사이 13 초과")]
     [SerializeField] private Vector2[] planetSlots = { new(0f, 0f), new(15f, 0f), new(-15f, 0f) };
 
-    [Header("Game Over")]
+    [Header("Orbit Forbidden (#159)")]
     [Tooltip("드롭 직후 이 시간 동안은 궤도 걸침 판정에서 제외 (궤도 위에서 떨어지므로)")]
     [SerializeField] private float dropGraceTime = 1f;
-    [Tooltip("블럭이 드롭 궤도에 이 시간 이상 걸쳐 있으면 게임오버")]
-    [SerializeField] private float orbitOverlapLimit = 2f;
+    // 예전 orbitOverlapLimit(게임오버, 씬에 2로 저장됨)과 이름을 달리해 새 기본값 3초가 쓰이게 한다
+    [Tooltip("블럭이 드롭 궤도에 이 시간 넘게 계속 걸쳐 있으면 금단 벌칙 (게임오버는 아님)")]
+    [SerializeField] private float forbiddenTimeLimit = 3f;
+    [Tooltip("금단 벌칙: 걸친 블럭 가장자리에서 이 거리(유닛) 안에 가장자리가 닿는 블럭도 함께 가루가 된다")]
+    [SerializeField] private float forbiddenNeighborDistance = 0.6f;
+    [Tooltip("가루가 흩어지며 사라지는 시간(초)")]
+    [SerializeField] private float dustDuration = 1.1f;
+    [Tooltip("금단 벌칙 순간 카메라가 흔들리는 거리(월드 단위)")]
+    [SerializeField] private float forbiddenCameraKick = 0.35f;
 
     /// <summary>최고 점수 저장 키 (PlayerPrefs)</summary>
     private const string BestScoreKey = "MergeDrop.BestScore";
@@ -146,6 +155,7 @@ public class MergeGame : MonoBehaviour
             TitleScreen.Create(this, hud != null ? hud.GetComponent<Canvas>() : null, pauseMenu.GetComponent<Canvas>());
         if (orbitWarningIcons == null && !TryGetComponent(out orbitWarningIcons))
             orbitWarningIcons = gameObject.AddComponent<OrbitWarningIcons>();
+        if (forbiddenMessage == null && hud != null) forbiddenMessage = ForbiddenMessage.Create(hud.transform);
     }
 
     private void Start()
@@ -173,12 +183,12 @@ public class MergeGame : MonoBehaviour
             return;
         }
 
-        // 타이틀 데모에서는 게임오버 없이, 궤도에 걸치면 조용히 판을 비우고 계속 떨어뜨린다
+        // 타이틀 데모에서는 금단 벌칙 없이, 궤도에 걸치면 조용히 판을 비우고 계속 떨어뜨린다
         if (TitleScreen.IsOpen) UpdateDemoOverflow();
-        else UpdateGameOverCheck();
+        else UpdateOrbitCheck();
     }
 
-    /// <summary>타이틀 데모: 떨어진 블럭이 궤도에 걸치면 경고·게임오버 대신 판을 비운다.</summary>
+    /// <summary>타이틀 데모: 떨어진 블럭이 궤도에 걸치면 경고·금단 벌칙 대신 판을 비운다.</summary>
     private void UpdateDemoOverflow()
     {
         foreach (var planet in planets)
@@ -412,6 +422,7 @@ public class MergeGame : MonoBehaviour
         MergeShockwave.ReleaseAll();
         Fireworks.ReleaseAll();
         if (scorePopup != null) scorePopup.Clear();
+        if (forbiddenMessage != null) forbiddenMessage.Clear();
         if (orbitWarningIcons != null) orbitWarningIcons.HideAll();
 
         foreach (var planet in planets) planet.ResetPlanet();
@@ -429,25 +440,24 @@ public class MergeGame : MonoBehaviour
         Restarted?.Invoke();
     }
 
-    /// <summary>행성마다 궤도 걸침을 따로 잰다. 어느 행성이든 2초 이상 계속 걸치면 게임오버.</summary>
-    private void UpdateGameOverCheck()
+    /// <summary>
+    /// 행성마다 궤도 걸침을 따로 잰다 (#159). 걸쳐도 게임오버는 되지 않는다.
+    /// 어느 행성이든 forbiddenTimeLimit(3초) 넘게 계속 걸치면 그 행성에서 금단 벌칙: 걸친 블럭과 주변 블럭이 가루가 된다.
+    /// </summary>
+    private void UpdateOrbitCheck()
     {
         if (orbitWarningIcons != null) orbitWarningIcons.Begin();
         foreach (var planet in planets)
         {
-            // 걸친 블럭 중 궤도 바깥으로 가장 많이 나간 블럭을 원인으로 본다 (게임종료 연출의 줌 위치)
-            Piece overlapping = null;
-            var maxReach = float.MinValue;
+            var anyOverlap = false;
             foreach (var p in planet.Pieces)
             {
                 if (!IsOverlappingOrbit(planet, p)) continue;
+                anyOverlap = true;
                 // 걸친 블럭마다 그쪽 궤도 바깥에 느낌표 경고 (벗어나면 다음 프레임에 사라짐)
                 if (orbitWarningIcons != null)
                     orbitWarningIcons.Place(planet.Center, planet.OrbitRadius, p.Body.position);
-                var reach = Vector2.Distance(p.Body.position, planet.Center) + p.Radius;
-                if (reach > maxReach) { maxReach = reach; overlapping = p; }
             }
-            var anyOverlap = overlapping != null;
 
             // 잠깐 스치면 다시 0부터: 계속 걸쳐 있는 시간만 잰다
             planet.OrbitOverlapTime = anyOverlap ? planet.OrbitOverlapTime + Time.deltaTime : 0f;
@@ -455,15 +465,56 @@ public class MergeGame : MonoBehaviour
             // 경고: 걸쳐 있는 동안 그 행성 궤도를 붉게 깜박임
             planet.SetOrbitWarning(anyOverlap, orbitDangerColor);
 
-            if (planet.OrbitOverlapTime >= orbitOverlapLimit)
+            if (anyOverlap && planet.OrbitOverlapTime > forbiddenTimeLimit)
             {
-                // 게임오버 때는 원인 블럭의 아이콘을 남긴 채 멈춘다 (나머지 행성 아이콘은 정리)
-                if (orbitWarningIcons != null) orbitWarningIcons.End();
-                GameOver(overlapping.Body.position);
-                return;
+                planet.OrbitOverlapTime = 0f;
+                ForbiddenBreak(planet);
+                planet.SetOrbitWarning(false, orbitDangerColor);
             }
         }
+        // 가루가 된 블럭의 아이콘은 이번 프레임에 이미 놓였지만 다음 프레임에 사라진다
         if (orbitWarningIcons != null) orbitWarningIcons.End();
+    }
+
+    /// <summary>
+    /// 금단 벌칙 (#159): "- 금단을 어겼습니다 -" 글자를 띄우고, planet 궤도에 걸친 블럭과
+    /// 그 가장자리에서 forbiddenNeighborDistance 안에 닿는 주변 블럭을 가루로 만들어 없앤다 (점수 없음, 게임 계속).
+    /// </summary>
+    private void ForbiddenBreak(Planet planet)
+    {
+        var culprits = new List<Piece>();
+        foreach (var p in planet.Pieces)
+            if (IsOverlappingOrbit(planet, p)) culprits.Add(p);
+        if (culprits.Count == 0) return;
+
+        var targets = new List<Piece>(culprits);
+        foreach (var p in planet.Pieces)
+        {
+            if (p == null || !p.IsDropped || p.IsMerging || targets.Contains(p)) continue;
+            foreach (var c in culprits)
+            {
+                var gap = Vector2.Distance(p.Body.position, c.Body.position) - p.Radius - c.Radius;
+                if (gap > forbiddenNeighborDistance) continue;
+                targets.Add(p);
+                break;
+            }
+        }
+
+        foreach (var p in targets)
+        {
+            var pos = p.Body.position;
+            // 가루: 블럭 색의 아주 작은 알갱이가 사방으로 흩어지고, 어두운 재가 조금 섞인다
+            MergeBurst.SpawnRandom(p.EffectSprite, p.EffectColor, pos, p.Radius * 0.12f, p.Radius * 2.4f, 26, 36,
+                dustDuration);
+            MergeBurst.SpawnRandom(p.EffectSprite, Color.Lerp(p.EffectColor, Color.gray, 0.6f), pos, p.Radius * 0.08f,
+                p.Radius * 1.6f, 14, 20, dustDuration * 1.2f);
+            p.IsMerging = true; // 같은 프레임의 머지 요청을 막는다 (풀로 돌아가며 Setup에서 풀림)
+            RemovePiece(p);
+        }
+
+        if (forbiddenMessage != null) forbiddenMessage.Show();
+        if (gameOverEffect != null) gameOverEffect.Kick(forbiddenCameraKick, 0.5f);
+        SoundManager.Play(SoundManager.Kind.PlanetHit);
     }
 
     /// <summary>떨어진 조각의 바깥 끝이 행성 드롭 궤도에 닿거나 넘었는지 (드롭 직후 유예 시간은 제외).</summary>
@@ -472,21 +523,6 @@ public class MergeGame : MonoBehaviour
         if (p == null || !p.IsDropped || p.IsMerging) return false;
         if (Time.time - p.DroppedTime < dropGraceTime) return false;
         return planet.IsOverlappingOrbit(p);
-    }
-
-    /// <summary>
-    /// 게임오버. focus(원인 위치) 쪽으로 카메라가 줌되며 2초 동안 시간이 느려지다 멈추고,
-    /// 같은 2초 동안 화면이 어두워지고, 멈춘 뒤 점수·최고 점수가 내려온다. 최고 점수는 여기서 저장한다.
-    /// 블럭·적을 바로 세우지 않고 시간 배율로 함께 느려지게 둔다 (점수·머지·체력 감소는 게임오버라 막힘).
-    /// </summary>
-    private void GameOver(Vector2 focus)
-    {
-        IsGameOver = true;
-        foreach (var planet in planets) planet.SetOrbitColor(orbitDangerColor);
-        SaveBestScore();
-        hud.StartDarken();     // 줌과 함께 2초 동안 어두워진다
-        resultPending = true;  // 시간이 멈추면 Update에서 점수·최고 점수를 내려보낸다
-        if (gameOverEffect != null) gameOverEffect.Play(focus);
     }
 
     /// <summary>이번 점수가 최고 점수보다 높으면 갱신해 저장한다 (껐다 켜도 남음).</summary>

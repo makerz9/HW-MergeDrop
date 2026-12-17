@@ -57,12 +57,16 @@ public class EnemySpawner : MonoBehaviour
 
     private void OnEnable()
     {
-        if (game != null) game.Restarted += ClearAll;
+        if (game == null) return;
+        game.Restarted += ClearAll;
+        game.PlanetExploded += ExplodeAll;
     }
 
     private void OnDisable()
     {
-        if (game != null) game.Restarted -= ClearAll;
+        if (game == null) return;
+        game.Restarted -= ClearAll;
+        game.PlanetExploded -= ExplodeAll;
     }
 
     private void Update()
@@ -155,6 +159,19 @@ public class EnemySpawner : MonoBehaviour
             KillCount++;
             game.OnEnemyKilled();
         }
+    }
+
+    /// <summary>모행성 대폭발(#154): 화면의 적이 모두 붉게 폭발하며 사라진다 (점수 없음).</summary>
+    private void ExplodeAll(Planet planet)
+    {
+        foreach (var e in enemies)
+        {
+            if (e == null) continue;
+            MeteorExplosion.Spawn(e); // 풀로 돌려놓기 전에 위치·그림을 읽는다
+            ObjectPool.Release(e);
+        }
+        enemies.Clear();
+        SoundManager.Play(SoundManager.Kind.EnemyDie);
     }
 
     private void ClearAll()

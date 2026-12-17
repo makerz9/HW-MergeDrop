@@ -42,6 +42,29 @@ public class MergeGame : MonoBehaviour
     /// <summary>최고 점수 저장 키 (PlayerPrefs)</summary>
     private const string BestScoreKey = "MergeDrop.BestScore";
 
+    [Header("Planet Explosion (#154)")]
+    [Tooltip("행성 체력 0: 바로 이 시간 배율로 느려진다")]
+    [Range(0.01f, 1f)]
+    [SerializeField] private float explosionSlowTimeScale = 0.15f;
+    [Tooltip("느려짐·줌에 걸리는 실제 시간(초)")]
+    [SerializeField] private float explosionFocusTime = 0.6f;
+    [Tooltip("줌 크기: 카메라 크기 = 처음 크기 × 이 값")]
+    [Range(0.1f, 1f)]
+    [SerializeField] private float explosionZoomScale = 0.7f;
+    [Tooltip("금이 가며 빛이 새어 나오는 실제 시간(초)")]
+    [SerializeField] private float ruptureDuration = 3f;
+    [Tooltip("금+빛 연출 끝에 카메라가 흔들리는 거리(월드 단위)")]
+    [SerializeField] private float ruptureCameraShake = 0.12f;
+    [Tooltip("대폭발 때 블럭이 튕겨 나가는 속도 범위")]
+    [SerializeField] private Vector2 explosionLaunchSpeed = new(16f, 26f);
+    [Tooltip("대폭발 순간 카메라가 크게 흔들리는 거리(월드 단위)")]
+    [SerializeField] private float explosionCameraKick = 0.8f;
+    [Tooltip("대폭발 뒤 게임오버 슬로모션 때 카메라 크기 = 처음 크기 × 이 값 (1이면 원래 화면으로 줌아웃)")]
+    [Range(0.1f, 1.5f)]
+    [SerializeField] private float explosionEndZoomScale = 1f;
+    [Tooltip("대폭발 번쩍임 색")]
+    [SerializeField] private Color explosionColor = new(1f, 0.78f, 0.45f, 1f);
+
     [Header("Merge")]
     [SerializeField] private float mergePopDuration = 0.12f;
     [Tooltip("머지할 때 터져 나가는 작은 조각 수")]
@@ -69,10 +92,14 @@ public class MergeGame : MonoBehaviour
 
     /// <summary>판을 다시 시작할 때(R, 메뉴의 다시하기, 처음 시작) 알린다. 적 스포너 등이 화면을 비운다.</summary>
     public event System.Action Restarted;
+    /// <summary>모행성이 대폭발하는 순간 알린다. 적 스포너가 화면의 적을 모두 터뜨린다.</summary>
+    public event System.Action<Planet> PlanetExploded;
 
     public int Score { get; private set; }
     public int BestScore { get; private set; }
     public bool IsGameOver { get; private set; }
+    /// <summary>모행성 대폭발 연출(느려짐 → 금+빛 → 대폭발 → 결과 표시 전)이 진행 중인지. 이 동안 일시정지·재시작 입력을 막는다.</summary>
+    public bool IsPlanetExploding { get; private set; }
     public PieceTierTable TierTable => tierTable;
     public Piece PiecePrefab => piecePrefab;
     /// <summary>모든 행성의 블럭 (행성별 목록은 Planet.Pieces).</summary>
@@ -118,11 +145,13 @@ public class MergeGame : MonoBehaviour
             if (resultPending && (gameOverEffect == null || !gameOverEffect.IsPlaying))
             {
                 resultPending = false;
+                IsPlanetExploding = false;
                 hud.ShowScores(Score, BestScore);
             }
 
             var keyboard = Keyboard.current;
-            // 메뉴가 열려 있으면 메뉴의 다시하기로 한다
+            // 메뉴가 열려 있으면 메뉴의 다시하기로 한다. 대폭발 연출 중에는 결과가 뜰 때까지 기다린다
+            if (IsPlanetExploding) return;
             if (keyboard != null && keyboard.rKey.wasPressedThisFrame && !PauseMenu.IsPaused) Restart();
             return;
         }
@@ -205,15 +234,95 @@ public class MergeGame : MonoBehaviour
     }
 
     /// <summary>
-    /// planet의 체력을 줄이고(금도 그 행성에 감), 0이 되면 게임오버 (행성 하나라도 부서지면 끝).
-    /// hitPosition은 행성에 부딪힌 적의 위치로, 게임종료 연출에서 카메라가 그쪽으로 줌한다.
+    /// planet의 체력을 줄이고(금도 그 행성에 감), 0이 되면 행성 대폭발 연출 뒤 게임오버 (행성 하나라도 부서지면 끝).
+    /// hitPosition은 행성에 부딪힌 적의 위치 (지금 대폭발 연출은 행성 중심을 본다).
     /// </summary>
     public void DamagePlanet(Planet planet, int amount, Vector2 hitPosition)
     {
         if (IsGameOver || planet == null || amount <= 0) return;
         var destroyed = planet.Damage(amount);
         UpdateHealthHud();
-        if (destroyed) GameOver(hitPosition);
+        if (destroyed) StartCoroutine(PlanetExplosion(planet));
+    }
+
+    /// <summary>
+    /// 모행성 대폭발(#154). 모든 단계는 실제 시간으로 진행한다 (시간 배율이 느려져 있으므로).
+    ///   1. 바로 느려지며 행성 쪽으로 줌된다.
+    ///   2. ruptureDuration초 동안 금이 계속 가며 금 사이로 빛이 새어 나온다 (화면도 점점 흔들림).
+    ///   3. 대폭발: 행성이 사라지며 파편·번쩍임이 터지고, 블럭은 모두 바깥으로 튕겨 나가고, 화면의 적은 모두 폭발한다.
+    ///   4. 다시 느려지며(기존 게임종료 연출) 화면이 어두워지고 결과가 뜬다.
+    /// 게임오버 처리(점수·머지·드롭·공격 막힘, 최고 점수 저장)는 1에서 바로 한다.
+    /// </summary>
+    private IEnumerator PlanetExplosion(Planet planet)
+    {
+        IsGameOver = true;
+        IsPlanetExploding = true;
+        SaveBestScore();
+        if (orbitWarningIcons != null) orbitWarningIcons.HideAll();
+        foreach (var p in planets) p.SetOrbitColor(orbitDangerColor);
+
+        var center = planet.Center;
+        // 1. 즉시 느려짐 + 줌
+        if (gameOverEffect != null)
+            gameOverEffect.Focus(center, explosionZoomScale, explosionSlowTimeScale, explosionFocusTime);
+
+        // 2. 금 + 빛 (카메라 흔들림이 점점 세진다)
+        if (planet.Cracks != null) planet.Cracks.BeginRupture(ruptureDuration);
+        var elapsed = 0f;
+        while (elapsed < ruptureDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            var k = Mathf.Clamp01(elapsed / ruptureDuration);
+            if (gameOverEffect != null) gameOverEffect.SetShake(ruptureCameraShake * k * k);
+            yield return null;
+        }
+
+        // 3. 대폭발
+        Explode(planet);
+
+        // 4. 다시 느려지며 게임오버 (2초 동안 1 → 0, 원래 화면 크기로 줌아웃)
+        if (gameOverEffect != null)
+        {
+            gameOverEffect.SetShake(0f);
+            gameOverEffect.Kick(explosionCameraKick, 0.8f);
+            gameOverEffect.Play(center, explosionEndZoomScale);
+        }
+        hud.StartDarken();
+        resultPending = true; // 시간이 멈추면 Update에서 점수·최고 점수를 내려보낸다
+    }
+
+    /// <summary>행성을 숨기고 파편·번쩍임을 터뜨리고, 블럭을 바깥으로 튕기고, 적을 모두 터뜨린다.</summary>
+    private void Explode(Planet planet)
+    {
+        var center = planet.Center;
+        var diameter = planet.Radius * 2f;
+        var bodySprite = planet.BodySprite;
+        planet.Explode();
+        var bodyColor = planet.BodyColor; // 금 연출로 밝아진 색을 되돌린 뒤 읽는다
+
+        MeteorExplosion.SpawnBig(center, diameter * 2.2f, explosionColor, 1.2f);
+        // 행성 파편: 몸통 그림을 줄인 큰 조각 + 작은 조각이 멀리 사방으로
+        if (bodySprite != null)
+        {
+            MergeBurst.SpawnRandom(bodySprite, bodyColor, center, diameter * 0.16f, diameter * 2.2f, 14, 22, 1.6f);
+            MergeBurst.SpawnRandom(bodySprite, bodyColor, center, diameter * 0.07f, diameter * 3f, 18, 28, 1.4f);
+        }
+        SoundManager.Play(SoundManager.Kind.PlanetHit);
+        SoundManager.Play(SoundManager.Kind.Merge);
+
+        // 블럭: 중심에서 바깥으로, 가까운 블럭일수록 조금 더 세게 튕긴다
+        foreach (var p in pieces)
+        {
+            if (p == null) continue;
+            var offset = p.Body.position - center;
+            var dir = offset.sqrMagnitude > 0.0001f ? offset.normalized : Random.insideUnitCircle.normalized;
+            dir = (Vector2)(Quaternion.Euler(0f, 0f, Random.Range(-15f, 15f)) * dir);
+            var near = 1f - Mathf.Clamp01(offset.magnitude / Mathf.Max(0.01f, planet.OrbitRadius));
+            var speed = Mathf.Lerp(explosionLaunchSpeed.x, explosionLaunchSpeed.y, Mathf.Max(near, Random.value * 0.5f));
+            p.Launch(dir * speed, Random.Range(-720f, 720f));
+        }
+
+        PlanetExploded?.Invoke(planet);
     }
 
     /// <summary>HUD 체력 표시: 지금은 첫 행성 체력 (행성별 표시는 #101).</summary>
@@ -241,6 +350,7 @@ public class MergeGame : MonoBehaviour
 
         Score = 0;
         IsGameOver = false;
+        IsPlanetExploding = false;
         resultPending = false;
 
         hud.SetScore(Score);

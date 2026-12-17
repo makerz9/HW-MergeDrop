@@ -31,6 +31,7 @@ public class Piece : MonoBehaviour
 
     private MergeGame game;
     private Planet planet;
+    private bool launched; // 대폭발로 튕겨 나가는 중이면 행성 중력을 받지 않는다
 
     /// <summary>단계 색. 단계 그림에 곱해 칠하고, 이펙트(투사체·조각)에도 쓴다.</summary>
     public Color EffectColor { get; private set; } = Color.white;
@@ -55,6 +56,7 @@ public class Piece : MonoBehaviour
         Serial = serial;
         IsMerging = false;
         IsDropped = false;
+        launched = false;
         DroppedTime = 0f;
         Body.simulated = false;
         Body.linearVelocity = Vector2.zero;
@@ -112,8 +114,21 @@ public class Piece : MonoBehaviour
         Body.linearVelocity = Vector2.zero;
     }
 
+    /// <summary>
+    /// 모행성 대폭발(#154): 행성 중력을 끊고 velocity로 튕겨 나가며 spin(도/초)으로 돈다.
+    /// 들고 있던 조각(물리 꺼짐)도 물리를 켜서 함께 날아간다.
+    /// </summary>
+    public void Launch(Vector2 velocity, float spin)
+    {
+        launched = true;
+        Body.simulated = true;
+        Body.linearVelocity = velocity;
+        Body.angularVelocity = spin;
+    }
+
     private void FixedUpdate()
     {
+        if (launched) return;
         // 행성 중심 쪽으로 끌어당긴다 (들고 있는 조각·미리보기는 물리가 꺼져 있어 제외)
         if (game == null || !Body.simulated || planet == null || planet.Gravity == null) return;
         planet.Gravity.Apply(Body);

@@ -110,6 +110,8 @@ public class PauseMenu : MonoBehaviour
     public void Pause()
     {
         if (IsPaused) return;
+        // 모행성 대폭발 연출 중에는 메뉴를 열지 않는다 (결과가 뜬 뒤에는 열 수 있음)
+        if (game != null && game.IsPlanetExploding) return;
         IsPaused = true;
         // 게임오버 연출 중이면 시간은 GameOverEffect가 다루므로 그대로 둔다
         frozeTime = game == null || !game.IsGameOver;

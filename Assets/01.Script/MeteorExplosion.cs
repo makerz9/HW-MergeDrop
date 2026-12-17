@@ -31,6 +31,7 @@ public class MeteorExplosion : MonoBehaviour
     private float size;
     private Color color;
     private float elapsed;
+    private float duration = Duration;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => active.Clear();
@@ -52,12 +53,7 @@ public class MeteorExplosion : MonoBehaviour
         var diameter = enemy.VisualDiameter;
         var color = enemy.ExplosionColor;
 
-        var fx = ObjectPool.Get<MeteorExplosion>(Create);
-        fx.transform.position = position;
-        fx.size = diameter;
-        fx.color = color;
-        fx.elapsed = 0f;
-        fx.Apply(0f);
+        Flash(position, diameter, color, Duration);
 
         // 파편은 매번 개수·방향·크기·거리·회전이 무작위 (#148)
         // 붉은 불씨: 작은 빛 점이 멀리 사방으로
@@ -69,6 +65,28 @@ public class MeteorExplosion : MonoBehaviour
         // 종류 색(트레일 색) 파편
         if (enemy.Sprite != null)
             MergeBurst.SpawnRandom(enemy.Sprite, enemy.BaseColor, position, diameter * 0.16f, diameter * 1.5f, 3, 8, 0.5f);
+    }
+
+    /// <summary>
+    /// 모행성 대폭발(#154): position에서 지름 diameter 크기의 큰 번쩍임·충격파를 seconds초 동안 터뜨린다.
+    /// 불씨도 함께 멀리 뿌린다. 행성 파편은 부르는 쪽에서 따로 뿌린다.
+    /// </summary>
+    public static void SpawnBig(Vector2 position, float diameter, Color color, float seconds)
+    {
+        Flash(position, diameter, color, seconds);
+        MergeBurst.SpawnRandom(GlowSprite, CoreColor, position, diameter * 0.08f, diameter * 1.6f, 24, 36, seconds * 1.2f);
+        MergeBurst.SpawnRandom(GlowSprite, color, position, diameter * 0.06f, diameter * 1.2f, 16, 24, seconds);
+    }
+
+    private static void Flash(Vector2 position, float diameter, Color color, float seconds)
+    {
+        var fx = ObjectPool.Get<MeteorExplosion>(Create);
+        fx.transform.position = position;
+        fx.size = diameter;
+        fx.color = color;
+        fx.duration = Mathf.Max(0.05f, seconds);
+        fx.elapsed = 0f;
+        fx.Apply(0f);
     }
 
     private static MeteorExplosion Create()
@@ -95,12 +113,12 @@ public class MeteorExplosion : MonoBehaviour
     {
         elapsed += Time.deltaTime;
         Apply(elapsed);
-        if (elapsed >= Duration) ObjectPool.Release(this);
+        if (elapsed >= duration) ObjectPool.Release(this);
     }
 
     private void Apply(float t)
     {
-        var k = Mathf.Clamp01(t / Duration);
+        var k = Mathf.Clamp01(t / duration);
         var easeOut = 1f - (1f - k) * (1f - k) * (1f - k);
 
         glow.transform.localScale = Vector3.one * (size * Mathf.Lerp(GlowStartScale, GlowEndScale, easeOut));
@@ -113,7 +131,7 @@ public class MeteorExplosion : MonoBehaviour
         r.a = color.a * (1f - k);
         ring.color = r;
 
-        var kc = Mathf.Clamp01(t / CoreDuration);
+        var kc = Mathf.Clamp01(t / (CoreDuration * duration / Duration));
         core.transform.localScale = Vector3.one * (size * Mathf.Lerp(0.9f, 0.4f, kc));
         var c = Color.Lerp(Color.white, CoreColor, kc);
         c.a = 1f - kc;

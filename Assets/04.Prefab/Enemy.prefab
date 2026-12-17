@@ -634,13 +634,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da84489e9b6ee8547aac92c4ec2c69e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
-  maxHealth: 10
+  maxHealth: 20
   speed: 0.75
   effectSprite: {fileID: 21300000, guid: 766c59cfd59d8694a86ecf9e61332966, type: 3}
   effectColor: {r: 1, g: 0.5411765, b: 0.11764706, a: 1}
   visual: {fileID: 1540902866580887555}
   spinSpeed: 180
   trail: {fileID: 7242923671040728517}
+  trailLength: 3.2
+  trailWidthScale: 0.5625
+  trailAlpha: 1
+  explosionColor: {r: 1, g: 0.18, b: 0.1, a: 1}
 --- !u!114 &7802689341634557975
 MonoBehaviour:
   m_ObjectHideFlags: 0

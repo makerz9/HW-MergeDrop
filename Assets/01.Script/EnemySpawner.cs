@@ -4,7 +4,10 @@ using UnityEngine;
 
 /// <summary>
 /// 화면 바깥 사방에서 적을 일정 간격으로 만든다.
-/// 적 종류(네모·세모)는 한 마리마다 종류별 확률(가중치)로 고른다. 기본은 네모 60%, 세모 40%.
+/// 적 종류(네모·세모·UFO)는 한 마리마다 종류별 가중치로 고른다. 기본은 네모 60, 세모 40, UFO 30 (#164)
+/// → 합 130에 대한 비율이라 약 46% / 31% / 23%.
+/// UFO는 프리팹·씬 없이 첫 적 종류(네모 메테오)를 꺼진 채로 복제해 틀을 만들고(UfoEnemy 추가, 그림·체력·속도·색 교체),
+/// 그 틀을 프리팹처럼 풀에서 꺼내 쓴다.
 /// 스폰 거리 = max(최소 반경, 카메라 화면 대각선 절반 + 여백) × 스폰 거리 배율(0.8).
 /// 배율 때문에 화면 모서리 근처에서는 적이 화면 안쪽에서 나타날 수 있다.
 /// 스폰 중심과 적이 향하는 행성은 지금은 첫 행성이다 (#99·#100에서 행성이 늘면 바뀜).
@@ -42,7 +45,14 @@ public class EnemySpawner : MonoBehaviour
     [Tooltip("배율을 곱한 스폰 거리에 더할 값(유닛)")]
     [SerializeField] private float spawnRadiusBonus = 1f;
 
+    [Header("UFO (#164)")]
+    [Tooltip("UFO 생성 가중치 (0이면 안 나옴)")]
+    [Min(0f)] [SerializeField] private float ufoWeight = 30f;
+    [Tooltip("UFO 체력 (네모 메테오와 같음)")]
+    [SerializeField] private int ufoHealth = 10;
+
     private readonly List<Enemy> enemies = new();
+    private Enemy ufoTemplate;
     private float spawnTimer;
 
     public IReadOnlyList<Enemy> Enemies => enemies;
@@ -102,10 +112,11 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
-    /// <summary>가중치 비율대로 적 프리팹 하나를 고른다. 고를 게 없으면 null.</summary>
+    /// <summary>가중치 비율대로 적 프리팹 하나를 고른다 (UFO 틀 포함). 고를 게 없으면 null.</summary>
     private Enemy PickEnemyPrefab()
     {
-        var total = 0f;
+        var ufo = ufoWeight > 0f ? UfoTemplate : null;
+        var total = ufo != null ? ufoWeight : 0f;
         foreach (var t in enemyTypes)
             if (t != null && t.prefab != null && t.weight > 0f) total += t.weight;
         if (total <= 0f) return null;
@@ -119,7 +130,34 @@ public class EnemySpawner : MonoBehaviour
             if (roll < t.weight) return t.prefab;
             roll -= t.weight;
         }
-        return last; // 부동소수 오차로 끝까지 온 경우
+        return ufo != null ? ufo : last; // 남은 몫은 UFO (부동소수 오차로 끝까지 온 경우 포함)
+    }
+
+    /// <summary>
+    /// UFO 틀(#164). 처음 필요할 때 첫 적 종류(네모 메테오)를 꺼진 부모 아래에 복제해 만든다.
+    /// 꺼진 채라 Awake가 돌지 않고, 풀에서 이 틀을 복제할 때 바뀐 값으로 깨어난다.
+    /// </summary>
+    private Enemy UfoTemplate
+    {
+        get
+        {
+            if (ufoTemplate != null) return ufoTemplate;
+            Enemy source = null;
+            foreach (var t in enemyTypes)
+                if (t != null && t.prefab != null) { source = t.prefab; break; }
+            if (source == null) return null;
+
+            var holder = new GameObject("UfoTemplate");
+            holder.SetActive(false);
+            holder.transform.SetParent(transform, false);
+            var template = Instantiate(source, holder.transform);
+            template.name = "EnemyUfo";
+            template.ConfigureAsUfo(ufoHealth, UfoEnemy.DefaultApproachSpeed, UfoEnemy.TrailColor, UfoEnemy.TrailColor,
+                UfoEnemy.UfoSprite);
+            template.gameObject.AddComponent<UfoEnemy>();
+            ufoTemplate = template;
+            return ufoTemplate;
+        }
     }
 
     private void Spawn()
@@ -133,6 +171,7 @@ public class EnemySpawner : MonoBehaviour
         enemy.name = prefab.name;
         // 닿는 거리 = 행성 반지름 + 적 반지름(프리팹 크기에서 바로 읽음)
         enemy.Setup(planet.Center, planet.Radius + enemy.Radius, e => OnEnemyReachedPlanet(e, planet), OnEnemyKilled);
+        if (enemy.TryGetComponent(out UfoEnemy ufo)) ufo.Begin(game, planet); // UFO는 궤도 바깥을 돌며 쏜다
         enemies.Add(enemy);
     }
 
@@ -171,6 +210,7 @@ public class EnemySpawner : MonoBehaviour
             ObjectPool.Release(e);
         }
         enemies.Clear();
+        UfoProjectile.ReleaseAll();
         SoundManager.Play(SoundManager.Kind.EnemyDie);
     }
 
@@ -179,6 +219,7 @@ public class EnemySpawner : MonoBehaviour
         foreach (var e in enemies)
             if (e != null) ObjectPool.Release(e);
         enemies.Clear();
+        UfoProjectile.ReleaseAll();
         spawnTimer = 0f;
         KillCount = 0;
     }

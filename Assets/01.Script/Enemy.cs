@@ -7,6 +7,7 @@ using UnityEngine;
 /// 종류별 체력·속도는 프리팹 값으로 정한다 (네모 체력 10·속도 0.75, 세모는 체력 절반·속도 두 배).
 /// 메테오 그림(visual 자식)은 날아오는 동안 계속 회전하고, 뒤에 종류별 색 트레일을 남긴다.
 /// 체력 바는 회전하지 않는 루트의 자식이라 똑바로 서 있다.
+/// UFO(#164)는 같은 컴포넌트에 UfoEnemy가 붙어 움직임을 대신 맡는다 (행성에 닿지 않고 궤도 바깥을 돈다).
 /// 콜라이더는 트리거라 블럭(조각)에 막히지 않고 통과한다.
 /// 행성 표면에 닿으면 알림(onReachPlanet)을 한 번 보내고, 처리(파괴·체력 감소)는 스포너가 한다.
 /// 블럭 공격(TakeDamage)으로 체력이 0이 되면 알림(onKilled)을 한 번 보내고, 파괴는 스포너가 한다.
@@ -55,6 +56,7 @@ public class Enemy : MonoBehaviour
     private SpriteRenderer sprite;
     private EnemyHealthBar healthBar;
     private float spinDirection = 1f;
+    private UfoEnemy ufo;
 
     /// <summary>
     /// Setup마다 바뀌는 번호. 풀에서 재사용된 적을 이전 적과 구분한다
@@ -76,6 +78,12 @@ public class Enemy : MonoBehaviour
     /// <summary>메테오 그림의 월드 지름 (판정보다 크다).</summary>
     public float VisualDiameter => visual != null && visual.sprite != null
         ? Mathf.Max(visual.bounds.size.x, visual.bounds.size.y) : Radius * 2f;
+    /// <summary>그림 렌더러 (UFO가 흔들림·투사체 재질에 쓴다).</summary>
+    public SpriteRenderer VisualRenderer => visual;
+    /// <summary>뒤에 남는 트레일 (UFO가 속도에 맞춰 길이를 바꾼다).</summary>
+    public TrailRenderer Trail => trail;
+    /// <summary>트레일 꼬리 길이(월드 유닛).</summary>
+    public float TrailLength => trailLength;
     /// <summary>처치될 때 붉은 폭발 색.</summary>
     public Color ExplosionColor => explosionColor;
     /// <summary>월드 기준 반지름 (스프라이트 지름 1 유닛 x 스케일).</summary>
@@ -86,6 +94,7 @@ public class Enemy : MonoBehaviour
         body = GetComponent<Rigidbody2D>();
         sprite = visual != null ? visual : GetComponent<SpriteRenderer>();
         healthBar = GetComponent<EnemyHealthBar>();
+        ufo = GetComponent<UfoEnemy>();
         Health = maxHealth;
         SetupTrail();
     }
@@ -140,7 +149,31 @@ public class Enemy : MonoBehaviour
 
         // 회전 방향·시작 각도는 한 마리마다 무작위
         spinDirection = UnityEngine.Random.value < 0.5f ? -1f : 1f;
-        if (visual != null) visual.transform.localRotation = Quaternion.Euler(0f, 0f, UnityEngine.Random.Range(0f, 360f));
+        // 돌지 않는 적(UFO)은 똑바로 세운다
+        if (visual != null)
+            visual.transform.localRotation = spinSpeed != 0f
+                ? Quaternion.Euler(0f, 0f, UnityEngine.Random.Range(0f, 360f))
+                : Quaternion.identity;
+    }
+
+    /// <summary>
+    /// UFO 틀 만들기(#164): 스포너가 네모 메테오를 복제한 틀(아직 꺼져 있어 Awake 전)에 UFO 값을 넣는다.
+    /// 그림은 visualSprite로 바꾸고, 원래 메테오 그림과 같은 지름이 되게 크기를 맞춘다. 회전은 하지 않는다.
+    /// </summary>
+    public void ConfigureAsUfo(int health, float moveSpeed, Color color, Color explosion, Sprite visualSprite)
+    {
+        maxHealth = health;
+        speed = moveSpeed;
+        effectColor = color;
+        explosionColor = explosion;
+        spinSpeed = 0f;
+        if (visual == null || visualSprite == null) return;
+        var t = visual.transform;
+        var oldSize = visual.sprite != null ? Mathf.Max(visual.sprite.bounds.size.x, visual.sprite.bounds.size.y) * t.localScale.x : 1.5f;
+        visual.sprite = visualSprite;
+        var newSize = Mathf.Max(visualSprite.bounds.size.x, visualSprite.bounds.size.y);
+        if (newSize > 0f) t.localScale = Vector3.one * (oldSize / newSize);
+        t.localRotation = Quaternion.identity;
     }
 
     /// <summary>피해를 입는다. 체력이 0이 되면 처치 알림을 한 번 보낸다.</summary>
@@ -163,7 +196,8 @@ public class Enemy : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (reached || IsDead) return;
+        // UFO는 UfoEnemy가 움직인다
+        if (reached || IsDead || ufo != null) return;
 
         var toTarget = target - body.position;
         var distance = toTarget.magnitude;

@@ -2,7 +2,9 @@
 # 플래닛 머지 디펜스
 - 행성을 떨어뜨려 합치고 더 강력하게 만들어 메테오를 방어하는 디펜스-머지 장르 게임
 
-플레이 화면
+## 플레이 화면
+<img width="1078" height="608" alt="image" src="https://github.com/user-attachments/assets/c11542b4-7cb2-420c-9574-2db73f7bbfb8" />
+
 
 ## 조작법
 

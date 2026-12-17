@@ -29,6 +29,16 @@ public class Enemy : MonoBehaviour
     [Tooltip("초당 회전 각도. 방향은 스폰마다 무작위")]
     [SerializeField] private float spinSpeed = 180f;
     [SerializeField] private TrailRenderer trail;
+    [Tooltip("트레일 꼬리 길이(월드 유닛). 느린 네모도 빠른 세모도 같은 길이가 되게 속도로 나눠 시간을 정한다 (#146)")]
+    [SerializeField] private float trailLength = 3.2f;
+    [Tooltip("트레일 시작 굵기 = 메테오 그림 지름 x 이 값 (#146)")]
+    [SerializeField] private float trailWidthScale = 0.75f;
+    [Tooltip("트레일 시작 불투명도 (#146)")]
+    [SerializeField] private float trailAlpha = 1f;
+
+    [Header("Explosion (#146)")]
+    [Tooltip("처치될 때 붉은 폭발 색")]
+    [SerializeField] private Color explosionColor = new(1f, 0.18f, 0.1f, 1f);
 
     private static readonly List<Enemy> active = new();
     private static int spawnCounter;
@@ -60,6 +70,13 @@ public class Enemy : MonoBehaviour
     public Sprite Sprite => effectSprite != null ? effectSprite : sprite != null ? sprite.sprite : null;
     /// <summary>피격 조각 색 (트레일 색).</summary>
     public Color BaseColor => effectColor;
+    /// <summary>메테오 그림 스프라이트 (파괴 조각에 쓴다).</summary>
+    public Sprite VisualSprite => visual != null ? visual.sprite : Sprite;
+    /// <summary>메테오 그림의 월드 지름 (판정보다 크다).</summary>
+    public float VisualDiameter => visual != null && visual.sprite != null
+        ? Mathf.Max(visual.bounds.size.x, visual.bounds.size.y) : Radius * 2f;
+    /// <summary>처치될 때 붉은 폭발 색.</summary>
+    public Color ExplosionColor => explosionColor;
     /// <summary>월드 기준 반지름 (스프라이트 지름 1 유닛 x 스케일).</summary>
     public float Radius => transform.lossyScale.x * 0.5f;
 
@@ -69,6 +86,27 @@ public class Enemy : MonoBehaviour
         sprite = visual != null ? visual : GetComponent<SpriteRenderer>();
         healthBar = GetComponent<EnemyHealthBar>();
         Health = maxHealth;
+        SetupTrail();
+    }
+
+    /// <summary>
+    /// 트레일을 눈에 띄게 맞춘다 (#146). 프리팹의 0.35초는 느린 네모(초당 0.75)에선 꼬리가 0.26 유닛뿐이라
+    /// 지름 1.8 메테오 그림에 다 가려졌다. 길이를 유닛으로 정하고 속도로 나눠 시간을 구한다.
+    /// 프리팹을 다시 만들지 않아도 되게 실행 중에 정한다.
+    /// </summary>
+    private void SetupTrail()
+    {
+        if (trail == null) return;
+        trail.time = trailLength / Mathf.Max(0.05f, speed);
+        trail.widthMultiplier = VisualDiameter * trailWidthScale;
+        // 머리 쪽은 진하게 오래 유지하다 꼬리 끝에서 사라지게
+        trail.widthCurve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.4f, 0.7f), new Keyframe(1f, 0f));
+        var c = effectColor;
+        var gradient = new Gradient();
+        gradient.SetKeys(
+            new[] { new GradientColorKey(Color.Lerp(c, Color.white, 0.35f), 0f), new GradientColorKey(c, 0.25f), new GradientColorKey(c, 1f) },
+            new[] { new GradientAlphaKey(trailAlpha, 0f), new GradientAlphaKey(trailAlpha * 0.7f, 0.45f), new GradientAlphaKey(0f, 1f) });
+        trail.colorGradient = gradient;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

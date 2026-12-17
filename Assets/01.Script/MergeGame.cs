@@ -213,6 +213,7 @@ public class MergeGame : MonoBehaviour
         pieces.Clear();
         BlockProjectile.ReleaseAll();
         MergeBurst.ReleaseAll();
+        MeteorExplosion.ReleaseAll();
         Fireworks.ReleaseAll();
         if (scorePopup != null) scorePopup.Clear();
         if (orbitWarningIcons != null) orbitWarningIcons.HideAll();

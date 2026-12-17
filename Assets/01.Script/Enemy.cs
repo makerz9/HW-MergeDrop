@@ -61,10 +61,11 @@ public class Enemy : MonoBehaviour
     /// (예: 투사체가 죽은 적 대신 같은 오브젝트로 다시 나온 새 적을 쫓지 않게).
     /// </summary>
     public int SpawnId { get; private set; }
-    public int Health { get; private set; }
+    /// <summary>남은 체력. 블럭 공격이 0.5 단위라 소수 (#158).</summary>
+    public float Health { get; private set; }
     public int MaxHealth => maxHealth;
     public float Speed => speed;
-    public bool IsDead => Health <= 0;
+    public bool IsDead => Health <= 0f;
     public Vector2 Position => body.position;
     /// <summary>피격 조각에 쓰는 모양: 꽉 찬 같은 도형(effectSprite), 없으면 적 스프라이트.</summary>
     public Sprite Sprite => effectSprite != null ? effectSprite : sprite != null ? sprite.sprite : null;
@@ -143,10 +144,10 @@ public class Enemy : MonoBehaviour
     }
 
     /// <summary>피해를 입는다. 체력이 0이 되면 처치 알림을 한 번 보낸다.</summary>
-    public void TakeDamage(int amount)
+    public void TakeDamage(float amount)
     {
-        if (IsDead || reached || amount <= 0) return;
-        Health = Mathf.Max(0, Health - amount);
+        if (IsDead || reached || amount <= 0f) return;
+        Health = Mathf.Max(0f, Health - amount);
         if (IsDead) onKilled?.Invoke(this);
     }
 

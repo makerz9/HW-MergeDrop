@@ -16,7 +16,7 @@ public class BlockProjectile : MonoBehaviour
 
     private Enemy target;
     private int targetId;
-    private int damage;
+    private float damage;
     private float speed;
     private float hitDistance;
     private HitEffect hitEffect;
@@ -57,7 +57,7 @@ public class BlockProjectile : MonoBehaviour
     /// <param name="color">투사체·트레일 색 (블럭의 단계 색).</param>
     /// <param name="shape">투사체 모양 (블럭의 꽉 찬 이펙트 스프라이트).</param>
     public static BlockProjectile Spawn(SpriteRenderer source, Color color, Sprite shape, Vector2 position, float diameter,
-        Enemy target, int damage, float speed, HitEffect hitEffect)
+        Enemy target, float damage, float speed, HitEffect hitEffect)
     {
         var p = ObjectPool.Get<BlockProjectile>(Create);
         var t = p.transform;

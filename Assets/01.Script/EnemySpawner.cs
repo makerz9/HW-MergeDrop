@@ -50,6 +50,9 @@ public class EnemySpawner : MonoBehaviour
 
     public IReadOnlyList<Enemy> Enemies => enemies;
 
+    /// <summary>이번 판에 블럭 공격으로 파괴한 적(메테오) 수. 재시작하면 0 (스탯 UI가 표시).</summary>
+    public int KillCount { get; private set; }
+
     /// <summary>적이 향할 행성. 지금은 첫 행성.</summary>
     private Planet TargetPlanet => game != null ? game.FirstPlanet : null;
     /// <summary>스폰 중심. 지금은 첫 행성 중심.</summary>
@@ -140,7 +143,11 @@ public class EnemySpawner : MonoBehaviour
         enemies.Remove(enemy);
         ObjectPool.Release(enemy);
         SoundManager.Play(SoundManager.Kind.EnemyDie);
-        if (game != null && !game.IsGameOver) game.OnEnemyKilled();
+        if (game != null && !game.IsGameOver)
+        {
+            KillCount++;
+            game.OnEnemyKilled();
+        }
     }
 
     private void ClearAll()
@@ -149,5 +156,6 @@ public class EnemySpawner : MonoBehaviour
             if (e != null) ObjectPool.Release(e);
         enemies.Clear();
         spawnTimer = 0f;
+        KillCount = 0;
     }
 }

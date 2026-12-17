@@ -88,8 +88,9 @@ public class MergeGame : MonoBehaviour
     [SerializeField] private int satelliteStage = 10;
 
     [Header("Merge Shockwave (#158)")]
-    [Tooltip("충격파 데미지 = 합쳐져 만들어진 블럭의 기본 공격력 × 이 값 (2단계 1 × 5 = 5)")]
-    [SerializeField] private float shockwaveDamageMultiplier = 5f;
+    // #166: 5 → 10배. 씬에 저장된 옛 값(5)이 덮지 않게 이름을 바꿈 (옛 이름 shockwaveDamageMultiplier)
+    [Tooltip("충격파 데미지 = 합쳐져 만들어진 블럭의 기본 공격력 × 이 값 (2단계 0.75 × 10 = 7.5)")]
+    [SerializeField] private float mergeDamageMultiplier = 10f;
     [Tooltip("가장 작은 머지(2단계 탄생) 충격파가 덮는 화면 넓이 비율 (0.25 = 화면의 1/4)")]
     [Range(0.01f, 1f)]
     [SerializeField] private float shockwaveScreenCoverage = 0.25f;
@@ -127,6 +128,8 @@ public class MergeGame : MonoBehaviour
     /// <summary>모행성 대폭발 연출(느려짐 → 금+빛 → 대폭발 → 결과 표시 전)이 진행 중인지. 이 동안 일시정지·재시작 입력을 막는다.</summary>
     public bool IsPlanetExploding { get; private set; }
     public PieceTierTable TierTable => tierTable;
+    /// <summary>HUD 캔버스 (DropController의 "드랍 대기중입니다" 글자가 이 아래에 붙는다).</summary>
+    public GameHud Hud => hud;
     public Piece PiecePrefab => piecePrefab;
     /// <summary>모든 행성의 블럭 (행성별 목록은 Planet.Pieces).</summary>
     public IReadOnlyList<Piece> Pieces => pieces;
@@ -272,8 +275,8 @@ public class MergeGame : MonoBehaviour
     public float ShockwaveDamageForTier(int tier)
     {
         var attack = piecePrefab != null ? piecePrefab.GetComponent<BlockAttack>() : null;
-        var baseDamage = attack != null ? attack.DamageForTier(tier) : (tier + 1) * 0.5f;
-        return baseDamage * shockwaveDamageMultiplier;
+        var baseDamage = attack != null ? attack.DamageForTier(tier) : (tier + 1) * 0.375f;
+        return baseDamage * mergeDamageMultiplier;
     }
 
     /// <summary>

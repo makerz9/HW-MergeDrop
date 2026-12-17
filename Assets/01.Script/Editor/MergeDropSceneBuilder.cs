@@ -86,8 +86,9 @@ public static class MergeDropSceneBuilder
     private const float CameraMargin = 1f;
     // 적: 네모 한 변(세모 밑변) 길이(유닛). 행성 표면에서 멈추는 거리 = 행성 반지름 + 한 변 절반
     private const float EnemySize = 1.2f;  // #135: 0.6의 2배
-    // 네모 적 체력·속도(초당 유닛). 세모 적은 체력 절반, 속도 두 배
-    private const int EnemyHealth = 10;
+    // 네모 적 체력·속도(초당 유닛). 세모 적은 속도 두 배
+    private const int EnemyHealth = 20;        // #166: 10의 2배
+    private const int TriangleEnemyHealth = 5; // 세모는 그대로 (예전 네모 체력의 절반)
     private const float EnemySpeed = 0.75f; // #126: 0.5의 1.5배
     // 메테오 그림 지름 = 적 크기 × 이 값. 불꽃까지 포함한 그림이라 돌 부분이 예전 도형 크기쯤 되게 키운다
     private const float MeteorVisualScale = 1.5f;
@@ -196,7 +197,7 @@ public static class MergeDropSceneBuilder
         CreateEnemyPrefab(EnemyPrefabPath, "Enemy", LoadMeteor(SquareMeteorName, neonSquare), square, SquareEnemyColor,
             EnemyHealth, EnemySpeed, square);
         CreateEnemyPrefab(TriangleEnemyPrefabPath, "EnemyTriangle", LoadMeteor(TriangleMeteorName, neonTriangle), solidTriangle,
-            TriangleEnemyColor, Mathf.Max(1, EnemyHealth / 2), EnemySpeed * 2f, square);
+            TriangleEnemyColor, TriangleEnemyHealth, EnemySpeed * 2f, square);
     }
 
     // ---------- Assets ----------

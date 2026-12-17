@@ -101,9 +101,9 @@ public class StatsPanel : MonoBehaviour
 
             if (row.count == count) continue;
             row.count = count;
-            var damage = attackFormula != null ? attackFormula.DamageForTier(tier) : (tier + 1) * 0.5f;
+            var damage = attackFormula != null ? attackFormula.DamageForTier(tier) : (tier + 1) * 0.375f;
             var range = attackFormula != null ? attackFormula.RangeForTier(tier) : 0f;
-            row.label.text = $"Lv{tier + 1}  ×{count}   ATK {damage:0.#}   RNG {range:0.0}";
+            row.label.text = $"Lv{tier + 1}  ×{count}   ATK {damage:0.##}   RNG {range:0.0}";
         }
     }
 

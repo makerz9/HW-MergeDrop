@@ -85,7 +85,7 @@ public static class MergeDropSceneBuilder
     // 궤도 바깥으로 가장 큰 조각(반지름 1.78)이 보일 만큼의 여백
     private const float CameraMargin = 1f;
     // 적: 네모 한 변(세모 밑변) 길이(유닛). 행성 표면에서 멈추는 거리 = 행성 반지름 + 한 변 절반
-    private const float EnemySize = 0.6f;
+    private const float EnemySize = 1.2f;  // #135: 0.6의 2배
     // 네모 적 체력·속도(초당 유닛). 세모 적은 체력 절반, 속도 두 배
     private const int EnemyHealth = 10;
     private const float EnemySpeed = 0.75f; // #126: 0.5의 1.5배
@@ -93,7 +93,7 @@ public static class MergeDropSceneBuilder
     private const float MeteorVisualScale = 1.5f;
     private const float MeteorSpinSpeed = 180f;     // 초당 회전 각도
     private const float MeteorTrailTime = 0.35f;
-    private const float MeteorTrailWidth = 0.45f;   // 트레일 시작 굵기(월드)
+    private const float MeteorTrailWidth = 0.9f;    // 트레일 시작 굵기(월드). #135: 메테오 2배라 0.45의 2배
     private const float MeteorTrailAlpha = 0.8f;
     // 한 마리마다 종류를 고르는 가중치: 네모 60%, 세모 40%
     private const float SquareEnemyWeight = 60f;
@@ -101,7 +101,7 @@ public static class MergeDropSceneBuilder
     // 적 체력 바(월드 단위): 가로·세로 길이, 적 중심에서 바 중심까지 높이
     private const float HealthBarWidth = 0.7f;
     private const float HealthBarHeight = 0.08f;
-    private const float HealthBarOffset = 0.48f;
+    private const float HealthBarOffset = 0.96f; // #135: 메테오 2배라 0.48의 2배
 
     // 네온 스프라이트 텍스처 크기(px)와 외곽선·속 규칙
     private const int NeonTextureSize = 256;

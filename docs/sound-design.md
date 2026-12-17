@@ -39,12 +39,14 @@ SoundManager.Play(SoundManager.Kind.Merge);
 
 | 종류 | 부르는 곳 | 순간 | 파일 | 볼륨 | 최소 간격(초) |
 | --- | --- | --- | --- | --- | --- |
-| `Drop` | `DropController` | 블럭을 떨어뜨릴 때 | `falling-planetspawn.wav` | 0.5 | 0 |
-| `Merge` | `MergeGame` | 블럭이 합쳐질 때 | `mergepop.wav` | 0.5 | 0.03 |
-| `Fire` | `BlockAttack` | 블럭이 쏠 때 | `attackfirebullet.wav` | 0.25 | 0.06 |
-| `Hit` | `BlockProjectile` | 투사체가 적에 맞을 때 | `attackhit.flac` | 0.3 | 0.06 |
+| `Drop` | `DropController`, `PauseMenu`·`TitleScreen` | 블럭을 떨어뜨릴 때, 효과음 슬라이더를 움직일 때(크기 미리 듣기) | `falling-planetspawn.wav` | 0.5 | 0 |
+| `Merge` | `MergeGame` | 블럭이 합쳐질 때, 모행성 대폭발 | `mergepop.wav` | 0.5 | 0.03 |
+| `Fire` | `BlockAttack`, `UfoEnemy` | 블럭이 쏠 때, UFO가 쏠 때 | `attackfirebullet.wav` | 0.25 | 0.06 |
+| `Hit` | `BlockProjectile`, `Satellite` | 투사체가 적에 맞을 때, 위성 충격파 | `attackhit.flac` | 0.3 | 0.06 |
 | `EnemyDie` | `EnemySpawner` | 적을 처치할 때 | `enemydie.wav` | 0.4 | 0.05 |
-| `PlanetHit` | `EnemySpawner` | 적이 행성에 닿을 때 | `hitplanet.ogg` | 0.5 | 0.05 |
+| `PlanetHit` | `EnemySpawner`, `UfoProjectile`, `MergeGame` | 메테오가 행성에 닿을 때, UFO 투사체가 행성에 맞을 때, 금단 벌칙, 모행성 대폭발 | `hitplanet.ogg` | 0.5 | 0.05 |
+
+- 새 소리 파일은 아직 없다. UFO·위성·금단·대폭발은 위 6개 소리를 다시 쓴다.
 
 ### 겹침 방지
 소리마다 최소 간격이 있다. 블럭 여러 개가 동시에 쏴도 간격 안의 같은 소리는 한 번만 난다. 간격은 슬로모션에도 같게 실제 시간(`Time.unscaledTime`)으로 잰다.
@@ -85,7 +87,7 @@ void HandleGameOver() => Play(Kind.GameOver);
 
 | 순간 | 톤 규칙 |
 | --- | --- |
-| 경계선 경고 | 낮고 반복되는 "삐". 짜증 나지 않게 짧게 |
+| 금단 경고(궤도 걸침) | 낮고 반복되는 "삐". 짜증 나지 않게 짧게 |
 | 게임오버 | 내려가는 음, 1초 안팎 |
 | 버튼 | 아주 짧은 클릭 |
 | 머지 단계별 음높이 | 단계가 오를수록 음이 높아짐 |
@@ -98,7 +100,7 @@ void HandleGameOver() => Play(Kind.GameOver);
 
 - 느긋한 템포, 밝은 장조, 끊김 없이 반복 재생
 - 효과음을 가리지 않게 작게 (효과음 볼륨 0.25~0.5와 비슷하게)
-- R 재시작·게임오버에도 멈추지 않고 이어서 재생한다
+- 타이틀 화면부터 나오고, R 재시작·게임오버에도 멈추지 않고 이어서 재생한다
 - 파일은 효과음과 같이 `Assets/05.Sound`에 둔다
 
 ### 사운드 매니저에서 BGM 재생
@@ -118,4 +120,4 @@ void HandleGameOver() => Play(Kind.GameOver);
 | `attackhit.flac` | - | - |
 | `enemydie.wav` | - | - |
 | `hitplanet.ogg` | - | - |
-| `Waterflame x F-777 - Moonbeam.mp3` | Waterflame x F-777 | - |
+| `Waterflame x F-777 - Moonbeam.mp3` | F-777 x Waterflame - Moonbeam (https://www.youtube.com/watch?v=HBiM-h9rEDA) | CC0 |

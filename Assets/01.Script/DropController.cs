@@ -30,7 +30,7 @@ public class DropController : MonoBehaviour
     [SerializeField] private float demoMoveDuration = 2f;
 
     [Header("Drop Cooldown Gauge")]
-    [Tooltip("쿨타임 동안 블럭 옆 게이지가 아래에서부터 차오른다. 다 차면 숨기고 떨굴 수 있다")]
+    // 쿨타임 동안 블럭 옆 게이지가 아래에서부터 차오른다. 다 차면 숨기고 떨굴 수 있다
     [Tooltip("게이지와 블럭 가장자리 사이 간격")]
     [SerializeField] private float gaugeGap = 0.2f;
     [SerializeField] private float gaugeWidth = 0.12f;

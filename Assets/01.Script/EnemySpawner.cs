@@ -69,7 +69,8 @@ public class EnemySpawner : MonoBehaviour
     {
         // 재시작(R·메뉴의 다시하기)은 MergeGame.Restarted로 받아 적을 모두 치운다 (게임 중 재시작도 포함)
         var isGameOver = game != null && game.IsGameOver;
-        if (isGameOver || spawnPerSecond <= 0f) return;
+        // 타이틀 화면 데모에는 적이 나오지 않는다
+        if (isGameOver || spawnPerSecond <= 0f || TitleScreen.IsOpen) return;
 
         spawnTimer += Time.deltaTime;
         var interval = 1f / spawnPerSecond;

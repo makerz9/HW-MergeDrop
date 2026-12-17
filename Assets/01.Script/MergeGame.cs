@@ -98,7 +98,8 @@ public class MergeGame : MonoBehaviour
 
         if (scorePopup == null && hud != null) scorePopup = ScorePopup.Create(hud.transform);
         if (pauseMenu == null) pauseMenu = PauseMenu.Create(hud != null ? hud.transform : null, this);
-        if (showTitleOnStart) TitleScreen.Create();
+        if (showTitleOnStart)
+            TitleScreen.Create(this, hud != null ? hud.GetComponent<Canvas>() : null, pauseMenu.GetComponent<Canvas>());
         if (orbitWarningIcons == null && !TryGetComponent(out orbitWarningIcons))
             orbitWarningIcons = gameObject.AddComponent<OrbitWarningIcons>();
     }
@@ -126,7 +127,21 @@ public class MergeGame : MonoBehaviour
             return;
         }
 
-        UpdateGameOverCheck();
+        // 타이틀 데모에서는 게임오버 없이, 궤도에 걸치면 조용히 판을 비우고 계속 떨어뜨린다
+        if (TitleScreen.IsOpen) UpdateDemoOverflow();
+        else UpdateGameOverCheck();
+    }
+
+    /// <summary>타이틀 데모: 떨어진 블럭이 궤도에 걸치면 경고·게임오버 대신 판을 비운다.</summary>
+    private void UpdateDemoOverflow()
+    {
+        foreach (var planet in planets)
+        foreach (var p in planet.Pieces)
+        {
+            if (!IsOverlappingOrbit(planet, p)) continue;
+            Restart();
+            return;
+        }
     }
 
     /// <summary>조각을 풀에서 꺼내 planet 소속으로 등록한다. 조각은 그 행성의 중력만 받는다.</summary>
@@ -182,7 +197,8 @@ public class MergeGame : MonoBehaviour
     /// <summary>점수를 더하고 화면 중앙 위에 "행성 머지! +nn" / "메테오 파괴! +n" 팝업을 띄운다.</summary>
     private void AddScore(int amount, ScorePopup.Kind kind)
     {
-        if (IsGameOver || amount <= 0) return;
+        // 타이틀 데모에서는 점수·팝업을 올리지 않는다 (제목을 가리지 않게)
+        if (IsGameOver || amount <= 0 || TitleScreen.IsOpen) return;
         Score += amount;
         hud.SetScore(Score);
         if (scorePopup != null) scorePopup.Show(kind, amount);

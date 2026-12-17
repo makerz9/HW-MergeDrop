@@ -21,6 +21,10 @@ public class DropController : MonoBehaviour
     [Tooltip("블럭이 궤도에 나온 뒤 이 시간(초) 안에 클릭하지 않으면 그 자리에서 강제로 떨어뜨린다")]
     [SerializeField] private float autoDropDelay = 5f;
 
+    [Header("Title Demo")]
+    [Tooltip("타이틀 화면 데모: 궤도 위 랜덤 위치로 옮겨 가는 시간(초). 다 옮기면 떨어뜨린다")]
+    [SerializeField] private float demoMoveDuration = 1f;
+
     [Header("Auto Drop Gauge")]
     [Tooltip("게이지와 블럭 가장자리 사이 간격")]
     [SerializeField] private float gaugeGap = 0.2f;
@@ -40,6 +44,11 @@ public class DropController : MonoBehaviour
     private SpriteRenderer gaugeFill;
     // 궤도 위 위치: 행성 중심에서 본 방향 (단위 벡터). 처음엔 맨 위
     private Vector2 holdDirection = Vector2.up;
+    // 타이틀 데모: 이번 블럭이 옮겨 가는 시작·목표 각도(도)와 지난 시간
+    private float demoFromAngle;
+    private float demoToAngle;
+    private float demoTimer;
+    private Piece demoPiece; // 지금 옮기고 있는 블럭 (새 블럭이면 새 목표를 잡는다)
 
     public Piece Held => held;
     public int NextTier => nextTier;
@@ -75,8 +84,15 @@ public class DropController : MonoBehaviour
             return;
         }
 
-        // 메뉴·타이틀 화면이 떠 있으면 조준·드롭을 모두 멈춘다 (시간도 멈춰 있음)
-        if (PauseMenu.IsPaused || TitleScreen.IsOpen) return;
+        // 메뉴가 열려 있으면 조준·드롭을 모두 멈춘다 (시간도 멈춰 있음)
+        if (PauseMenu.IsPaused) return;
+
+        // 타이틀 화면에서는 마우스 대신 자동으로 랜덤 위치에 옮겨 떨어뜨린다
+        if (TitleScreen.IsOpen)
+        {
+            UpdateDemo();
+            return;
+        }
 
         if (held == null)
         {
@@ -100,6 +116,34 @@ public class DropController : MonoBehaviour
             if (holdTimer >= autoDropDelay) DropHeld();
         }
         UpdateGauge();
+    }
+
+    /// <summary>타이틀 데모: 블럭을 꺼내면 궤도 위 랜덤 각도로 demoMoveDuration 동안 옮긴 뒤 떨어뜨린다. 게이지는 숨긴다.</summary>
+    private void UpdateDemo()
+    {
+        SetGaugeVisible(false);
+        if (held == null)
+        {
+            cooldownTimer -= Time.deltaTime;
+            if (cooldownTimer <= 0f) TakeNext();
+            if (held == null) return;
+        }
+        if (held != demoPiece) BeginDemoMove();
+
+        demoTimer += Time.deltaTime;
+        var t = demoMoveDuration > 0f ? Mathf.Clamp01(demoTimer / demoMoveDuration) : 1f;
+        var angle = Mathf.LerpAngle(demoFromAngle, demoToAngle, Mathf.SmoothStep(0f, 1f, t)) * Mathf.Deg2Rad;
+        holdDirection = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+        ApplyHoldPosition();
+        if (t >= 1f) DropHeld();
+    }
+
+    private void BeginDemoMove()
+    {
+        demoPiece = held;
+        demoTimer = 0f;
+        demoFromAngle = Mathf.Atan2(holdDirection.y, holdDirection.x) * Mathf.Rad2Deg;
+        demoToAngle = Random.Range(0f, 360f);
     }
 
     private static bool IsPointerOverUi()

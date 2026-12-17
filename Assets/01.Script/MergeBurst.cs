@@ -7,6 +7,7 @@ using UnityEngine;
 /// 다시 꺼낼 때는 조각 수·모양·색·위치·진행 시간을 모두 새로 정하고, 남는 조각은 꺼 둔다.
 ///   Spawn: 머지 이펙트. 사방으로 퍼진다 (MergeGame).
 ///   SpawnDirectional: 한 방향을 중심으로 부채꼴로 퍼진다 (투사체 발사·피격).
+///   SpawnSparks: 작은 점 크기를 직접 정해 사방으로 퍼뜨린다 (7단계 이상 머지 폭죽, Fireworks).
 /// </summary>
 public class MergeBurst : MonoBehaviour
 {
@@ -42,11 +43,22 @@ public class MergeBurst : MonoBehaviour
         => Spawn(source.sprite, source.color, position, radius, count, duration);
 
     /// <summary>sprite 모양·color 색의 조각들을 position에서 사방으로 터뜨린다.</summary>
+    /// <param name="scale">조각 크기·퍼지는 거리 배율 (머지 이펙트를 키울 때)</param>
     public static MergeBurst Spawn(Sprite sprite, Color color, Vector2 position, float radius,
-        int count = 8, float duration = 0.45f)
+        int count = 8, float duration = 0.45f, float scale = 1f)
     {
-        return Create("MergeBurst", sprite, color, position, radius, count, duration,
-            Vector2.right, 360f, radius * 1.6f + 0.6f); // 작은 블럭도 터지는 게 보이게 최소 거리
+        return Create("MergeBurst", sprite, color, position, radius * 0.6f * scale, count, duration,
+            Vector2.right, 360f, (radius * 1.6f + 0.6f) * scale); // 작은 블럭도 터지는 게 보이게 최소 거리
+    }
+
+    /// <summary>
+    /// 폭죽 불꽃: 크기가 정해진 작은 점(shardSize)들을 position에서 travel 거리만큼 사방으로 퍼뜨린다 (Fireworks).
+    /// </summary>
+    public static MergeBurst SpawnSparks(Sprite sprite, Color color, Vector2 position, float shardSize,
+        float travel, int count, float duration)
+    {
+        return Create("FireworkSparks", sprite, color, position, shardSize, count, duration,
+            Vector2.right, 360f, travel);
     }
 
     /// <summary>
@@ -58,11 +70,12 @@ public class MergeBurst : MonoBehaviour
         Vector2 direction, int count = 5, float spreadAngle = 70f, float duration = 0.3f)
     {
         if (direction.sqrMagnitude < 0.0001f) direction = Vector2.up;
-        return Create("DirectionalBurst", sprite, color, position, radius, count, duration,
+        return Create("DirectionalBurst", sprite, color, position, radius * 0.6f, count, duration,
             direction.normalized, Mathf.Clamp(spreadAngle, 0f, 360f), radius * 1.2f + 0.4f);
     }
 
-    private static MergeBurst Create(string name, Sprite sprite, Color color, Vector2 position, float radius,
+    /// <param name="shardSize">조각 하나의 지름(유닛). 블럭·적 조각은 원본 지름의 30%(반지름 × 0.6).</param>
+    private static MergeBurst Create(string name, Sprite sprite, Color color, Vector2 position, float shardSize,
         int count, float duration, Vector2 direction, float spreadAngle, float travel)
     {
         var burst = ObjectPool.Get(() => new GameObject("MergeBurst").AddComponent<MergeBurst>());
@@ -73,7 +86,7 @@ public class MergeBurst : MonoBehaviour
         count = Mathf.Max(1, count);
         burst.count = count;
         burst.origin = position;
-        burst.shardSize = radius * 0.6f;          // 지름 = 원본 지름의 30%
+        burst.shardSize = shardSize;
         burst.travel = travel;
         burst.duration = Mathf.Max(0.05f, duration);
         burst.color = color;

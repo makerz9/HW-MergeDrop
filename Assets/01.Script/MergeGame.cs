@@ -18,6 +18,8 @@ public class MergeGame : MonoBehaviour
     [SerializeField] private GameHud hud;
     [Tooltip("점수 획득 팝업. 비우면 HUD 캔버스 아래에 만들어 붙인다")]
     [SerializeField] private ScorePopup scorePopup;
+    [Tooltip("좌측 상단 메뉴 버튼·일시정지 메뉴. 비우면 시작할 때 만들어 붙인다")]
+    [SerializeField] private PauseMenu pauseMenu;
     [Tooltip("게임종료 연출(원인 쪽 줌 + 슬로모션). 비우면 메인 카메라에서 찾거나 붙인다")]
     [SerializeField] private GameOverEffect gameOverEffect;
 
@@ -88,6 +90,7 @@ public class MergeGame : MonoBehaviour
         planets.RemoveAll(p => p == null);
 
         if (scorePopup == null && hud != null) scorePopup = ScorePopup.Create(hud.transform);
+        if (pauseMenu == null) pauseMenu = PauseMenu.Create(hud != null ? hud.transform : null, this);
     }
 
     private void Start()
@@ -108,7 +111,8 @@ public class MergeGame : MonoBehaviour
             }
 
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.rKey.wasPressedThisFrame) Restart();
+            // 메뉴가 열려 있으면 메뉴의 다시하기로 한다
+            if (keyboard != null && keyboard.rKey.wasPressedThisFrame && !PauseMenu.IsPaused) Restart();
             return;
         }
 

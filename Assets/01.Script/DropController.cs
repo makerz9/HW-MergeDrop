@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 /// <summary>
@@ -74,6 +75,9 @@ public class DropController : MonoBehaviour
             return;
         }
 
+        // 메뉴가 열려 있으면 조준·드롭을 모두 멈춘다 (시간도 멈춰 있음)
+        if (PauseMenu.IsPaused) return;
+
         if (held == null)
         {
             cooldownTimer -= Time.deltaTime;
@@ -85,7 +89,8 @@ public class DropController : MonoBehaviour
         {
             Vector2 world = worldCamera.ScreenToWorldPoint(mouse.position.ReadValue());
             AimAt(world);
-            if (mouse.leftButton.wasPressedThisFrame) DropHeld();
+            // 메뉴 버튼 같은 UI를 누른 클릭으로는 떨어뜨리지 않는다
+            if (mouse.leftButton.wasPressedThisFrame && !IsPointerOverUi()) DropHeld();
         }
 
         // 클릭하지 않고 오래 들고 있으면 현재 궤도 위치에서 강제로 떨어뜨린다
@@ -95,6 +100,12 @@ public class DropController : MonoBehaviour
             if (holdTimer >= autoDropDelay) DropHeld();
         }
         UpdateGauge();
+    }
+
+    private static bool IsPointerOverUi()
+    {
+        var eventSystem = EventSystem.current;
+        return eventSystem != null && eventSystem.IsPointerOverGameObject();
     }
 
     /// <summary>행성 중심에서 point 쪽 방향의 궤도 위치로 옮긴다.</summary>

@@ -2,8 +2,8 @@ using UnityEngine;
 
 /// <summary>
 /// UFO 적의 움직임과 공격 (#164). Enemy와 같은 오브젝트에 붙고, Enemy 대신 움직인다.
-///   1. 접근: 스폰 위치에서 행성 쪽으로 빠르게(세모 메테오의 두 배) 날아온다.
-///   2. 궤도 돌기: 드롭 궤도보다 orbitOffset 바깥에 닿으면 시계/반시계 중 무작위 방향으로 천천히(네모 메테오 속도) 돈다.
+///   1. 접근: 스폰 위치에서 행성 쪽으로 빠르게(초당 6, 세모 메테오의 네 배) 날아온다.
+///   2. 궤도 돌기: 드롭 궤도보다 orbitOffset 바깥에 닿으면 시계/반시계 중 무작위 방향으로 초당 1.5(네모 메테오의 두 배)로 돈다.
 ///   3. 공격: 궤도를 도는 동안 fireInterval초마다 모행성으로 분홍 투사체를 쏜다. 맞으면 행성 체력 -1.
 /// 체력·처치·체력 바·초록 트레일은 Enemy가 그대로 맡는다. 행성에 직접 부딪히지는 않는다.
 /// 프리팹 없이 스포너가 네모 메테오를 복제해 만든 틀에서 나오고, 그림(접시+돔)도 실행 중에 한 번 그린다.
@@ -12,13 +12,15 @@ using UnityEngine;
 [RequireComponent(typeof(Enemy))]
 public class UfoEnemy : MonoBehaviour
 {
-    public const float DefaultApproachSpeed = 3f; // 세모 메테오(1.5)의 두 배
+    public const float DefaultApproachSpeed = 6f; // 세모 메테오(1.5)의 네 배 (처음 3에서 사용자 요청으로 두 배)
     public static readonly Color TrailColor = new(0.24f, 1f, 0.43f, 1f);       // 초록 #3DFF6E
     public static readonly Color ProjectileColor = new(1f, 0.36f, 0.78f, 1f);  // 분홍 #FF5CC7
 
     [SerializeField] private float approachSpeed = DefaultApproachSpeed;
-    [Tooltip("궤도를 도는 속도(초당 유닛). 네모 메테오와 같음")]
-    [SerializeField] private float orbitSpeed = 0.75f;
+    [Tooltip("궤도를 도는 속도(초당 유닛). 네모 메테오(0.75)의 두 배")]
+    [SerializeField] private float orbitSpeed = 1.5f;
+    [Tooltip("트레일 꼬리 길이 배율 (메테오 3.2 유닛 기준). 사용자 요청으로 절반")]
+    [SerializeField] private float trailLengthScale = 0.5f;
     [Tooltip("드롭 궤도에서 바깥으로 떨어진 거리")]
     [SerializeField] private float orbitOffset = 1f;
     [SerializeField] private float fireInterval = 5f;
@@ -113,7 +115,7 @@ public class UfoEnemy : MonoBehaviour
     private void SetTrailSpeed(float speed)
     {
         var trail = enemy != null ? enemy.Trail : null;
-        if (trail != null) trail.time = enemy.TrailLength / Mathf.Max(0.05f, speed);
+        if (trail != null) trail.time = enemy.TrailLength * trailLengthScale / Mathf.Max(0.05f, speed);
     }
 
     /// <summary>네온 초록 UFO 그림: 납작한 접시 + 위쪽 돔 + 노란 불빛 세 개. 128x128, 지름 1 유닛.</summary>

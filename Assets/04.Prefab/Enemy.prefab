@@ -634,7 +634,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da84489e9b6ee8547aac92c4ec2c69e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
-  maxHealth: 20
+  maxHealth: 16
   speed: 0.75
   effectSprite: {fileID: 21300000, guid: 766c59cfd59d8694a86ecf9e61332966, type: 3}
   effectColor: {r: 1, g: 0.5411765, b: 0.11764706, a: 1}

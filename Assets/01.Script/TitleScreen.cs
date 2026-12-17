@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 /// <summary>
 /// 게임을 켜면 먼저 나오는 타이틀 화면. 인게임 화면을 그대로 데모로 돌린다.
 ///  - 행성 안에 제목 "Planet / Merge / Defense" 세 줄 (행성 크기에 맞춰 글자 크기 조절).
-///  - 뒤에서는 DropController가 블럭을 궤도 위 랜덤 위치로 1초 동안 옮겨 떨어뜨리기를 반복한다.
+///  - 뒤에서는 DropController가 블럭을 궤도 위 랜덤 위치로 2초 동안 옮겨 떨어뜨리기를 반복한다.
 ///    적은 나오지 않고(EnemySpawner), 게임오버 대신 궤도에 걸치면 판을 조용히 비운다(MergeGame). 점수도 오르지 않는다.
 ///  - 우측 하단 버튼 3개: 시작하기(새 판 시작), 설정(볼륨 창), 종료하기(PauseMenu.QuitGame).
 ///  - 설정의 값은 SoundManager.SfxVolume / BgmVolume이라 일시정지 메뉴와 공유된다.

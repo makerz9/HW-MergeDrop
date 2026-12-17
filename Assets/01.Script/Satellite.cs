@@ -3,8 +3,8 @@ using UnityEngine;
 /// <summary>
 /// 10단계 위성(#160). 10단계 블럭이 만들어지면 행성을 떠나 드롭 궤도로 날아올라 작아지고,
 /// 궤도를 따라 돌면서 shockwaveInterval초마다 자기 자리에서 충격파를 터뜨린다.
-///   충격파 데미지 = 이 블럭의 공격력(BlockAttack.Damage, 10단계 = 10) × shockwaveDamageMultiplier
-///   충격파 반경 안의 적은 모두 데미지를 받는다.
+///   충격파는 머지 충격파(#158)와 같은 MergeShockwave를 쓴다. 데미지·진하기는 같은 단계 머지 충격파 값
+///   (MergeGame.ShockwaveDamageForTier·ShockwaveIntensityForTier), 반경은 shockwaveRadius.
 /// 위성은 물리·충돌이 꺼져 있어 머지·궤도 걸침 판정에서 빠지고, 일반 투사체 공격도 하지 않는다(BlockAttack이 IsSatellite를 봄).
 /// 블럭 프리팹은 풀에서 재사용되므로 이 컴포넌트는 처음 위성이 될 때 붙이고, Piece.Setup이 Stop()으로 끈다.
 /// 게임오버 동안에는 시간 배율을 따라 느려지며 돌기만 하고 충격파는 멈춘다.
@@ -24,15 +24,14 @@ public class Satellite : MonoBehaviour
     [SerializeField] private float shockwaveInterval = 4f;
     [Tooltip("충격파 반경(유닛)")]
     [SerializeField] private float shockwaveRadius = 5f;
-    [Tooltip("충격파 데미지 = 블럭 공격력 × 이 값")]
-    [SerializeField] private float shockwaveDamageMultiplier = 5f;
-    [Tooltip("충격파 번쩍임 시간(초)")]
-    [SerializeField] private float shockwaveFlashTime = 0.6f;
+    [Tooltip("충격파 데미지 = 같은 단계 머지 충격파 데미지 × 이 값")]
+    [SerializeField] private float shockwaveDamageScale = 1f;
+    [Tooltip("충격파가 퍼지는 시간(초)")]
+    [SerializeField] private float shockwaveDuration = 0.8f;
     [Tooltip("충격파 직전 위성이 커졌다 돌아오는 정도 (0이면 끔)")]
     [SerializeField] private float chargePulse = 0.25f;
 
     private Piece piece;
-    private BlockAttack attack;
     private Planet planet;
     private float orbitRadius;
     private float angle;          // 도
@@ -57,7 +56,6 @@ public class Satellite : MonoBehaviour
     private void Awake()
     {
         piece = GetComponent<Piece>();
-        attack = GetComponent<BlockAttack>();
     }
 
     private void Run(Planet home)
@@ -127,25 +125,15 @@ public class Satellite : MonoBehaviour
         Shockwave();
     }
 
-    /// <summary>위성 자리에서 충격파: 반경 안의 적 모두에게 데미지 + 번쩍임.</summary>
+    /// <summary>위성 자리에서 머지 충격파와 같은 충격파를 터뜨린다 (고리가 닿은 적에게 한 번씩 데미지).</summary>
     private void Shockwave()
     {
-        var center = (Vector2)transform.position;
-        var baseDamage = attack != null ? attack.Damage : piece.Tier + 1;
-        var damage = Mathf.Max(1, Mathf.RoundToInt(baseDamage * shockwaveDamageMultiplier));
-
-        MeteorExplosion.SpawnBig(center, shockwaveRadius * 2f, piece.EffectColor, shockwaveFlashTime);
+        var game = piece.Game;
+        if (game == null) return;
+        var tier = piece.Tier;
+        var damage = game.ShockwaveDamageForTier(tier) * shockwaveDamageScale;
+        MergeShockwave.Spawn(game, transform.position, shockwaveRadius, damage, piece.EffectColor,
+            game.ShockwaveIntensityForTier(tier), shockwaveDuration);
         SoundManager.Play(SoundManager.Kind.Hit);
-
-        var enemies = Enemy.Active;
-        // 처치되면 목록에서 빠질 수 있으므로 뒤에서부터 돈다
-        for (var i = enemies.Count - 1; i >= 0; i--)
-        {
-            if (i >= enemies.Count) continue;
-            var e = enemies[i];
-            if (e == null || e.IsDead) continue;
-            var reach = shockwaveRadius + e.Radius;
-            if ((e.Position - center).sqrMagnitude <= reach * reach) e.TakeDamage(damage);
-        }
     }
 }

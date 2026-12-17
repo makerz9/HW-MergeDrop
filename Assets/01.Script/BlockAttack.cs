@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 /// <summary>
 /// 떨어진 블럭(조각)이 사정거리 안의 가장 가까운 적을 일정 간격으로 공격한다.
 /// 단계(Tier)는 0부터 세므로 1단계 = Tier 0.
-///   공격력 = 단계 수 (Tier + 1)
+///   공격력 = 단계 수 × damagePerStage (#158에서 절반: 1단계 0.5, 2단계 1 …)
 ///   사정거리 = 1단계 baseRange, 단계가 오를 때마다 rangePerTier씩 감소 (11단계 3)
 /// 사정거리는 희미한 점선 원(rangeIndicator)으로 보여 준다. 평소엔 숨기고,
 /// 마우스를 올린 떨어진 블럭 하나(겹치면 마우스에 가장 가까운 블럭)만 표시한다.
@@ -20,6 +20,8 @@ public class BlockAttack : MonoBehaviour
     [SerializeField] private float baseRange = 4f;
     [Tooltip("단계가 오를 때마다 줄어드는 사정거리")]
     [SerializeField] private float rangePerTier = 0.1f;
+    [Tooltip("공격력 = 단계 수 × 이 값 (#158: 1 → 0.5로 절반. 머지 충격파가 주 데미지)")]
+    [SerializeField] private float damagePerStage = 0.5f;
     [Tooltip("공격 간격(초). 1이면 1초에 1번")]
     [SerializeField] private float attackInterval = 1f;
     [Tooltip("사정거리 점선 원 (지름 1 유닛 스프라이트, 블럭의 자식)")]
@@ -73,10 +75,10 @@ public class BlockAttack : MonoBehaviour
     }
 
     public float Range => RangeForTier(piece.Tier);
-    public int Damage => DamageForTier(piece.Tier);
+    public float Damage => DamageForTier(piece.Tier);
 
-    /// <summary>단계별 공격력 (Tier는 0부터라 단계 수 = Tier + 1). 스탯 UI도 이 값을 쓴다.</summary>
-    public int DamageForTier(int tier) => tier + 1;
+    /// <summary>단계별 공격력 (Tier는 0부터라 단계 수 = Tier + 1). 스탯 UI·머지 충격파도 이 값을 쓴다.</summary>
+    public float DamageForTier(int tier) => (tier + 1) * damagePerStage;
 
     public float RangeForTier(int tier) => Mathf.Max(0f, baseRange - rangePerTier * tier);
 

@@ -78,6 +78,21 @@ public class MergeGame : MonoBehaviour
     [Tooltip("이 단계가 만들어지면 그 블럭은 행성을 떠나 궤도를 도는 위성이 된다 (#160, 단계는 1부터)")]
     [SerializeField] private int satelliteStage = 10;
 
+    [Header("Merge Shockwave (#158)")]
+    [Tooltip("충격파 데미지 = 합쳐져 만들어진 블럭의 기본 공격력 × 이 값 (2단계 1 × 5 = 5)")]
+    [SerializeField] private float shockwaveDamageMultiplier = 5f;
+    [Tooltip("가장 작은 머지(2단계 탄생) 충격파가 덮는 화면 넓이 비율 (0.25 = 화면의 1/4)")]
+    [Range(0.01f, 1f)]
+    [SerializeField] private float shockwaveScreenCoverage = 0.25f;
+    [Tooltip("단계가 하나 오를 때마다 충격파 반지름이 커지는 비율 (0.1 = 10%씩)")]
+    [SerializeField] private float shockwaveRadiusPerStage = 0.1f;
+    [Tooltip("가장 작은 머지 충격파 연출 시간(초). 높은 단계일수록 길어진다")]
+    [SerializeField] private float shockwaveDuration = 0.55f;
+    [Tooltip("가장 높은 단계 충격파 연출 시간(초)")]
+    [SerializeField] private float shockwaveMaxDuration = 1.1f;
+    [Tooltip("가장 높은 단계 충격파의 카메라 흔들림 (월드 단위, 단계 진하기에 비례)")]
+    [SerializeField] private float shockwaveMaxCameraKick = 0.3f;
+
     [Header("Score")]
     [Tooltip("머지 점수 = 합쳐진 단계 × 이 값 (2단계 20점, 3단계 30점)")]
     [SerializeField] private int mergeScorePerStage = 10;
@@ -207,6 +222,7 @@ public class MergeGame : MonoBehaviour
         // 높은 단계(기본 6단계 이상)가 만들어지면 주변에서 폭죽이 시간차로 터진다. Tier는 0부터라 단계 = Tier + 1
         if (nextTier + 1 >= fireworkMinStage)
             Fireworks.Spawn(a.EffectSprite, mid, a.Radius, nextTier + 1 - fireworkMinStage);
+        SpawnMergeShockwave(mid, nextTier, a.EffectColor);
         SoundManager.Play(SoundManager.Kind.Merge);
 
         var planet = a.Planet;
@@ -226,6 +242,49 @@ public class MergeGame : MonoBehaviour
 
         // Tier는 0부터라 단계 = Tier + 1
         AddScore((nextTier + 1) * mergeScorePerStage, ScorePopup.Kind.Merge);
+    }
+
+    /// <summary>
+    /// 머지 충격파(#158): 합쳐진 자리에서 퍼지며 닿은 적에게 데미지. 단계가 클수록 데미지·범위·진하기가 커진다.
+    /// tier는 합쳐져 만들어진 블럭의 단계(0부터).
+    /// </summary>
+    private void SpawnMergeShockwave(Vector2 position, int tier, Color color)
+    {
+        var intensity = ShockwaveIntensityForTier(tier);
+        var duration = Mathf.Lerp(shockwaveDuration, shockwaveMaxDuration, intensity);
+        MergeShockwave.Spawn(this, position, ShockwaveRadiusForTier(tier), ShockwaveDamageForTier(tier), color,
+            intensity, duration);
+        if (gameOverEffect != null && shockwaveMaxCameraKick > 0f && !TitleScreen.IsOpen)
+            gameOverEffect.Kick(shockwaveMaxCameraKick * intensity * intensity, 0.25f + 0.25f * intensity);
+    }
+
+    /// <summary>tier 단계 블럭이 만들어질 때 충격파 데미지 = 그 블럭 기본 공격력 × 배율.</summary>
+    public float ShockwaveDamageForTier(int tier)
+    {
+        var attack = piecePrefab != null ? piecePrefab.GetComponent<BlockAttack>() : null;
+        var baseDamage = attack != null ? attack.DamageForTier(tier) : (tier + 1) * 0.5f;
+        return baseDamage * shockwaveDamageMultiplier;
+    }
+
+    /// <summary>
+    /// tier 단계 충격파 반지름. 가장 작은 머지(Tier 1 = 2단계)가 처음 카메라 화면 넓이의 shockwaveScreenCoverage를 덮는 원이고,
+    /// 단계마다 shockwaveRadiusPerStage씩 커진다.
+    /// </summary>
+    public float ShockwaveRadiusForTier(int tier)
+    {
+        var cam = Camera.main;
+        var halfHeight = gameOverEffect != null ? gameOverEffect.StartSize : cam != null ? cam.orthographicSize : 7.5f;
+        var aspect = cam != null ? cam.aspect : 16f / 9f;
+        // 화면 넓이 = (2h)² × aspect, 원 넓이 πr² = 넓이 × coverage
+        var baseRadius = 2f * halfHeight * Mathf.Sqrt(shockwaveScreenCoverage * aspect / Mathf.PI);
+        return baseRadius * (1f + shockwaveRadiusPerStage * Mathf.Max(0, tier - 1));
+    }
+
+    /// <summary>tier 단계 충격파 진하기 0~1 (가장 작은 머지 0, 최고 단계 1).</summary>
+    public float ShockwaveIntensityForTier(int tier)
+    {
+        var max = tierTable != null ? tierTable.MaxTier : 10;
+        return max > 1 ? Mathf.Clamp01((tier - 1f) / (max - 1f)) : 1f;
     }
 
     /// <summary>적 처치 점수를 더한다.</summary>
@@ -350,6 +409,7 @@ public class MergeGame : MonoBehaviour
         BlockProjectile.ReleaseAll();
         MergeBurst.ReleaseAll();
         MeteorExplosion.ReleaseAll();
+        MergeShockwave.ReleaseAll();
         Fireworks.ReleaseAll();
         if (scorePopup != null) scorePopup.Clear();
         if (orbitWarningIcons != null) orbitWarningIcons.HideAll();

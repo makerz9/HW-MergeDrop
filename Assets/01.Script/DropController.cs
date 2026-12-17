@@ -111,6 +111,7 @@ public class DropController : MonoBehaviour
     {
         if (held == null || game.IsGameOver) return false;
         held.Drop();
+        PieceDropTrail.Begin(held); // #123 떨어지는 동안 단계 색 트레일
         SoundManager.Play(SoundManager.Kind.Drop);
         held = null;
         cooldownTimer = dropCooldown;

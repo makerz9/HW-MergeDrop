@@ -48,6 +48,9 @@ public static class MergeDropSceneBuilder
     // 꽉 찬 세모: 이전 세모 적 스프라이트. 이제 세모 적의 피격 조각 모양으로만 쓴다
     private const string SolidTrianglePath = ArtDir + "/Triangle.png";
     private const string NeonTrianglePath = ArtDir + "/NeonTriangle.png";
+    private const string MeteorSheetPath = ArtDir + "/meteor.png";
+    private const string SquareMeteorName = "meteor_0";
+    private const string TriangleMeteorName = "meteor_2";
     private const string PlanetOutlinePath = ArtDir + "/PlanetOutline.png";
     // 블럭 얼굴: face.png가 face_0~face_9로 잘려 있고, 기본 얼굴은 face_6
     private const string FaceSheetPath = ArtDir + "/face.png";
@@ -85,7 +88,13 @@ public static class MergeDropSceneBuilder
     private const float EnemySize = 0.6f;
     // 네모 적 체력·속도(초당 유닛). 세모 적은 체력 절반, 속도 두 배
     private const int EnemyHealth = 10;
-    private const float EnemySpeed = 0.5f;
+    private const float EnemySpeed = 0.75f; // #126: 0.5의 1.5배
+    // 메테오 그림 지름 = 적 크기 × 이 값. 불꽃까지 포함한 그림이라 돌 부분이 예전 도형 크기쯤 되게 키운다
+    private const float MeteorVisualScale = 1.5f;
+    private const float MeteorSpinSpeed = 180f;     // 초당 회전 각도
+    private const float MeteorTrailTime = 0.35f;
+    private const float MeteorTrailWidth = 0.45f;   // 트레일 시작 굵기(월드)
+    private const float MeteorTrailAlpha = 0.8f;
     // 한 마리마다 종류를 고르는 가중치: 네모 60%, 세모 40%
     private const float SquareEnemyWeight = 60f;
     private const float TriangleEnemyWeight = 40f;
@@ -123,8 +132,9 @@ public static class MergeDropSceneBuilder
     // 드롭 궤도 #FF5C8A 50%. 걸침 경고 땐 MergeGame이 이 색과 #FF3B3B 사이로 깜박인다
     private static readonly Color OrbitColor = Hex("#FF5C8A", 0.5f);
     private static readonly Color DangerColor = Hex("#FF3B3B");
-    private static readonly Color SquareEnemyColor = Hex("#FF3B3B");
-    private static readonly Color TriangleEnemyColor = Hex("#FF7A2E");
+    // #126: 메테오 트레일·피격 조각 색 (네모 주황, 세모 빨강)
+    private static readonly Color SquareEnemyColor = Hex("#FF8A1E");
+    private static readonly Color TriangleEnemyColor = Hex("#FF2E2E");
     private static readonly Color RangeColor = Hex("#E8F1FF", 0.2f);
     private static readonly Color GuideColor = Hex("#E8F1FF", 0.15f);
     private static readonly Color UiTextColor = Hex("#E8F1FF");
@@ -159,9 +169,10 @@ public static class MergeDropSceneBuilder
         // 투사체·조각은 작아서 속 빈 네온 모양 대신 꽉 찬 같은 도형을 쓴다 (Bloom으로 빛남)
         var solidTriangle = AssetDatabase.LoadAssetAtPath<Sprite>(SolidTrianglePath);
         CreatePiecePrefab(neonCircles, circle, dashedRing, LoadDefaultFace(), LoadAttackFaces(), material);
-        CreateEnemyPrefab(EnemyPrefabPath, "Enemy", neonSquare, square, SquareEnemyColor, false, EnemyHealth, EnemySpeed, square);
-        CreateEnemyPrefab(TriangleEnemyPrefabPath, "EnemyTriangle", neonTriangle, solidTriangle, TriangleEnemyColor, true,
-            Mathf.Max(1, EnemyHealth / 2), EnemySpeed * 2f, square);
+        CreateEnemyPrefab(EnemyPrefabPath, "Enemy", LoadMeteor(SquareMeteorName, neonSquare), square, SquareEnemyColor,
+            EnemyHealth, EnemySpeed, square);
+        CreateEnemyPrefab(TriangleEnemyPrefabPath, "EnemyTriangle", LoadMeteor(TriangleMeteorName, neonTriangle), solidTriangle,
+            TriangleEnemyColor, Mathf.Max(1, EnemyHealth / 2), EnemySpeed * 2f, square);
         AssetDatabase.SaveAssets();
 
         BuildScene(square, circle, planetOutline, orbitRing);
@@ -482,41 +493,74 @@ public static class MergeDropSceneBuilder
         Object.DestroyImmediate(go);
     }
 
+    /// <summary>메테오 시트(meteor.png)에서 이름으로 스프라이트를 찾는다. 없으면 경고하고 예전 네온 도형을 쓴다.</summary>
+    private static Sprite LoadMeteor(string spriteName, Sprite fallback)
+    {
+        var sprite = AssetDatabase.LoadAllAssetsAtPath(MeteorSheetPath).OfType<Sprite>()
+            .FirstOrDefault(s => s.name == spriteName);
+        if (sprite != null) return sprite;
+        Debug.LogWarning($"[MergeDrop] {MeteorSheetPath}에 {spriteName} 스프라이트가 없어 예전 도형을 씁니다.");
+        return fallback;
+    }
+
     /// <summary>
-    /// 적 프리팹(네모·세모). 키네마틱 + 트리거 콜라이더라 블럭을 밀거나 막히지 않고 통과한다.
-    /// 모양 스프라이트는 1 유닛 칸 크기, 체력 바는 Square 스프라이트로 그린다.
+    /// 적 프리팹(네모·세모 메테오). 키네마틱 + 트리거 콜라이더라 블럭을 밀거나 막히지 않고 통과한다.
+    /// 루트는 적 크기(EnemySize)로 스케일되고, 메테오 그림은 회전하는 Visual 자식에 둔다(색은 입히지 않음).
+    /// 그림이 돌아가므로 콜라이더는 원형. 트레일은 루트에 붙어 종류별 색(color)으로 꼬리가 투명해진다.
+    /// 체력 바는 Square 스프라이트로 그린다.
     /// </summary>
-    private static void CreateEnemyPrefab(string path, string name, Sprite shape, Sprite effectShape, Color color, bool triangle,
+    private static void CreateEnemyPrefab(string path, string name, Sprite shape, Sprite effectShape, Color color,
         int health, float speed, Sprite square)
     {
         var go = new GameObject(name);
         go.transform.localScale = new Vector3(EnemySize, EnemySize, 1f);
-        var sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = shape;
-        sr.color = color;
-        sr.sortingOrder = 5;
         var rb = go.AddComponent<Rigidbody2D>();
         rb.bodyType = RigidbodyType2D.Kinematic;
         rb.interpolation = RigidbodyInterpolation2D.Interpolate;
-        if (triangle)
+        var col = go.AddComponent<CircleCollider2D>();
+        col.radius = 0.5f;
+        col.isTrigger = true;
+
+        // 메테오 그림: 스프라이트 크기와 상관없이 지름이 MeteorVisualScale(로컬 유닛)이 되게 맞춘다
+        var visualGo = new GameObject("Visual");
+        visualGo.transform.SetParent(go.transform, false);
+        var sr = visualGo.AddComponent<SpriteRenderer>();
+        sr.sprite = shape;
+        sr.color = Color.white;
+        sr.sortingOrder = 5;
+        if (shape != null)
         {
-            // 위를 가리키는 정삼각형 (스프라이트와 같은 모양)
-            var h = Mathf.Sqrt(3f) * 0.5f;
-            var poly = go.AddComponent<PolygonCollider2D>();
-            poly.points = new[] { new Vector2(0f, h * 0.5f), new Vector2(-0.5f, -h * 0.5f), new Vector2(0.5f, -h * 0.5f) };
-            poly.isTrigger = true;
+            var size = Mathf.Max(shape.bounds.size.x, shape.bounds.size.y);
+            if (size > 0f) visualGo.transform.localScale = Vector3.one * (MeteorVisualScale / size);
         }
-        else
-        {
-            var col = go.AddComponent<BoxCollider2D>();
-            col.size = Vector2.one;
-            col.isTrigger = true;
-        }
+
+        // 트레일: 메테오 뒤(정렬 4), 종류별 색에서 꼬리로 갈수록 가늘고 투명하게
+        var tr = go.AddComponent<TrailRenderer>();
+        tr.time = MeteorTrailTime;
+        tr.minVertexDistance = 0.05f;
+        tr.widthMultiplier = MeteorTrailWidth;
+        tr.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
+        tr.numCapVertices = 4;
+        var head = color;
+        head.a = MeteorTrailAlpha;
+        var tail = color;
+        tail.a = 0f;
+        tr.startColor = head;
+        tr.endColor = tail;
+        tr.sortingOrder = 4;
+        tr.sharedMaterial = sr.sharedMaterial;
+        tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        tr.receiveShadows = false;
+
         var enemy = go.AddComponent<Enemy>();
         var enemySo = new SerializedObject(enemy);
         enemySo.FindProperty("maxHealth").intValue = health;
         enemySo.FindProperty("speed").floatValue = speed;
         enemySo.FindProperty("effectSprite").objectReferenceValue = effectShape;
+        enemySo.FindProperty("effectColor").colorValue = color;
+        enemySo.FindProperty("visual").objectReferenceValue = sr;
+        enemySo.FindProperty("spinSpeed").floatValue = MeteorSpinSpeed;
+        enemySo.FindProperty("trail").objectReferenceValue = tr;
         enemySo.ApplyModifiedPropertiesWithoutUndo();
 
         // 체력 바: 적의 자식. 적 크기(EnemySize)로 스케일돼 있으니 월드 길이를 나눠서 넣는다

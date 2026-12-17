@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 적(네모·세모 공용). 행성 중심을 향해 일정 속도로 다가온다.
-/// 종류별 체력·속도는 프리팹 값으로 정한다 (네모 체력 10·속도 0.5, 세모는 체력 절반·속도 두 배).
+/// 적(네모·세모 메테오 공용). 행성 중심을 향해 일정 속도로 다가온다.
+/// 종류별 체력·속도는 프리팹 값으로 정한다 (네모 체력 10·속도 0.75, 세모는 체력 절반·속도 두 배).
+/// 메테오 그림(visual 자식)은 날아오는 동안 계속 회전하고, 뒤에 종류별 색 트레일을 남긴다.
+/// 체력 바는 회전하지 않는 루트의 자식이라 똑바로 서 있다.
 /// 콜라이더는 트리거라 블럭(조각)에 막히지 않고 통과한다.
 /// 행성 표면에 닿으면 알림(onReachPlanet)을 한 번 보내고, 처리(파괴·체력 감소)는 스포너가 한다.
 /// 블럭 공격(TakeDamage)으로 체력이 0이 되면 알림(onKilled)을 한 번 보내고, 파괴는 스포너가 한다.
@@ -18,6 +20,15 @@ public class Enemy : MonoBehaviour
     [SerializeField] private float speed = 0.5f;
     [Tooltip("피격 조각에 쓰는 꽉 찬 같은 도형 스프라이트 (네온 적은 속이 비어 작게 줄이면 안 보이므로)")]
     [SerializeField] private Sprite effectSprite;
+    [Tooltip("피격 조각 색 (메테오 그림은 색을 입히지 않으므로 트레일 색과 맞춘다)")]
+    [SerializeField] private Color effectColor = Color.white;
+
+    [Header("Meteor")]
+    [Tooltip("회전시킬 메테오 그림 (자식 SpriteRenderer)")]
+    [SerializeField] private SpriteRenderer visual;
+    [Tooltip("초당 회전 각도. 방향은 스폰마다 무작위")]
+    [SerializeField] private float spinSpeed = 180f;
+    [SerializeField] private TrailRenderer trail;
 
     private static readonly List<Enemy> active = new();
     private static int spawnCounter;
@@ -32,8 +43,8 @@ public class Enemy : MonoBehaviour
     private Action<Enemy> onKilled;
     private bool reached;
     private SpriteRenderer sprite;
-    private Color baseColor;
     private EnemyHealthBar healthBar;
+    private float spinDirection = 1f;
 
     /// <summary>
     /// Setup마다 바뀌는 번호. 풀에서 재사용된 적을 이전 적과 구분한다
@@ -47,16 +58,15 @@ public class Enemy : MonoBehaviour
     public Vector2 Position => body.position;
     /// <summary>피격 조각에 쓰는 모양: 꽉 찬 같은 도형(effectSprite), 없으면 적 스프라이트.</summary>
     public Sprite Sprite => effectSprite != null ? effectSprite : sprite != null ? sprite.sprite : null;
-    /// <summary>원래 색 (피격 조각 색).</summary>
-    public Color BaseColor => baseColor;
+    /// <summary>피격 조각 색 (트레일 색).</summary>
+    public Color BaseColor => effectColor;
     /// <summary>월드 기준 반지름 (스프라이트 지름 1 유닛 x 스케일).</summary>
     public float Radius => transform.lossyScale.x * 0.5f;
 
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
-        sprite = GetComponent<SpriteRenderer>();
-        if (sprite != null) baseColor = sprite.color;
+        sprite = visual != null ? visual : GetComponent<SpriteRenderer>();
         healthBar = GetComponent<EnemyHealthBar>();
         Health = maxHealth;
     }
@@ -82,12 +92,16 @@ public class Enemy : MonoBehaviour
         Health = maxHealth;
         SpawnId = ++spawnCounter;
 
-        // 풀에서 다시 꺼낸 경우: 색·멈춤·남은 속도를 지운다
-        if (sprite != null) sprite.color = baseColor;
+        // 풀에서 다시 꺼낸 경우: 멈춤·남은 속도·이전 궤적을 지운다
         body.simulated = true;
         body.linearVelocity = Vector2.zero;
         body.position = transform.position;
         if (healthBar != null) healthBar.ResetBar();
+        if (trail != null) trail.Clear();
+
+        // 회전 방향·시작 각도는 한 마리마다 무작위
+        spinDirection = UnityEngine.Random.value < 0.5f ? -1f : 1f;
+        if (visual != null) visual.transform.localRotation = Quaternion.Euler(0f, 0f, UnityEngine.Random.Range(0f, 360f));
     }
 
     /// <summary>피해를 입는다. 체력이 0이 되면 처치 알림을 한 번 보낸다.</summary>
@@ -100,6 +114,13 @@ public class Enemy : MonoBehaviour
 
     /// <summary>움직임을 멈추거나 다시 움직인다 (게임오버 때 멈춤).</summary>
     public void SetFrozen(bool frozen) => body.simulated = !frozen;
+
+    private void Update()
+    {
+        // 멈춰 있으면(게임오버) 회전도 멈춘다. 게임종료 연출의 시간 배율을 따라 느려진다
+        if (visual == null || !body.simulated || reached || IsDead) return;
+        visual.transform.Rotate(0f, 0f, spinSpeed * spinDirection * Time.deltaTime);
+    }
 
     private void FixedUpdate()
     {

@@ -4,7 +4,8 @@
 
 ## 플레이 화면
 
-<img width="1078" height="608" alt="플레이 화면" src="https://github.com/user-attachments/assets/c11542b4-7cb2-420c-9574-2db73f7bbfb8" />
+<img width="1552" height="853" alt="image" src="https://github.com/user-attachments/assets/b3fd76ec-86b4-4742-b751-bc7c74479d0e" />
+
 
 ## 조작법
 
@@ -60,7 +61,7 @@
 
 ## 실행 방법
 
-- Windows: 내려받은 zip을 풀고 `HW-PlanetMergeDefense.exe` 실행
+- Windows: 내려받은 zip을 풀고 `[FeedBack]PlanetMergeDefense.exe` 실행
 - 경고 창이 뜨면 "추가 정보" → "실행"
 - 에디터에서 실행: Unity 6000.7.0f1로 프로젝트를 열고 `Assets/Scenes/SampleScene.unity`를 연 뒤 Play
 

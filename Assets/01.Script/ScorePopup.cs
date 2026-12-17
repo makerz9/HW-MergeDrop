@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 점수를 얻을 때 화면 중앙보다 조금 위에 "행성 머지! +nn", "메테오 파괴! +n" 글자를 띄운다.
+/// 점수를 얻을 때 화면 정중앙에 "행성 머지! +nn", "메테오 파괴! +n" 글자를 띄운다.
 ///  1. 작게 시작해 크게 튀어나오고(살짝 넘쳤다가 제자리), (popInDuration)
 ///  2. 잠깐 머문 뒤, (holdDuration)
 ///  3. 작아지며 흐려져 사라진다. (fadeOutDuration)
@@ -28,7 +28,7 @@ public class ScorePopup : MonoBehaviour
 
     [Header("Layout")]
     [Tooltip("새 팝업이 나오는 자리: 화면 중앙 기준 UI 좌표 (1920x1080 기준, 위가 +)")]
-    [SerializeField] private Vector2 basePosition = new(0f, 260f);
+    [SerializeField] private Vector2 basePosition = new(0f, 0f);
     [Tooltip("팝업이 밀려 올라가는 한 칸 높이")]
     [SerializeField] private float lineSpacing = 70f;
     [Tooltip("위로 밀려 올라가는 빠르기 (클수록 빨리 제자리로)")]

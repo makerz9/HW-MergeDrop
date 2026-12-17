@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 행성 바깥 원형 드롭 궤도 위에서 다음 조각을 마우스 방향으로 옮기고, 클릭으로 떨어뜨린다.
-/// 떨어뜨린 뒤 드롭 쿨타임(dropReadyDelay, 기본 5초)이 지나야 다음 블럭을 떨굴 수 있다 (#166).
+/// 떨어뜨린 뒤 드롭 쿨타임(dropReadyDelay, 기본 3초)이 지나야 다음 블럭을 떨굴 수 있다 (#166).
 /// 그 전에 클릭하면 블럭 옆에 "드랍 대기중입니다"가 뜨고 떨어지지 않는다. 남은 시간은 블럭 옆 게이지로 보인다.
 /// 궤도·행성 크기는 드롭할 행성(MergeGame.DropPlanet)의 값을 쓴다. 다음 조각 미리보기도 관리한다.
 /// </summary>
@@ -23,7 +23,7 @@ public class DropController : MonoBehaviour
     [Tooltip("떨어뜨린 뒤 다음 블럭이 궤도에 나오기까지 걸리는 시간(초)")]
     [SerializeField] private float dropCooldown = 0.5f;
     [Tooltip("드롭 쿨타임(초): 떨어뜨린 뒤 이 시간이 지나야 다음 블럭을 떨굴 수 있다 (#166, 예전 자동 드롭 대신)")]
-    [SerializeField] private float dropReadyDelay = 5f;
+    [SerializeField] private float dropReadyDelay = 3f;
 
     [Header("Title Demo")]
     [Tooltip("타이틀 화면 데모: 궤도 위 랜덤 위치로 옮겨 가는 시간(초). 다 옮기면 떨어뜨린다")]

@@ -43,7 +43,7 @@ public class MergeGame : MonoBehaviour
     [Tooltip("머지 조각 크기·퍼지는 거리 배율 (1이면 #56 처음 크기)")]
     [SerializeField] private float mergeShardScale = 1.7f;
     [Tooltip("이 단계 이상이 만들어지는 머지에는 폭죽이 터진다 (단계는 1부터)")]
-    [SerializeField] private int fireworkMinStage = 7;
+    [SerializeField] private int fireworkMinStage = 6;
 
     [Header("Score")]
     [Tooltip("머지 점수 = 합쳐진 단계 × 이 값 (2단계 20점, 3단계 30점)")]
@@ -140,7 +140,7 @@ public class MergeGame : MonoBehaviour
         // 합쳐지는 두 블럭 모양을 작게 줄인 조각들이 합친 자리에서 사방으로 터진다
         MergeBurst.Spawn(a.EffectSprite, a.EffectColor, mid, a.Radius, mergeShardCount, mergeShardDuration,
             mergeShardScale);
-        // 높은 단계(기본 7단계 이상)가 만들어지면 주변에서 폭죽이 시간차로 터진다. Tier는 0부터라 단계 = Tier + 1
+        // 높은 단계(기본 6단계 이상)가 만들어지면 주변에서 폭죽이 시간차로 터진다. Tier는 0부터라 단계 = Tier + 1
         if (nextTier + 1 >= fireworkMinStage)
             Fireworks.Spawn(a.EffectSprite, mid, a.Radius, nextTier + 1 - fireworkMinStage);
         SoundManager.Play(SoundManager.Kind.Merge);

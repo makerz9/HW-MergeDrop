@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 화면 왼쪽(체력 아래) 스탯 UI.
-///  - METEOR n: 이번 판에 블럭 공격으로 파괴한 메테오 수 (EnemySpawner.KillCount, 재시작하면 0)
+///  - 메테오 파괴: n — 이번 판에 블럭 공격으로 파괴한 메테오 수 (EnemySpawner.KillCount, 재시작하면 0)
 ///  - 행성 스탯 목록: 지금 판에 떨어져 있는 블럭을 단계별로 묶어 한 줄씩 보여 준다.
 ///    [단계 그림] ×개수  ATK 공격력  RNG 사거리 — 개수가 0인 단계는 숨기고, 낮은 단계부터 위에서 아래로.
 ///    공격력·사거리는 블럭 프리팹의 BlockAttack 공식을 그대로 쓴다.
@@ -16,6 +16,12 @@ public class StatsPanel : MonoBehaviour
     [SerializeField] private EnemySpawner spawner;
     [Tooltip("파괴한 메테오 수 글자")]
     [SerializeField] private Text meteorText;
+    [Tooltip("메테오 수 앞에 붙는 글자")]
+    [SerializeField] private string meteorLabel = "메테오 파괴";
+    [Tooltip("메테오 수 글자 색 (회색)")]
+    [SerializeField] private Color meteorColor = new(0.6f, 0.6f, 0.6f, 1f);
+    [Tooltip("씬에 놓인 자리에서 아래로 내릴 거리 (UI 단위)")]
+    [SerializeField] private float meteorOffsetDown = 20f;
     [Tooltip("행성 스탯 줄들이 들어갈 자리 (왼쪽 위 기준으로 아래로 쌓임)")]
     [SerializeField] private RectTransform listRoot;
     [SerializeField] private Font font;
@@ -44,6 +50,13 @@ public class StatsPanel : MonoBehaviour
     {
         if (game != null && game.PiecePrefab != null)
             attackFormula = game.PiecePrefab.GetComponent<BlockAttack>();
+
+        // 씬(사용자가 손본 값 포함)은 그대로 두고, 실행할 때 색·자리만 바꾼다
+        if (meteorText != null)
+        {
+            meteorText.color = meteorColor;
+            meteorText.rectTransform.anchoredPosition += new Vector2(0f, -meteorOffsetDown);
+        }
     }
 
     private void LateUpdate()
@@ -57,7 +70,7 @@ public class StatsPanel : MonoBehaviour
         var kills = spawner != null ? spawner.KillCount : 0;
         if (kills == lastKills || meteorText == null) return;
         lastKills = kills;
-        meteorText.text = $"METEOR  {kills}";
+        meteorText.text = $"{meteorLabel}: {kills}";
     }
 
     private void UpdateList()

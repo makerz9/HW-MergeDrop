@@ -20,6 +20,8 @@ public class MergeGame : MonoBehaviour
     [SerializeField] private ScorePopup scorePopup;
     [Tooltip("게임종료 연출(원인 쪽 줌 + 슬로모션). 비우면 메인 카메라에서 찾거나 붙인다")]
     [SerializeField] private GameOverEffect gameOverEffect;
+    [Tooltip("궤도에 걸친 곳의 느낌표 경고 아이콘. 비우면 이 오브젝트에 붙인다")]
+    [SerializeField] private OrbitWarningIcons orbitWarningIcons;
 
     [Header("Planets")]
     [Tooltip("판을 시작할 때 있는 행성 (지금은 첫 행성 하나)")]
@@ -88,6 +90,8 @@ public class MergeGame : MonoBehaviour
         planets.RemoveAll(p => p == null);
 
         if (scorePopup == null && hud != null) scorePopup = ScorePopup.Create(hud.transform);
+        if (orbitWarningIcons == null && !TryGetComponent(out orbitWarningIcons))
+            orbitWarningIcons = gameObject.AddComponent<OrbitWarningIcons>();
     }
 
     private void Start()
@@ -204,6 +208,7 @@ public class MergeGame : MonoBehaviour
         MergeBurst.ReleaseAll();
         Fireworks.ReleaseAll();
         if (scorePopup != null) scorePopup.Clear();
+        if (orbitWarningIcons != null) orbitWarningIcons.HideAll();
 
         foreach (var planet in planets) planet.ResetPlanet();
 
@@ -221,6 +226,7 @@ public class MergeGame : MonoBehaviour
     /// <summary>행성마다 궤도 걸침을 따로 잰다. 어느 행성이든 2초 이상 계속 걸치면 게임오버.</summary>
     private void UpdateGameOverCheck()
     {
+        if (orbitWarningIcons != null) orbitWarningIcons.Begin();
         foreach (var planet in planets)
         {
             // 걸친 블럭 중 궤도 바깥으로 가장 많이 나간 블럭을 원인으로 본다 (게임종료 연출의 줌 위치)
@@ -229,6 +235,9 @@ public class MergeGame : MonoBehaviour
             foreach (var p in planet.Pieces)
             {
                 if (!IsOverlappingOrbit(planet, p)) continue;
+                // 걸친 블럭마다 그쪽 궤도 바깥에 느낌표 경고 (벗어나면 다음 프레임에 사라짐)
+                if (orbitWarningIcons != null)
+                    orbitWarningIcons.Place(planet.Center, planet.OrbitRadius, p.Body.position);
                 var reach = Vector2.Distance(p.Body.position, planet.Center) + p.Radius;
                 if (reach > maxReach) { maxReach = reach; overlapping = p; }
             }
@@ -242,10 +251,13 @@ public class MergeGame : MonoBehaviour
 
             if (planet.OrbitOverlapTime >= orbitOverlapLimit)
             {
+                // 게임오버 때는 원인 블럭의 아이콘을 남긴 채 멈춘다 (나머지 행성 아이콘은 정리)
+                if (orbitWarningIcons != null) orbitWarningIcons.End();
                 GameOver(overlapping.Body.position);
                 return;
             }
         }
+        if (orbitWarningIcons != null) orbitWarningIcons.End();
     }
 
     /// <summary>떨어진 조각의 바깥 끝이 행성 드롭 궤도에 닿거나 넘었는지 (드롭 직후 유예 시간은 제외).</summary>

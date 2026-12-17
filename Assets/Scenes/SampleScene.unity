@@ -3626,7 +3626,7 @@ Camera:
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 0}
   m_TargetDisplay: 0
-  m_TargetEye: 0
+  m_TargetEye: 3
   m_HDR: 1
   m_AllowMSAA: 0
   m_AllowDynamicResolution: 0
@@ -3707,7 +3707,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 44
     m_Alignment: 0
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -5182,7 +5182,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 110
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -6737,6 +6737,11 @@ MonoBehaviour:
   planetHealthText: {fileID: 564516754}
   accentColor: {r: 1, g: 0.88235295, b: 0.3019608, a: 1}
   scoreAccentDuration: 0.4
+  lowHealthThreshold: 5
+  lowHealthColor: {r: 1, g: 0.231, b: 0.231, a: 1}
+  lowHealthShake: 4
+  lowHealthShakeAngle: 3
+  lowHealthShakeSpeed: 30
   resultPanel: {fileID: 1562399948}
   resultScoreText: {fileID: 816673308}
   resultBestText: {fileID: 1706505573}
@@ -8691,7 +8696,7 @@ MonoBehaviour:
   - 0.5
   - 0.25
   - 0.05
-  crackColor: {r: 0.49803922, g: 0.65882355, b: 1, a: 1}
+  crackColor: {r: 0.08235294, g: 0.14117648, b: 0.23921569, a: 1}
   lengthRange: {x: 0.45, y: 0.7}
   segmentCount: 5
   zigzagAngle: 28
@@ -8786,8 +8791,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: f76ab137870f2634d8ead81d800bac38, type: 3}
-  m_Color: {r: 0.078431375, g: 0.105882354, b: 0.2, a: 1}
+  m_Sprite: {fileID: -5777293224418579731, guid: f37a00b88874f08468a9bdf4076fc6f5, type: 3}
+  m_Color: {r: 0.49715206, g: 0.5467909, b: 0.7169812, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -9145,7 +9150,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 64
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -10771,6 +10776,9 @@ MonoBehaviour:
   game: {fileID: 2062608971}
   spawner: {fileID: 2062608966}
   meteorText: {fileID: 2044390650}
+  meteorLabel: "\uBA54\uD14C\uC624 \uD30C\uAD34"
+  meteorColor: {r: 0.6, g: 0.6, b: 0.6, a: 1}
+  meteorOffsetDown: 20
   listRoot: {fileID: 646144766}
   font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
   fontSize: 30
@@ -11290,7 +11298,6 @@ MonoBehaviour:
   offscreenMargin: 1
   spawnDistanceScale: 0.8
   spawnRadiusBonus: 1
-  enemyReachMargin: 0.3
 --- !u!4 &2062608967
 Transform:
   m_ObjectHideFlags: 0
@@ -11321,7 +11328,7 @@ MonoBehaviour:
   entries:
   - kind: 0
     clip: {fileID: 8300000, guid: 813747f61e162774ea85dd9dc6b81c8a, type: 3}
-    volume: 0.5
+    volume: 1
     minInterval: 0
   - kind: 1
     clip: {fileID: 8300000, guid: 9000701b98b36094cbac264c665e030e, type: 3}
@@ -11329,23 +11336,23 @@ MonoBehaviour:
     minInterval: 0.03
   - kind: 2
     clip: {fileID: 8300000, guid: e7a5709355ffc6f4c89b99af3ff86f63, type: 3}
-    volume: 0.25
+    volume: 0.2
     minInterval: 0.06
   - kind: 3
     clip: {fileID: 8300000, guid: 155d3ec5d868a7043ab0e6fc67f6da29, type: 3}
-    volume: 0.3
+    volume: 0.1
     minInterval: 0.06
   - kind: 4
     clip: {fileID: 8300000, guid: b6b21b9a96993814298b1788be006bfc, type: 3}
-    volume: 0.4
+    volume: 0.6
     minInterval: 0.05
   - kind: 5
     clip: {fileID: 8300000, guid: 1afd166a31589ba4ab0668e76cc48b0a, type: 3}
-    volume: 0.5
+    volume: 0.4
     minInterval: 0.05
   masterVolume: 1
   bgmClip: {fileID: 8300000, guid: 69b994a71868f1746800cb72181fe61d, type: 3}
-  bgmVolume: 0.6
+  bgmVolume: 0.4
 --- !u!82 &2062608969
 AudioSource:
   m_ObjectHideFlags: 0
@@ -11484,7 +11491,10 @@ MonoBehaviour:
   pieceRoot: {fileID: 428177711}
   dropController: {fileID: 2062608970}
   hud: {fileID: 1311008902}
+  scorePopup: {fileID: 0}
+  pauseMenu: {fileID: 0}
   gameOverEffect: {fileID: 519420033}
+  orbitWarningIcons: {fileID: 0}
   planets:
   - {fileID: 1670705597}
   planetSlots:
@@ -12097,7 +12107,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 56
     m_Alignment: 0
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -12130,7 +12140,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 48, y: -40}
+  m_AnchoredPosition: {x: 50, y: -115}
   m_SizeDelta: {x: 600, y: 80}
   m_Pivot: {x: 0, y: 1}
 --- !u!1 &2127671728

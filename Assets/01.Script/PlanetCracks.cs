@@ -15,7 +15,7 @@ public class PlanetCracks : MonoBehaviour
     [SerializeField] private float[] thresholds = { 0.75f, 0.5f, 0.25f, 0.05f };
 
     [Header("금 모양")]
-    [SerializeField] private Color crackColor = new(0.13f, 0.14f, 0.18f, 1f);
+    [SerializeField] private Color crackColor = new(21f, 36f, 61f, 1f);
     [Tooltip("금 길이 = 행성 반지름 × 이 범위 안의 값")]
     [SerializeField] private Vector2 lengthRange = new(0.45f, 0.7f);
     [Tooltip("한 금을 이루는 꺾인 마디 수")]

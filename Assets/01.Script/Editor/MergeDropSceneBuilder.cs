@@ -936,7 +936,7 @@ public static class MergeDropSceneBuilder
         meteorRt.anchorMin = meteorRt.anchorMax = meteorRt.pivot = new Vector2(0f, 1f);
         meteorRt.anchoredPosition = Vector2.zero;
         meteorRt.sizeDelta = new Vector2(600f, 56f);
-        meteor.text = "METEOR  0";
+        meteor.text = "메테오 파괴: 0"; // 색·20 아래 이동은 StatsPanel이 실행 중에 적용
 
         var list = new GameObject("PlanetStats", typeof(RectTransform));
         list.transform.SetParent(root.transform, false);

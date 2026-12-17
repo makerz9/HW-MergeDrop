@@ -24,6 +24,8 @@ public class MergeGame : MonoBehaviour
     [SerializeField] private GameOverEffect gameOverEffect;
     [Tooltip("궤도에 걸친 곳의 느낌표 경고 아이콘. 비우면 이 오브젝트에 붙인다")]
     [SerializeField] private OrbitWarningIcons orbitWarningIcons;
+    [Tooltip("게임을 켜면 타이틀 화면(시작하기·설정·종료하기)을 먼저 띄운다")]
+    [SerializeField] private bool showTitleOnStart = true;
 
     [Header("Planets")]
     [Tooltip("판을 시작할 때 있는 행성 (지금은 첫 행성 하나)")]
@@ -96,6 +98,7 @@ public class MergeGame : MonoBehaviour
 
         if (scorePopup == null && hud != null) scorePopup = ScorePopup.Create(hud.transform);
         if (pauseMenu == null) pauseMenu = PauseMenu.Create(hud != null ? hud.transform : null, this);
+        if (showTitleOnStart) TitleScreen.Create();
         if (orbitWarningIcons == null && !TryGetComponent(out orbitWarningIcons))
             orbitWarningIcons = gameObject.AddComponent<OrbitWarningIcons>();
     }

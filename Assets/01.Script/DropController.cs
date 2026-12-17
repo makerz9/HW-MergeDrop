@@ -75,8 +75,8 @@ public class DropController : MonoBehaviour
             return;
         }
 
-        // 메뉴가 열려 있으면 조준·드롭을 모두 멈춘다 (시간도 멈춰 있음)
-        if (PauseMenu.IsPaused) return;
+        // 메뉴·타이틀 화면이 떠 있으면 조준·드롭을 모두 멈춘다 (시간도 멈춰 있음)
+        if (PauseMenu.IsPaused || TitleScreen.IsOpen) return;
 
         if (held == null)
         {

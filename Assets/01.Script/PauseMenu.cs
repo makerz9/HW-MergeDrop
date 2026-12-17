@@ -89,6 +89,8 @@ public class PauseMenu : MonoBehaviour
 
     private void Update()
     {
+        // 타이틀 화면이 떠 있는 동안에는 ESC로 메뉴를 열지 않는다
+        if (TitleScreen.IsOpen) return;
         var keyboard = Keyboard.current;
         if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
         {

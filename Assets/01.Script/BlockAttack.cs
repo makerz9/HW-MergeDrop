@@ -68,7 +68,7 @@ public class BlockAttack : MonoBehaviour
         get
         {
             var game = piece.Game;
-            return game != null && !game.IsGameOver && piece.IsDropped && !piece.IsMerging;
+            return game != null && !game.IsGameOver && piece.IsDropped && !piece.IsMerging && !piece.IsSatellite;
         }
     }
 
@@ -107,7 +107,7 @@ public class BlockAttack : MonoBehaviour
             rangeIndicator.enabled = game != null && !game.IsGameOver && GetHovered() == this;
 
         if (cooldown > 0f) cooldown -= Time.deltaTime;
-        if (game == null || game.IsGameOver || !piece.IsDropped || piece.IsMerging) return;
+        if (game == null || game.IsGameOver || !piece.IsDropped || piece.IsMerging || piece.IsSatellite) return;
         if (cooldown > 0f) return;
 
         var target = FindNearestEnemy();
@@ -153,7 +153,7 @@ public class BlockAttack : MonoBehaviour
         for (var i = 0; i < All.Count; i++)
         {
             var b = All[i];
-            if (b == null || !b.piece.IsDropped || b.piece.IsMerging) continue;
+            if (b == null || !b.piece.IsDropped || b.piece.IsMerging || b.piece.IsSatellite) continue;
             var sqr = ((Vector2)b.transform.position - point).sqrMagnitude;
             if (sqr <= b.piece.Radius * b.piece.Radius && sqr < bestSqr)
             {

@@ -11,6 +11,8 @@ public class Piece : MonoBehaviour
     public bool IsDropped { get; private set; }
     public float DroppedTime { get; private set; }
     public bool IsMerging { get; set; }
+    /// <summary>10단계 위성(#160)이 되어 궤도를 도는 중인지. 머지·일반 공격·궤도 걸침 판정에서 빠진다.</summary>
+    public bool IsSatellite { get; set; }
 
     /// <summary>생성 순서 번호. 머지 요청을 한쪽만 보내는 데 쓴다.</summary>
     public int Serial { get; private set; }
@@ -55,6 +57,8 @@ public class Piece : MonoBehaviour
         Tier = tier;
         Serial = serial;
         IsMerging = false;
+        IsSatellite = false;
+        if (TryGetComponent(out Satellite satellite)) satellite.Stop();
         IsDropped = false;
         launched = false;
         DroppedTime = 0f;

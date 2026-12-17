@@ -75,6 +75,8 @@ public class MergeGame : MonoBehaviour
     [SerializeField] private float mergeShardScale = 1.7f;
     [Tooltip("이 단계 이상이 만들어지는 머지에는 폭죽이 터진다 (단계는 1부터)")]
     [SerializeField] private int fireworkMinStage = 6;
+    [Tooltip("이 단계가 만들어지면 그 블럭은 행성을 떠나 궤도를 도는 위성이 된다 (#160, 단계는 1부터)")]
+    [SerializeField] private int satelliteStage = 10;
 
     [Header("Score")]
     [Tooltip("머지 점수 = 합쳐진 단계 × 이 값 (2단계 20점, 3단계 30점)")]
@@ -213,8 +215,14 @@ public class MergeGame : MonoBehaviour
 
         var merged = SpawnPiece(nextTier, mid, planet);
         merged.Drop();
-        merged.Body.linearVelocity = velocity;
-        StartCoroutine(Pop(merged));
+        // 10단계(기본)는 위성이 되어 궤도로 날아오른다 (#160). Tier는 0부터라 단계 = Tier + 1
+        if (nextTier + 1 >= satelliteStage && planet != null)
+            Satellite.Begin(merged, planet);
+        else
+        {
+            merged.Body.linearVelocity = velocity;
+            StartCoroutine(Pop(merged));
+        }
 
         // Tier는 0부터라 단계 = Tier + 1
         AddScore((nextTier + 1) * mergeScorePerStage, ScorePopup.Kind.Merge);

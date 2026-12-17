@@ -9,7 +9,7 @@ using UnityEngine;
 [RequireComponent(typeof(Piece))]
 public class PieceDropTrail : MonoBehaviour
 {
-    private const float TrailTime = 0.35f;        // 아트 가이드: 이펙트는 0.3~0.6초 안에 사라짐
+    private const float TrailTime = 0.6f;         // 아트 가이드: 이펙트는 0.3~0.6초 안에 사라짐
     private const float TrailStartAlpha = 0.6f;   // 투사체 트레일(#76)과 같은 값
     private const float TrailWidthScale = 0.8f;   // 블럭 지름 대비 시작 너비
     private const float MaxEmitTime = 2f;         // 아무것에도 안 닿고 계속 날아가는 경우 대비

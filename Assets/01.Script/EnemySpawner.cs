@@ -141,9 +141,10 @@ public class EnemySpawner : MonoBehaviour
         if (game != null && !game.IsGameOver) game.DamagePlanet(planet, 1, hitPosition);
     }
 
-    /// <summary>블럭 공격으로 체력이 0이 된 적: 파괴, 처치 점수.</summary>
+    /// <summary>블럭 공격으로 체력이 0이 된 적: 붉은 폭발·조각(#146), 파괴, 처치 점수.</summary>
     private void OnEnemyKilled(Enemy enemy)
     {
+        MeteorExplosion.Spawn(enemy); // 풀로 돌려놓기 전에 위치·그림을 읽는다
         enemies.Remove(enemy);
         ObjectPool.Release(enemy);
         SoundManager.Play(SoundManager.Kind.EnemyDie);

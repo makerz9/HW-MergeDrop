@@ -48,7 +48,7 @@ public class EnemySpawner : MonoBehaviour
     [Header("UFO (#164)")]
     [Tooltip("UFO 생성 가중치 (0이면 안 나옴)")]
     [Min(0f)] [SerializeField] private float ufoWeight = 30f;
-    [Tooltip("UFO 체력 (예전 네모 메테오와 같은 10. #166에서 네모만 20으로 올림)")]
+    [Tooltip("UFO 체력 (예전 네모 메테오와 같은 10. #166에서 네모만 16으로 올림)")]
     [SerializeField] private int ufoHealth = 10;
 
     private readonly List<Enemy> enemies = new();

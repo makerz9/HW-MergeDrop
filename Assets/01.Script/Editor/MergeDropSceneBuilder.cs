@@ -87,7 +87,7 @@ public static class MergeDropSceneBuilder
     // 적: 네모 한 변(세모 밑변) 길이(유닛). 행성 표면에서 멈추는 거리 = 행성 반지름 + 한 변 절반
     private const float EnemySize = 1.2f;  // #135: 0.6의 2배
     // 네모 적 체력·속도(초당 유닛). 세모 적은 속도 두 배
-    private const int EnemyHealth = 20;        // #166: 10의 2배
+    private const int EnemyHealth = 16;        // #166: 10의 2배(20)에서 80%로
     private const int TriangleEnemyHealth = 5; // 세모는 그대로 (예전 네모 체력의 절반)
     private const float EnemySpeed = 0.75f; // #126: 0.5의 1.5배
     // 메테오 그림 지름 = 적 크기 × 이 값. 불꽃까지 포함한 그림이라 돌 부분이 예전 도형 크기쯤 되게 키운다

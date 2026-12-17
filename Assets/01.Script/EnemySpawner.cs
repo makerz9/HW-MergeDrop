@@ -44,7 +44,6 @@ public class EnemySpawner : MonoBehaviour
 
     private readonly List<Enemy> enemies = new();
     private float spawnTimer;
-    private bool wasGameOver;
 
     public IReadOnlyList<Enemy> Enemies => enemies;
 
@@ -56,14 +55,20 @@ public class EnemySpawner : MonoBehaviour
     /// <summary>스폰 중심. 지금은 첫 행성 중심.</summary>
     private Vector2 Center => TargetPlanet != null ? TargetPlanet.Center : Vector2.zero;
 
+    private void OnEnable()
+    {
+        if (game != null) game.Restarted += ClearAll;
+    }
+
+    private void OnDisable()
+    {
+        if (game != null) game.Restarted -= ClearAll;
+    }
+
     private void Update()
     {
+        // 재시작(R·메뉴의 다시하기)은 MergeGame.Restarted로 받아 적을 모두 치운다 (게임 중 재시작도 포함)
         var isGameOver = game != null && game.IsGameOver;
-        if (isGameOver != wasGameOver)
-        {
-            if (!isGameOver) ClearAll(); // 게임오버 → 재시작
-            wasGameOver = isGameOver;
-        }
         if (isGameOver || spawnPerSecond <= 0f) return;
 
         spawnTimer += Time.deltaTime;

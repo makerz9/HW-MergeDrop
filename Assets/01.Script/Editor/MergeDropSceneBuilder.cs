@@ -85,7 +85,7 @@ public static class MergeDropSceneBuilder
     // 궤도 바깥으로 가장 큰 조각(반지름 1.78)이 보일 만큼의 여백
     private const float CameraMargin = 1f;
     // 적: 네모 한 변(세모 밑변) 길이(유닛). 행성 표면에서 멈추는 거리 = 행성 반지름 + 한 변 절반
-    private const float EnemySize = 0.6f;
+    private const float EnemySize = 1.2f;  // #135: 0.6의 2배
     // 네모 적 체력·속도(초당 유닛). 세모 적은 체력 절반, 속도 두 배
     private const int EnemyHealth = 10;
     private const float EnemySpeed = 0.75f; // #126: 0.5의 1.5배
@@ -93,7 +93,7 @@ public static class MergeDropSceneBuilder
     private const float MeteorVisualScale = 1.5f;
     private const float MeteorSpinSpeed = 180f;     // 초당 회전 각도
     private const float MeteorTrailTime = 0.35f;
-    private const float MeteorTrailWidth = 0.45f;   // 트레일 시작 굵기(월드)
+    private const float MeteorTrailWidth = 0.9f;    // 트레일 시작 굵기(월드). #135: 메테오 2배라 0.45의 2배
     private const float MeteorTrailAlpha = 0.8f;
     // 한 마리마다 종류를 고르는 가중치: 네모 60%, 세모 40%
     private const float SquareEnemyWeight = 60f;
@@ -101,7 +101,7 @@ public static class MergeDropSceneBuilder
     // 적 체력 바(월드 단위): 가로·세로 길이, 적 중심에서 바 중심까지 높이
     private const float HealthBarWidth = 0.7f;
     private const float HealthBarHeight = 0.08f;
-    private const float HealthBarOffset = 0.48f;
+    private const float HealthBarOffset = 0.96f; // #135: 메테오 2배라 0.48의 2배
 
     // 네온 스프라이트 텍스처 크기(px)와 외곽선·속 규칙
     private const int NeonTextureSize = 256;
@@ -162,21 +162,41 @@ public static class MergeDropSceneBuilder
             CreateNeonSprite(NeonCircleRing1Path, NeonShape.Circle, 1),
             CreateNeonSprite(NeonCircleRing2Path, NeonShape.Circle, 2),
         };
-        var neonSquare = CreateNeonSprite(NeonSquarePath, NeonShape.Square, 0);
-        var neonTriangle = CreateNeonSprite(NeonTrianglePath, NeonShape.Triangle, 0);
         CreateTierTable();
         var material = CreatePhysicsMaterial();
-        // 투사체·조각은 작아서 속 빈 네온 모양 대신 꽉 찬 같은 도형을 쓴다 (Bloom으로 빛남)
-        var solidTriangle = AssetDatabase.LoadAssetAtPath<Sprite>(SolidTrianglePath);
         CreatePiecePrefab(neonCircles, circle, dashedRing, LoadDefaultFace(), LoadAttackFaces(), material);
-        CreateEnemyPrefab(EnemyPrefabPath, "Enemy", LoadMeteor(SquareMeteorName, neonSquare), square, SquareEnemyColor,
-            EnemyHealth, EnemySpeed, square);
-        CreateEnemyPrefab(TriangleEnemyPrefabPath, "EnemyTriangle", LoadMeteor(TriangleMeteorName, neonTriangle), solidTriangle,
-            TriangleEnemyColor, Mathf.Max(1, EnemyHealth / 2), EnemySpeed * 2f, square);
+        CreateEnemyPrefabs(square);
         AssetDatabase.SaveAssets();
 
         BuildScene(square, circle, planetOutline, orbitRing);
         Debug.Log("[MergeDrop] Scene built: " + ScenePath);
+    }
+
+    /// <summary>
+    /// 씬은 건드리지 않고 적(메테오) 프리팹 두 개만 다시 만든다.
+    /// 씬에 직접 넣은 값을 지키면서 메테오 크기·트레일·체력 바 같은 프리팹 값만 바꿀 때 쓴다.
+    /// </summary>
+    [MenuItem("MergeDrop/Build Enemy Prefabs")]
+    public static void BuildEnemyPrefabsOnly()
+    {
+        EnsureFolder(ArtDir);
+        EnsureFolder(PrefabDir);
+        CreateEnemyPrefabs(CreateSprite(SquarePath, 4, false));
+        AssetDatabase.SaveAssets();
+        Debug.Log("[MergeDrop] Enemy prefabs built");
+    }
+
+    /// <summary>네모·세모 메테오 프리팹을 만든다.</summary>
+    private static void CreateEnemyPrefabs(Sprite square)
+    {
+        var neonSquare = CreateNeonSprite(NeonSquarePath, NeonShape.Square, 0);
+        var neonTriangle = CreateNeonSprite(NeonTrianglePath, NeonShape.Triangle, 0);
+        // 투사체·조각은 작아서 속 빈 네온 모양 대신 꽉 찬 같은 도형을 쓴다 (Bloom으로 빛남)
+        var solidTriangle = AssetDatabase.LoadAssetAtPath<Sprite>(SolidTrianglePath);
+        CreateEnemyPrefab(EnemyPrefabPath, "Enemy", LoadMeteor(SquareMeteorName, neonSquare), square, SquareEnemyColor,
+            EnemyHealth, EnemySpeed, square);
+        CreateEnemyPrefab(TriangleEnemyPrefabPath, "EnemyTriangle", LoadMeteor(TriangleMeteorName, neonTriangle), solidTriangle,
+            TriangleEnemyColor, Mathf.Max(1, EnemyHealth / 2), EnemySpeed * 2f, square);
     }
 
     // ---------- Assets ----------
@@ -721,7 +741,6 @@ public static class MergeDropSceneBuilder
         types.GetArrayElementAtIndex(0).FindPropertyRelative("weight").floatValue = SquareEnemyWeight;
         types.GetArrayElementAtIndex(1).FindPropertyRelative("prefab").objectReferenceValue = triangleEnemyPrefab;
         types.GetArrayElementAtIndex(1).FindPropertyRelative("weight").floatValue = TriangleEnemyWeight;
-        spawnerSo.FindProperty("enemyReachMargin").floatValue = EnemySize * 0.5f;
         spawnerSo.ApplyModifiedPropertiesWithoutUndo();
 
         BuildStatsPanel(hud.transform, game, spawner);

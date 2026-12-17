@@ -7,7 +7,7 @@ using UnityEngine.UI;
 /// <summary>
 /// 좌측 상단 메뉴 버튼과 일시정지 메뉴.
 ///  - 버튼(또는 ESC)을 누르면 게임이 멈추고(시간 배율 0) 어두운 배경 위에 메뉴 창이 뜬다.
-///  - 메뉴: 효과음 슬라이드바, BGM 슬라이드바, 다시하기(새 판), 재개하기(이어서).
+///  - 메뉴: 효과음 슬라이드바, BGM 슬라이드바, 다시하기(새 판), 재개하기(이어서), 게임종료(빨간 버튼).
 ///  - 슬라이더 값은 SoundManager.SfxVolume / BgmVolume로 바로 적용되고 PlayerPrefs에 남는다.
 /// 씬을 건드리지 않도록 MergeGame이 시작할 때 HUD와 따로 위에 그려지는 캔버스를 만들어 붙인다(Create).
 /// 버튼 자리를 내려고 HUD 좌측 상단 요소(점수·체력·스탯)를 hudShift만큼 아래로 내린다.
@@ -27,6 +27,8 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private Color lineColor = new(0.498f, 0.659f, 1f, 1f);
     [Tooltip("버튼·창 바탕 (아트 가이드 행성 속 #141B33)")]
     [SerializeField] private Color panelColor = new(0.078f, 0.106f, 0.2f, 0.95f);
+    [Tooltip("게임종료 버튼 색 (네온 빨강)")]
+    [SerializeField] private Color quitColor = new(1f, 0.3f, 0.36f, 1f);
     [Tooltip("메뉴가 열렸을 때 게임 화면을 덮는 어두운 배경")]
     [SerializeField] private Color dimColor = new(0f, 0f, 0f, 0.6f);
 
@@ -38,7 +40,7 @@ public class PauseMenu : MonoBehaviour
     [Tooltip("버튼 자리를 내려고 HUD 좌측 상단 요소를 내리는 거리")]
     [SerializeField] private float hudShift = 96f;
     [Tooltip("메뉴 창 크기")]
-    [SerializeField] private Vector2 windowSize = new(720f, 560f);
+    [SerializeField] private Vector2 windowSize = new(720f, 680f);
 
     [Header("Sound Preview")]
     [Tooltip("효과음 슬라이더를 움직일 때 들려 주는 소리의 최소 간격(초)")]
@@ -138,6 +140,20 @@ public class PauseMenu : MonoBehaviour
         if (game != null) game.Restart();
     }
 
+    /// <summary>
+    /// 게임을 끈다. 빌드에서는 앱 종료, 에디터에서는 Play 모드를 멈춘다.
+    /// 타이틀 화면의 "종료하기"도 같은 처리를 쓰도록 static으로 둔다.
+    /// </summary>
+    public static void QuitGame()
+    {
+        PlayerPrefs.Save();
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
+
     private void Close()
     {
         IsPaused = false;
@@ -197,12 +213,17 @@ public class PauseMenu : MonoBehaviour
         sfxSlider.onValueChanged.AddListener(OnSfxChanged);
         bgmSlider.onValueChanged.AddListener(OnBgmChanged);
 
+        var rowButtonSize = new Vector2(260f, 96f);
         var restart = CreateButton("Restart", window.transform, "다시하기", new Vector2(-150f, -460f),
-            new Vector2(260f, 96f), false);
+            rowButtonSize, panelColor, lineColor, textColor);
         restart.onClick.AddListener(RestartGame);
         var resume = CreateButton("Resume", window.transform, "재개하기", new Vector2(150f, -460f),
-            new Vector2(260f, 96f), true);
+            rowButtonSize, accentColor, accentColor, panelColor);
         resume.onClick.AddListener(Resume);
+        // 크기·글꼴은 다른 버튼과 같고 색만 빨강
+        var quit = CreateButton("Quit", window.transform, "게임종료", new Vector2(0f, -580f),
+            rowButtonSize, quitColor, quitColor, textColor);
+        quit.onClick.AddListener(QuitGame);
 
         overlay.SetActive(false);
     }
@@ -307,15 +328,14 @@ public class PauseMenu : MonoBehaviour
     }
 
     private Button CreateButton(string name, Transform parent, string label, Vector2 position, Vector2 size,
-        bool primary)
+        Color fill, Color line, Color labelColor)
     {
-        var go = CreatePanel(name, parent, primary ? accentColor : panelColor, primary ? accentColor : lineColor, 2f);
+        var go = CreatePanel(name, parent, fill, line, 2f);
         Place((RectTransform)go.transform, position, size);
         var button = go.AddComponent<Button>();
         button.targetGraphic = go.GetComponent<Image>();
         SetButtonColors(button);
-        var text = CreateText("Label", go.transform, label, 40, TextAnchor.MiddleCenter,
-            primary ? panelColor : textColor);
+        var text = CreateText("Label", go.transform, label, 40, TextAnchor.MiddleCenter, labelColor);
         Stretch(text.rectTransform);
         return button;
     }

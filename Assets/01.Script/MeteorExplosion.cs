@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 메테오가 블럭 공격으로 파괴될 때의 붉은 폭발 (#146).
+/// 메테오가 블럭 공격으로 파괴되거나 행성에 부딪힐 때의 붉은 폭발 (#146, 행성 충돌은 #148).
 ///   번쩍임: 붉은 빛 원이 커지며 사라지고, 가운데 밝은 심(주황~흰색)이 더 빨리 꺼진다.
 ///   충격파: 붉은 고리가 바깥으로 퍼지며 사라진다.
 ///   불꽃·조각은 MergeBurst로 뿌린다 (붉은 불씨 + 메테오 그림을 줄인 돌 조각).
@@ -59,15 +59,16 @@ public class MeteorExplosion : MonoBehaviour
         fx.elapsed = 0f;
         fx.Apply(0f);
 
+        // 파편은 매번 개수·방향·크기·거리·회전이 무작위 (#148)
         // 붉은 불씨: 작은 빛 점이 멀리 사방으로
-        MergeBurst.SpawnSparks(GlowSprite, SparkColor, position, diameter * 0.18f, diameter * 1.6f, 12, 0.45f);
-        MergeBurst.SpawnSparks(GlowSprite, color, position, diameter * 0.12f, diameter * 1.1f, 8, 0.35f);
-        // 메테오 조각: 그림을 줄인 돌 조각이 사방으로 (흰색 = 이미지 색 그대로)
+        MergeBurst.SpawnRandom(GlowSprite, SparkColor, position, diameter * 0.18f, diameter * 1.7f, 8, 14, 0.45f);
+        MergeBurst.SpawnRandom(GlowSprite, color, position, diameter * 0.12f, diameter * 1.2f, 5, 10, 0.35f);
+        // 메테오 조각: 그림을 줄인 돌 조각 (흰색 = 이미지 색 그대로)
         if (enemy.VisualSprite != null)
-            MergeBurst.SpawnSparks(enemy.VisualSprite, Color.white, position, diameter * 0.28f, diameter * 1.3f, 6, 0.6f);
+            MergeBurst.SpawnRandom(enemy.VisualSprite, Color.white, position, diameter * 0.28f, diameter * 1.4f, 3, 7, 0.6f);
         // 종류 색(트레일 색) 파편
         if (enemy.Sprite != null)
-            MergeBurst.SpawnSparks(enemy.Sprite, enemy.BaseColor, position, diameter * 0.16f, diameter * 1.4f, 6, 0.5f);
+            MergeBurst.SpawnRandom(enemy.Sprite, enemy.BaseColor, position, diameter * 0.16f, diameter * 1.5f, 3, 8, 0.5f);
     }
 
     private static MeteorExplosion Create()

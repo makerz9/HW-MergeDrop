@@ -8,6 +8,7 @@ using UnityEngine;
 ///   Spawn: 머지 이펙트. 사방으로 퍼진다 (MergeGame).
 ///   SpawnDirectional: 한 방향을 중심으로 부채꼴로 퍼진다 (투사체 발사·피격).
 ///   SpawnSparks: 작은 점 크기를 직접 정해 사방으로 퍼뜨린다 (7단계 이상 머지 폭죽, Fireworks).
+///   SpawnRandom: 개수·방향·크기·거리·회전을 조각마다 무작위로 정해 터뜨린다 (메테오 파괴 파편, #148).
 /// </summary>
 public class MergeBurst : MonoBehaviour
 {
@@ -16,6 +17,8 @@ public class MergeBurst : MonoBehaviour
     private readonly List<Transform> shards = new();
     private readonly List<SpriteRenderer> renderers = new();
     private readonly List<Vector2> directions = new();
+    private readonly List<float> sizes = new();   // 조각별 크기 배율 (기본 1)
+    private readonly List<float> spins = new();   // 조각별 초당 회전 각도 (기본 0)
     private int count;
     private Vector2 origin;
     private float shardSize;
@@ -59,6 +62,26 @@ public class MergeBurst : MonoBehaviour
     {
         return Create("FireworkSparks", sprite, color, position, shardSize, count, duration,
             Vector2.right, 360f, travel);
+    }
+
+    /// <summary>
+    /// 무작위 파편: minCount~maxCount개를 아무 방향으로, 조각마다 크기(0.5~1.4배)·거리(0.45~1.25배)·회전을 다르게 튀긴다 (#148).
+    /// </summary>
+    public static MergeBurst SpawnRandom(Sprite sprite, Color color, Vector2 position, float shardSize,
+        float travel, int minCount, int maxCount, float duration)
+    {
+        var count = Random.Range(Mathf.Max(1, minCount), Mathf.Max(minCount, maxCount) + 1);
+        var burst = Create("RandomBurst", sprite, color, position, shardSize, count, duration,
+            Vector2.right, 360f, travel);
+        for (var i = 0; i < count; i++)
+        {
+            var angle = Random.Range(0f, Mathf.PI * 2f);
+            burst.directions[i] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Random.Range(0.45f, 1.25f);
+            burst.sizes[i] = Random.Range(0.5f, 1.4f);
+            burst.spins[i] = Random.Range(-540f, 540f);
+            burst.shards[i].localScale = Vector3.one * (shardSize * burst.sizes[i]);
+        }
+        return burst;
     }
 
     /// <summary>
@@ -109,6 +132,8 @@ public class MergeBurst : MonoBehaviour
             // 고르게 나누되 조금씩 흔들어 기계적으로 보이지 않게
             var angle = (offset + stepAngle * i + Random.Range(-jitter, jitter)) * Mathf.Deg2Rad;
             burst.directions[i] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Random.Range(0.75f, 1.15f);
+            burst.sizes[i] = 1f;
+            burst.spins[i] = 0f;
 
             var shard = burst.shards[i];
             shard.localPosition = Vector3.zero;
@@ -131,6 +156,8 @@ public class MergeBurst : MonoBehaviour
         shards.Add(shard.transform);
         renderers.Add(sr);
         directions.Add(Vector2.zero);
+        sizes.Add(1f);
+        spins.Add(0f);
     }
 
     private void Update()
@@ -145,7 +172,8 @@ public class MergeBurst : MonoBehaviour
         for (var i = 0; i < count; i++)
         {
             shards[i].position = origin + directions[i] * (travel * move);
-            shards[i].localScale = Vector3.one * scale;
+            shards[i].localScale = Vector3.one * (scale * sizes[i]);
+            if (spins[i] != 0f) shards[i].Rotate(0f, 0f, spins[i] * Time.deltaTime);
             renderers[i].color = c;
         }
 

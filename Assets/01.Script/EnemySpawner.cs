@@ -131,10 +131,11 @@ public class EnemySpawner : MonoBehaviour
         enemies.Add(enemy);
     }
 
-    /// <summary>적이 행성에 닿음: 적 파괴, 그 행성 체력 -1.</summary>
+    /// <summary>적이 행성에 닿음: 붉은 폭발(#148), 적 파괴, 그 행성 체력 -1.</summary>
     private void OnEnemyReachedPlanet(Enemy enemy, Planet planet)
     {
         var hitPosition = enemy.Position;
+        MeteorExplosion.Spawn(enemy); // 풀로 돌려놓기 전에 위치·그림을 읽는다
         SoundManager.Play(SoundManager.Kind.PlanetHit);
         enemies.Remove(enemy);
         ObjectPool.Release(enemy);

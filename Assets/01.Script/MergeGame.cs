@@ -16,6 +16,8 @@ public class MergeGame : MonoBehaviour
     [SerializeField] private Transform pieceRoot;
     [SerializeField] private DropController dropController;
     [SerializeField] private GameHud hud;
+    [Tooltip("점수 획득 팝업. 비우면 HUD 캔버스 아래에 만들어 붙인다")]
+    [SerializeField] private ScorePopup scorePopup;
     [Tooltip("게임종료 연출(원인 쪽 줌 + 슬로모션). 비우면 메인 카메라에서 찾거나 붙인다")]
     [SerializeField] private GameOverEffect gameOverEffect;
 
@@ -80,6 +82,8 @@ public class MergeGame : MonoBehaviour
         }
 
         planets.RemoveAll(p => p == null);
+
+        if (scorePopup == null && hud != null) scorePopup = ScorePopup.Create(hud.transform);
     }
 
     private void Start()
@@ -147,17 +151,19 @@ public class MergeGame : MonoBehaviour
         StartCoroutine(Pop(merged));
 
         // Tier는 0부터라 단계 = Tier + 1
-        AddScore((nextTier + 1) * mergeScorePerStage);
+        AddScore((nextTier + 1) * mergeScorePerStage, ScorePopup.Kind.Merge);
     }
 
     /// <summary>적 처치 점수를 더한다.</summary>
-    public void OnEnemyKilled() => AddScore(enemyKillScore);
+    public void OnEnemyKilled() => AddScore(enemyKillScore, ScorePopup.Kind.Kill);
 
-    private void AddScore(int amount)
+    /// <summary>점수를 더하고 화면 중앙 위에 "행성 머지! +nn" / "메테오 파괴! +n" 팝업을 띄운다.</summary>
+    private void AddScore(int amount, ScorePopup.Kind kind)
     {
         if (IsGameOver || amount <= 0) return;
         Score += amount;
         hud.SetScore(Score);
+        if (scorePopup != null) scorePopup.Show(kind, amount);
     }
 
     /// <summary>
@@ -188,6 +194,7 @@ public class MergeGame : MonoBehaviour
         pieces.Clear();
         BlockProjectile.ReleaseAll();
         MergeBurst.ReleaseAll();
+        if (scorePopup != null) scorePopup.Clear();
 
         foreach (var planet in planets) planet.ResetPlanet();
 
